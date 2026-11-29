@@ -60,7 +60,7 @@ const estimatedDurationMinutesSchema = z
     return duration;
   });
 
-export const serviceUnitSchema = z.enum(['SERVICE', 'HOUR', 'DAY', 'UNIT', 'SQUARE_METER']);
+export const serviceUnitSchema = z.enum(['SERVICE', 'HOUR', 'DAY', 'UNIT', 'SQUARE_METER', 'METER', 'KILOGRAM', 'LITER', 'PACKAGE']);
 
 export const catalogServiceStatusSchema = z.enum(['ACTIVE', 'ARCHIVED', 'ALL']);
 
