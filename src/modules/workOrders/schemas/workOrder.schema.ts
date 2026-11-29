@@ -54,6 +54,8 @@ export const workOrderListStatusSchema = z.enum(['ALL', 'OPEN', 'SCHEDULED', 'IN
 export const workOrderItemSchema = z.object({
   id: z.uuid(),
   sourceQuoteItemId: z.uuid(),
+  catalogProductId: z.uuid().nullable().optional(),
+  unitCostInCents: z.number().int().nonnegative().nullable().optional(),
   name: z.string(),
   description: z.string().nullable(),
   unit: serviceUnitSchema,
