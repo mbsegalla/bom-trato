@@ -427,3 +427,255 @@ test('persists quote calculations, optimistic versions and approval history', as
     await second.dispose();
   }
 });
+
+test('preserves catalog snapshots and validates item replacements and removals', async ({ playwright }) => {
+  const first = await playwright.request.newContext();
+  const second = await playwright.request.newContext();
+
+  try {
+    const owner = await createOwner(first, await register(first));
+    const outsider = await createOwner(second, await register(second));
+    const root = apiOrigin + '/api/organizations/' + owner.organizationId;
+    const otherRoot = apiOrigin + '/api/organizations/' + outsider.organizationId;
+    const headers = owner.headers;
+    const customer = await first.post(root + '/customers', {
+      headers,
+      data: { name: 'E2E Catalog Buyer', phone: '34999999999' },
+    });
+    expect(customer.status()).toBe(201);
+    const { data: buyer } = await customer.json();
+    const serviceInput = { name: 'Original service', unit: 'HOUR', amountInCents: 15000 };
+    const service = await first.post(root + '/services', { headers, data: serviceInput });
+    expect(service.status()).toBe(201);
+    const { data: catalog } = await service.json();
+    const servicePath = root + '/services/' + catalog.id;
+
+    const foreign = await second.post(otherRoot + '/services', { headers: outsider.headers, data: serviceInput });
+    expect(foreign.status()).toBe(201);
+    const { data: foreignService } = await foreign.json();
+
+    const created = await first.post(root + '/quotes', {
+      headers,
+      data: { customerId: buyer.id, title: 'E2E Catalog Quote' },
+    });
+    expect(created.status()).toBe(201);
+    let { data: quote } = await created.json();
+    const path = root + '/quotes/' + quote.id;
+    const add = (data) =>
+      first.post(path + '/items', { headers, data: { version: quote.version, quantity: '2', ...data } });
+
+    expect((await add({ catalogServiceId: foreignService.id })).status()).toBe(404);
+    expect((await add({})).status()).toBe(400);
+    const custom = { name: 'Material', unit: 'UNIT', unitAmountInCents: 2500 };
+    expect((await add({ catalogServiceId: catalog.id, custom })).status()).toBe(400);
+
+    const added = await add({ catalogServiceId: catalog.id });
+    expect(added.status()).toBe(200);
+    quote = (await added.json()).data;
+    const original = quote.items[0];
+    expect(original).toMatchObject({
+      catalogServiceId: catalog.id,
+      name: serviceInput.name,
+      unitAmountInCents: 15000,
+      totalInCents: 30000,
+    });
+
+    expect(
+      (await first.patch(servicePath, { headers, data: { name: 'Updated service', amountInCents: 20000 } })).status(),
+    ).toBe(200);
+    const unchanged = await first.get(path, { headers });
+    expect(unchanged.status()).toBe(200);
+    expect((await unchanged.json()).data).toMatchObject({
+      version: quote.version,
+      totalInCents: 30000,
+      items: [original],
+    });
+
+    const fresh = await add({ catalogServiceId: catalog.id });
+    expect(fresh.status()).toBe(200);
+    quote = (await fresh.json()).data;
+    expect(quote.totalInCents).toBe(70000);
+    expect(quote.items[1]).toMatchObject({ name: 'Updated service', unitAmountInCents: 20000, totalInCents: 40000 });
+
+    expect((await first.post(servicePath + '/archive', { headers })).status()).toBe(200);
+    expect((await add({ catalogServiceId: catalog.id })).status()).toBe(409);
+
+    const replaced = await first.put(path + '/items/' + original.id, {
+      headers,
+      data: { version: quote.version, quantity: '3', custom },
+    });
+    expect(replaced.status()).toBe(200);
+    quote = (await replaced.json()).data;
+    expect(quote.totalInCents).toBe(47500);
+    expect(quote.items[0]).toMatchObject({
+      id: original.id,
+      catalogServiceId: null,
+      name: 'Material',
+      totalInCents: 7500,
+      position: 0,
+    });
+
+    const removed = await first.delete(path + '/items/' + original.id, {
+      headers,
+      data: { version: quote.version },
+    });
+    expect(removed.status()).toBe(200);
+    quote = (await removed.json()).data;
+    expect(quote.totalInCents).toBe(40000);
+    expect(quote.items).toHaveLength(1);
+    expect(quote.items[0]).toMatchObject({ catalogServiceId: catalog.id, position: 0, unitAmountInCents: 20000 });
+
+    const persisted = await first.get(path, { headers });
+    expect(persisted.status()).toBe(200);
+    expect((await persisted.json()).data).toMatchObject({
+      version: quote.version,
+      totalInCents: 40000,
+      items: quote.items,
+    });
+  } finally {
+    await first.dispose();
+    await second.dispose();
+  }
+});
+
+test('converts a publicly approved quote into one work order and reconciles its receivables', async ({ playwright }) => {
+  const ownerClient = await playwright.request.newContext();
+  const publicClient = await playwright.request.newContext();
+
+  try {
+    const owner = await createOwner(ownerClient, await register(ownerClient));
+    const root = apiOrigin + '/api/organizations/' + owner.organizationId;
+    const headers = owner.headers;
+    const publicRoot = apiOrigin + '/api/public/quotes';
+    const customer = await ownerClient.post(root + '/customers', {
+      headers,
+      data: {
+        name: 'E2E Execution Customer',
+        phone: '34999999999',
+        defaultServiceAddress: 'Fixture address, 100',
+      },
+    });
+    expect(customer.status()).toBe(201);
+    const { data: buyer } = await customer.json();
+
+    const created = await ownerClient.post(root + '/quotes', {
+      headers,
+      data: {
+        customerId: buyer.id,
+        title: 'E2E Execution Quote',
+        paymentCondition: 'DOWN_PAYMENT_AND_BALANCE',
+        downPaymentPercentage: 30,
+      },
+    });
+    expect(created.status()).toBe(201);
+    let { data: quote } = await created.json();
+    const path = root + '/quotes/' + quote.id;
+
+    const added = await ownerClient.post(path + '/items', {
+      headers,
+      data: {
+        version: quote.version,
+        quantity: '1',
+        custom: { name: 'Fixture installation', unit: 'SERVICE', unitAmountInCents: 10001 },
+      },
+    });
+    expect(added.status()).toBe(200);
+    quote = (await added.json()).data;
+    expect(
+      (await ownerClient.post(root + '/work-orders', { headers, data: { quoteId: quote.id } })).status(),
+    ).toBe(409);
+
+    const sent = await ownerClient.post(path + '/send', { headers, data: { version: quote.version } });
+    expect(sent.status()).toBe(200);
+    quote = (await sent.json()).data;
+    const expiresAt = new Date(Date.now() + 86400000).toISOString();
+
+    async function share() {
+      const response = await ownerClient.post(path + '/share', {
+        headers,
+        data: { version: quote.version, expiresAt },
+      });
+      expect(response.status()).toBe(201);
+      const { data } = await response.json();
+      const token = new URLSearchParams(new URL(data.url).hash.slice(1)).get('token');
+      expect(token).toMatch(/^[a-f0-9]{64}$/);
+
+      return token;
+    }
+
+    const oldToken = await share();
+    const token = await share();
+    expect((await publicClient.post(publicRoot + '/resolve', { data: { token: oldToken } })).status()).toBe(404);
+
+    const shared = await publicClient.post(publicRoot + '/resolve', { data: { token } });
+    expect(shared.status()).toBe(200);
+    expect(shared.headers()['cache-control']).toContain('no-store');
+    const { data: visible } = await shared.json();
+    expect(visible).toMatchObject({ status: 'SENT', canDecide: true, totalInCents: 10001 });
+    for (const field of ['organizationId', 'customerId', 'customerEmail', 'customerPhone', 'createdById']) {
+      expect(visible).not.toHaveProperty(field);
+    }
+
+    const decision = { token, version: quote.version };
+    const approvals = await Promise.all([
+      publicClient.post(publicRoot + '/approve', { data: decision }),
+      publicClient.post(publicRoot + '/approve', { data: decision }),
+    ]);
+    for (const response of approvals) {
+      expect(response.status()).toBe(200);
+      expect((await response.json()).data.status).toBe('APPROVED');
+    }
+    expect((await publicClient.post(publicRoot + '/decline', { data: decision })).status()).toBe(409);
+
+    const orders = await ownerClient.get(root + '/work-orders', { headers });
+    expect(orders.status()).toBe(200);
+    const { data: orderPage } = await orders.json();
+    expect(orderPage.items).toHaveLength(1);
+    let order = orderPage.items[0];
+    expect(order).toMatchObject({ quoteId: quote.id, status: 'OPEN', totalInCents: 10001 });
+
+    const repeated = await ownerClient.post(root + '/work-orders', { headers, data: { quoteId: quote.id } });
+    expect(repeated.status()).toBe(200);
+    expect((await repeated.json()).data.id).toBe(order.id);
+    const orderPath = root + '/work-orders/' + order.id;
+
+    async function receivables() {
+      const response = await ownerClient.get(root + '/receivables', { headers });
+      expect(response.status()).toBe(200);
+
+      return (await response.json()).data.items;
+    }
+
+    expect(await receivables()).toMatchObject([{ workOrderId: order.id, kind: 'DOWN_PAYMENT', amountInCents: 3000 }]);
+    expect((await ownerClient.post(orderPath + '/complete', { headers, data: { version: order.version } })).status()).toBe(
+      409,
+    );
+
+    const started = await ownerClient.post(orderPath + '/start', { headers, data: { version: order.version } });
+    expect(started.status()).toBe(200);
+    order = (await started.json()).data;
+    expect(order.status).toBe('IN_PROGRESS');
+
+    const completed = await ownerClient.post(orderPath + '/complete', { headers, data: { version: order.version } });
+    expect(completed.status()).toBe(200);
+    order = (await completed.json()).data;
+    expect(order.status).toBe('COMPLETED');
+
+    const amounts = await receivables();
+    expect(amounts).toHaveLength(2);
+    expect(amounts).toEqual(
+      expect.arrayContaining([
+        expect.objectContaining({ workOrderId: order.id, kind: 'DOWN_PAYMENT', amountInCents: 3000 }),
+        expect.objectContaining({ workOrderId: order.id, kind: 'REMAINING_BALANCE', amountInCents: 7001 }),
+      ]),
+    );
+    expect(amounts.reduce((sum, entry) => sum + entry.amountInCents, 0)).toBe(10001);
+    expect((await ownerClient.post(orderPath + '/complete', { headers, data: { version: order.version } })).status()).toBe(
+      409,
+    );
+    expect(await receivables()).toHaveLength(2);
+  } finally {
+    await ownerClient.dispose();
+    await publicClient.dispose();
+  }
+});
