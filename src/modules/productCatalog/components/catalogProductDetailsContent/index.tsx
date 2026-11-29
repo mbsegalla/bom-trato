@@ -9,13 +9,13 @@ import { toast } from 'sonner';
 import { DetailContentSkeleton } from '@/components/skeletons/dataLoadingSkeletons';
 import { Button } from '@/components/ui/button';
 import { useApp } from '@/modules/app/components/appProvider';
-import { SessionError } from '@/modules/auth/services/session.product';
+import { SessionError } from '@/modules/auth/services/session.service';
 import { CatalogProductFormPanel } from '@/modules/productCatalog/components/catalogProductFormPanel';
 import {
   archiveCatalogProduct,
   getCatalogProduct,
   restoreCatalogProduct,
-} from '@/modules/productCatalog/services/catalogProduct.product';
+} from '@/modules/productCatalog/services/catalogProduct.service';
 import type { CatalogProduct } from '@/modules/productCatalog/types/catalogProduct.types';
 
 import { CatalogProductArchiveNotice } from './components/catalogProductArchiveNotice';
