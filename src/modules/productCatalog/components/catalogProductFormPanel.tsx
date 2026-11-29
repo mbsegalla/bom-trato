@@ -14,7 +14,7 @@ import { formatBrlCurrencyInput, formatBrlCurrencyInputValue } from '@/shared/fo
 
 import { productUnitOptions } from '../constants/catalogProduct.constants';
 import { catalogProductFormSchema } from '../schemas/catalogProduct.schema';
-import { createCatalogProduct, updateCatalogProduct } from '../services/catalogProduct.product';
+import { createCatalogProduct, updateCatalogProduct } from '../services/catalogProduct.service';
 import type { CatalogProduct, CatalogProductInput } from '../types/catalogProduct.types';
 
 interface CatalogProductFormPanelProps {
