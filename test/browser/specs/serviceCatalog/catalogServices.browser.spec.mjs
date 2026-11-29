@@ -91,3 +91,71 @@ test('validates and creates a catalog service using cents and a combined duratio
   });
   expect(writes[0].headers['x-csrf-token']).toBe('fixture-csrf');
 });
+
+test('edits service prices, recovers from save failures and restores archived services', async ({ page, api }) => {
+  await installAuthenticatedApp(page, api);
+  let saved = catalogService();
+  const item = route + '/' + saved.id;
+  let unavailable = true;
+
+  api.respond('GET', route, () => success(pageResult([saved])));
+  api.respond('GET', item, () => success(saved));
+  api.respond('PATCH', item, ({ body }) => {
+    if (unavailable) return { status: 503, json: { success: false } };
+    saved = { ...saved, ...body };
+
+    return success(saved);
+  });
+  api.respond('POST', item + '/archive', () => {
+    saved = { ...saved, archivedAt: saved.updatedAt };
+
+    return success(saved);
+  });
+  api.respond('POST', item + '/restore', () => {
+    saved = { ...saved, archivedAt: null };
+
+    return success(saved);
+  });
+
+  await page.goto('/services-catalog');
+  await page.getByRole('link', { name: saved.name, exact: true }).click();
+  await page.getByRole('button', { name: 'Editar', exact: true }).click();
+
+  const dialog = page.getByRole('dialog', { name: 'Editar serviço' });
+  await expect(dialog.getByLabel('Nome *', { exact: true })).toHaveValue(saved.name);
+  await expect(dialog.getByLabel('Horas', { exact: true })).toHaveValue('1');
+  await expect(dialog.getByLabel('Minutos', { exact: true })).toHaveValue('30');
+
+  await dialog.getByLabel('Nome *', { exact: true }).fill('Updated service');
+  await dialog.getByLabel('Valor padrão *', { exact: true }).fill('234,56');
+  await dialog.getByLabel('Horas', { exact: true }).fill('');
+  await dialog.getByLabel('Minutos', { exact: true }).fill('');
+  await dialog.getByRole('button', { name: 'Salvar alterações' }).click();
+
+  await expect(dialog.getByRole('alert')).toHaveText('O catálogo está sendo atualizado. Tente novamente em instantes.');
+  await expect(dialog.getByLabel('Nome *', { exact: true })).toHaveValue('Updated service');
+
+  unavailable = false;
+  await dialog.getByRole('button', { name: 'Salvar alterações' }).click();
+  await expect(dialog).toHaveCount(0);
+  await expect(page.getByRole('heading', { name: 'Updated service', exact: true })).toBeVisible();
+
+  const writes = api.calls.filter((call) => call.method === 'PATCH' && call.path === item);
+  expect(writes).toHaveLength(2);
+  expect(writes[1].body).toMatchObject({ amountInCents: 23456, estimatedDurationMinutes: null });
+  expect(writes[1].headers['x-csrf-token']).toBe('fixture-csrf');
+
+  await page.getByRole('button', { name: 'Arquivar', exact: true }).click();
+  await page.getByRole('button', { name: 'Cancelar', exact: true }).click();
+  expect(api.calls.filter((call) => call.path === item + '/archive')).toHaveLength(0);
+
+  await page.getByRole('button', { name: 'Arquivar', exact: true }).click();
+  await page.getByRole('button', { name: 'Arquivar serviço', exact: true }).click();
+  await expect(page.getByRole('button', { name: 'Restaurar serviço', exact: true })).toBeVisible();
+  await expect(page.getByRole('button', { name: 'Editar', exact: true })).toHaveCount(0);
+
+  await page.getByRole('button', { name: 'Restaurar serviço', exact: true }).click();
+  await expect(page.getByRole('button', { name: 'Editar', exact: true })).toBeVisible();
+  expect(api.calls.filter((call) => call.path === item + '/archive')).toHaveLength(1);
+  expect(api.calls.filter((call) => call.path === item + '/restore')).toHaveLength(1);
+});
