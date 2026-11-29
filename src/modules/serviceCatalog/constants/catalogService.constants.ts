@@ -24,6 +24,10 @@ export const serviceUnitOptions: {
     value: 'SQUARE_METER',
     label: 'Metro quadrado',
   },
+  { value: 'METER', label: 'Metro' },
+  { value: 'KILOGRAM', label: 'Quilograma' },
+  { value: 'LITER', label: 'Litro' },
+  { value: 'PACKAGE', label: 'Pacote' },
 ];
 
 export function getServiceUnitLabel(unit: ServiceUnit): string {
