@@ -6,6 +6,7 @@ import {
   FileText,
   Inbox,
   LayoutDashboard,
+  Package,
   Users,
   Wrench,
 } from 'lucide-react';
@@ -17,6 +18,7 @@ export const appNavigation = [
   { label: 'Oportunidades', href: '/leads', icon: Inbox },
   { label: 'Clientes', href: '/customers', icon: Users },
   { label: 'Catálogo de serviços', href: '/services-catalog', icon: Wrench },
+  { label: 'Catálogo de produtos', href: '/products-catalog', icon: Package },
   { label: 'Orçamentos', href: '/quotes', icon: FileText },
   { label: 'Ordens de serviço', href: '/work-orders', icon: ClipboardList },
   { label: 'Agendamentos', href: '/schedule', icon: CalendarDays },
