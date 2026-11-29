@@ -7,9 +7,9 @@ import { useEffect, useState } from 'react';
 import { ListContentSkeleton } from '@/components/skeletons/dataLoadingSkeletons';
 import { Button } from '@/components/ui/button';
 import { useApp } from '@/modules/app/components/appProvider';
-import { SessionError } from '@/modules/auth/services/session.product';
+import { SessionError } from '@/modules/auth/services/session.service';
 import { CatalogProductFormPanel } from '@/modules/productCatalog/components/catalogProductFormPanel';
-import { listCatalogProducts } from '@/modules/productCatalog/services/catalogProduct.product';
+import { listCatalogProducts } from '@/modules/productCatalog/services/catalogProduct.service';
 import type { CatalogProductPage, CatalogProductStatus } from '@/modules/productCatalog/types/catalogProduct.types';
 
 import { CatalogProductsEmptyState } from './components/catalogProductsEmptyState';
