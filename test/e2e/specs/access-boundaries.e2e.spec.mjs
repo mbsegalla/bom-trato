@@ -427,3 +427,113 @@ test('persists quote calculations, optimistic versions and approval history', as
     await second.dispose();
   }
 });
+
+test('preserves catalog snapshots and validates item replacements and removals', async ({ playwright }) => {
+  const first = await playwright.request.newContext();
+  const second = await playwright.request.newContext();
+
+  try {
+    const owner = await createOwner(first, await register(first));
+    const outsider = await createOwner(second, await register(second));
+    const root = apiOrigin + '/api/organizations/' + owner.organizationId;
+    const otherRoot = apiOrigin + '/api/organizations/' + outsider.organizationId;
+    const headers = owner.headers;
+    const customer = await first.post(root + '/customers', {
+      headers,
+      data: { name: 'E2E Catalog Buyer', phone: '34999999999' },
+    });
+    expect(customer.status()).toBe(201);
+    const { data: buyer } = await customer.json();
+    const serviceInput = { name: 'Original service', unit: 'HOUR', amountInCents: 15000 };
+    const service = await first.post(root + '/services', { headers, data: serviceInput });
+    expect(service.status()).toBe(201);
+    const { data: catalog } = await service.json();
+    const servicePath = root + '/services/' + catalog.id;
+
+    const foreign = await second.post(otherRoot + '/services', { headers: outsider.headers, data: serviceInput });
+    expect(foreign.status()).toBe(201);
+    const { data: foreignService } = await foreign.json();
+
+    const created = await first.post(root + '/quotes', {
+      headers,
+      data: { customerId: buyer.id, title: 'E2E Catalog Quote' },
+    });
+    expect(created.status()).toBe(201);
+    let { data: quote } = await created.json();
+    const path = root + '/quotes/' + quote.id;
+    const add = (data) =>
+      first.post(path + '/items', { headers, data: { version: quote.version, quantity: '2', ...data } });
+
+    expect((await add({ catalogServiceId: foreignService.id })).status()).toBe(404);
+    expect((await add({})).status()).toBe(400);
+    const custom = { name: 'Material', unit: 'UNIT', unitAmountInCents: 2500 };
+    expect((await add({ catalogServiceId: catalog.id, custom })).status()).toBe(400);
+
+    const added = await add({ catalogServiceId: catalog.id });
+    expect(added.status()).toBe(200);
+    quote = (await added.json()).data;
+    const original = quote.items[0];
+    expect(original).toMatchObject({
+      catalogServiceId: catalog.id,
+      name: serviceInput.name,
+      unitAmountInCents: 15000,
+      totalInCents: 30000,
+    });
+
+    expect(
+      (await first.patch(servicePath, { headers, data: { name: 'Updated service', amountInCents: 20000 } })).status(),
+    ).toBe(200);
+    const unchanged = await first.get(path, { headers });
+    expect(unchanged.status()).toBe(200);
+    expect((await unchanged.json()).data).toMatchObject({
+      version: quote.version,
+      totalInCents: 30000,
+      items: [original],
+    });
+
+    const fresh = await add({ catalogServiceId: catalog.id });
+    expect(fresh.status()).toBe(200);
+    quote = (await fresh.json()).data;
+    expect(quote.totalInCents).toBe(70000);
+    expect(quote.items[1]).toMatchObject({ name: 'Updated service', unitAmountInCents: 20000, totalInCents: 40000 });
+
+    expect((await first.post(servicePath + '/archive', { headers })).status()).toBe(200);
+    expect((await add({ catalogServiceId: catalog.id })).status()).toBe(409);
+
+    const replaced = await first.put(path + '/items/' + original.id, {
+      headers,
+      data: { version: quote.version, quantity: '3', custom },
+    });
+    expect(replaced.status()).toBe(200);
+    quote = (await replaced.json()).data;
+    expect(quote.totalInCents).toBe(47500);
+    expect(quote.items[0]).toMatchObject({
+      id: original.id,
+      catalogServiceId: null,
+      name: 'Material',
+      totalInCents: 7500,
+      position: 0,
+    });
+
+    const removed = await first.delete(path + '/items/' + original.id, {
+      headers,
+      data: { version: quote.version },
+    });
+    expect(removed.status()).toBe(200);
+    quote = (await removed.json()).data;
+    expect(quote.totalInCents).toBe(40000);
+    expect(quote.items).toHaveLength(1);
+    expect(quote.items[0]).toMatchObject({ catalogServiceId: catalog.id, position: 0, unitAmountInCents: 20000 });
+
+    const persisted = await first.get(path, { headers });
+    expect(persisted.status()).toBe(200);
+    expect((await persisted.json()).data).toMatchObject({
+      version: quote.version,
+      totalInCents: 40000,
+      items: quote.items,
+    });
+  } finally {
+    await first.dispose();
+    await second.dispose();
+  }
+});
