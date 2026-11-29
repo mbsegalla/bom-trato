@@ -1,7 +1,7 @@
 import type { WorkOrderItem } from '../types/workOrder.types';
 
 export function calculateMaterialCosts(items: readonly WorkOrderItem[]) {
-  let knownCost = 0n;
+  let knownCost = BigInt(0);
   let knownRevenue = 0;
   let knownCount = 0;
 
@@ -10,7 +10,7 @@ export function calculateMaterialCosts(items: readonly WorkOrderItem[]) {
       continue;
     }
 
-    knownCost += (BigInt(item.unitCostInCents) * BigInt(item.quantityInThousandths) + 500n) / 1000n;
+    knownCost += (BigInt(item.unitCostInCents) * BigInt(item.quantityInThousandths) + BigInt(500)) / BigInt(1000);
     knownRevenue += item.totalInCents;
     knownCount++;
   }
