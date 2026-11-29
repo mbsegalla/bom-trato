@@ -674,6 +674,98 @@ test('converts a publicly approved quote into one work order and reconciles its 
       409,
     );
     expect(await receivables()).toHaveLength(2);
+
+    const balance = amounts.find((entry) => entry.kind === 'REMAINING_BALANCE');
+    const paymentPath = root + '/receivables/' + balance.id;
+    const payment = {
+      version: balance.version,
+      requestId: randomUUID(),
+      amountInCents: 2500,
+      method: 'PIX',
+      receivedAt: new Date().toISOString(),
+    };
+    const recorded = await ownerClient.post(paymentPath + '/payments', { headers, data: payment });
+    expect(recorded.status()).toBe(200);
+    const { data: receipt } = await recorded.json();
+    expect(receipt.receivable).toMatchObject({
+      receivedInCents: 2500,
+      balanceInCents: 4501,
+      status: 'PARTIALLY_PAID',
+    });
+    const replay = await ownerClient.post(paymentPath + '/payments', { headers, data: payment });
+    expect(replay.status()).toBe(200);
+    expect((await replay.json()).data.payment.id).toBe(receipt.payment.id);
+    expect(
+      (
+        await ownerClient.post(paymentPath + '/payments', {
+          headers,
+          data: { ...payment, amountInCents: 2501 },
+        })
+      ).status(),
+    ).toBe(409);
+
+    const finalPayment = {
+      ...payment,
+      requestId: randomUUID(),
+      version: receipt.receivable.version,
+      amountInCents: 4501,
+    };
+    expect(
+      (
+        await ownerClient.post(paymentPath + '/payments', {
+          headers,
+          data: { ...finalPayment, amountInCents: 4502 },
+        })
+      ).status(),
+    ).toBe(409);
+    const settled = await ownerClient.post(paymentPath + '/payments', { headers, data: finalPayment });
+    expect(settled.status()).toBe(200);
+    const { data: settlement } = await settled.json();
+    expect(settlement.receivable).toMatchObject({
+      receivedInCents: 7001,
+      balanceInCents: 0,
+      status: 'PAID',
+    });
+
+    const reversePath = paymentPath + '/payments/' + settlement.payment.id + '/reverse';
+    const reversed = await ownerClient.post(reversePath, {
+      headers,
+      data: { version: settlement.receivable.version, reason: 'Fixture payment reversal' },
+    });
+    expect(reversed.status()).toBe(200);
+    const { data: reversal } = await reversed.json();
+    expect(reversal.receivable).toMatchObject({
+      receivedInCents: 2500,
+      balanceInCents: 4501,
+      status: 'PARTIALLY_PAID',
+    });
+    expect(reversal.payment.reversedAt).not.toBeNull();
+    expect(
+      (
+        await ownerClient.post(reversePath, {
+          headers,
+          data: { version: reversal.receivable.version, reason: 'Duplicate reversal' },
+        })
+      ).status(),
+    ).toBe(409);
+
+    const ledger = await ownerClient.get(paymentPath + '/payments', { headers });
+    expect(ledger.status()).toBe(200);
+    const { data: history } = await ledger.json();
+    expect(history.items).toHaveLength(2);
+    expect(history.items).toEqual(
+      expect.arrayContaining([
+        expect.objectContaining({ id: receipt.payment.id, reversedAt: null }),
+        expect.objectContaining({ id: settlement.payment.id, reversedAt: reversal.payment.reversedAt }),
+      ]),
+    );
+    const persisted = await ownerClient.get(paymentPath, { headers });
+    expect(persisted.status()).toBe(200);
+    expect((await persisted.json()).data).toMatchObject({
+      receivedInCents: 2500,
+      balanceInCents: 4501,
+      status: 'PARTIALLY_PAID',
+    });
   } finally {
     await ownerClient.dispose();
     await publicClient.dispose();
