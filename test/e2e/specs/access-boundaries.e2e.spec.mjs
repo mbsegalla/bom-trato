@@ -639,6 +639,27 @@ test('converts a publicly approved quote into one work order and reconciles its 
     expect((await repeated.json()).data.id).toBe(order.id);
     const orderPath = root + '/work-orders/' + order.id;
 
+    const notificationPath = root + '/notifications';
+    const notifications = await ownerClient.get(notificationPath, { headers });
+    expect(notifications.status()).toBe(200);
+    const { data: inbox } = await notifications.json();
+    const approvalsInInbox = inbox.items.filter((entry) => entry.type === 'QUOTE_APPROVED');
+    expect(approvalsInInbox).toHaveLength(1);
+    expect(approvalsInInbox[0]).toMatchObject({ href: '/work-orders/' + order.id, readAt: null });
+    expect(inbox.unreadCount).toBeGreaterThan(0);
+
+    expect(
+      (await ownerClient.post(notificationPath + '/' + approvalsInInbox[0].id + '/read', { headers })).status(),
+    ).toBe(204);
+    const read = await ownerClient.get(notificationPath, { headers });
+    expect(read.status()).toBe(200);
+    const { data: readInbox } = await read.json();
+    expect(readInbox.items.find((entry) => entry.id === approvalsInInbox[0].id).readAt).not.toBeNull();
+    expect((await ownerClient.post(notificationPath + '/read-all', { headers })).status()).toBe(204);
+    const cleared = await ownerClient.get(notificationPath, { headers });
+    expect(cleared.status()).toBe(200);
+    expect((await cleared.json()).data.unreadCount).toBe(0);
+
     async function receivables() {
       const response = await ownerClient.get(root + '/receivables', { headers });
       expect(response.status()).toBe(200);
@@ -769,5 +790,58 @@ test('converts a publicly approved quote into one work order and reconciles its 
   } finally {
     await ownerClient.dispose();
     await publicClient.dispose();
+  }
+});
+
+test('protects team administration and notification access across organizations', async ({ playwright }) => {
+  const first = await playwright.request.newContext();
+  const second = await playwright.request.newContext();
+
+  try {
+    const email = await register(first);
+    const owner = await createOwner(first, email);
+    const outsiderEmail = await register(second);
+    const outsider = await createOwner(second, outsiderEmail);
+    const root = apiOrigin + '/api/organizations/' + owner.organizationId;
+    const otherRoot = apiOrigin + '/api/organizations/' + outsider.organizationId;
+    const headers = owner.headers;
+
+    const members = await first.get(root + '/members', { headers });
+    expect(members.status()).toBe(200);
+    const { data: team } = await members.json();
+    expect(team.items).toHaveLength(1);
+    expect(team.items[0]).toMatchObject({ role: 'OWNER' });
+
+    expect((await first.delete(root + '/members/' + team.items[0].id, { headers })).status()).toBe(403);
+    expect((await first.post(root + '/invitations', { headers, data: { email } })).status()).toBe(409);
+
+    for (const suffix of ['/members', '/invitations', '/notifications']) {
+      expect((await second.get(root + suffix, { headers: outsider.headers })).status()).toBe(403);
+    }
+
+    expect(
+      (await second.post(root + '/invitations', { headers: outsider.headers, data: { email } })).status(),
+    ).toBe(403);
+    expect(
+      (await second.delete(root + '/members/' + team.items[0].id, { headers: outsider.headers })).status(),
+    ).toBe(403);
+    expect((await second.post(root + '/notifications/read-all', { headers: outsider.headers })).status()).toBe(403);
+    expect((await second.post(root + '/notifications/stream-ticket', { headers: outsider.headers })).status()).toBe(403);
+
+    const invitations = await first.get(root + '/invitations', { headers });
+    expect(invitations.status()).toBe(200);
+    expect((await invitations.json()).data.items).toEqual([]);
+    const otherMembers = await second.get(otherRoot + '/members', { headers: outsider.headers });
+    expect(otherMembers.status()).toBe(200);
+    expect((await otherMembers.json()).data.items).toHaveLength(1);
+
+    const mine = await first.get(apiOrigin + '/api/organizations/mine', { headers });
+    expect(mine.status()).toBe(200);
+    expect((await mine.json()).data.items).toEqual([
+      expect.objectContaining({ id: owner.organizationId, role: 'OWNER' }),
+    ]);
+  } finally {
+    await first.dispose();
+    await second.dispose();
   }
 });
