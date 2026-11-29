@@ -153,6 +153,8 @@ function validatePaymentCondition(
 export const quoteItemSchema = z.object({
   id: z.uuid(),
   catalogServiceId: z.uuid().nullable(),
+  catalogProductId: z.uuid().nullable().optional(),
+  unitCostInCents: z.number().int().nonnegative().nullable().optional(),
   name: z.string(),
   description: z.string().nullable(),
   unit: serviceUnitSchema,
@@ -334,6 +336,11 @@ export const updateQuoteFormSchema = z
 
 export const catalogQuoteItemFormSchema = z.object({
   catalogServiceId: z.uuid('Selecione um serviço.'),
+  quantity: quantitySchema,
+});
+
+export const productQuoteItemFormSchema = z.object({
+  catalogProductId: z.uuid('Selecione um produto.'),
   quantity: quantitySchema,
 });
 
