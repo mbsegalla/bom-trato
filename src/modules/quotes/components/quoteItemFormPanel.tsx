@@ -12,15 +12,17 @@ import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
 import { Textarea } from '@/components/ui/textarea';
 import { SessionError } from '@/modules/auth/services/session.service';
+import { listCatalogProducts } from '@/modules/productCatalog/services/catalogProduct.service';
+import type { CatalogProductPage } from '@/modules/productCatalog/types/catalogProduct.types';
 import { getServiceUnitLabel, serviceUnitOptions } from '@/modules/serviceCatalog/constants/catalogService.constants';
 import { listCatalogServices } from '@/modules/serviceCatalog/services/catalogService.service';
 import type { CatalogServicePage } from '@/modules/serviceCatalog/types/catalogService.types';
 import { formatBrlCurrency, formatBrlCurrencyInput } from '@/shared/formatters/currency.formatter';
 import { formatQuantity } from '@/shared/formatters/quantity.formatter';
 
-import { catalogQuoteItemFormSchema, customQuoteItemFormSchema } from '../schemas/quote.schema';
+import { catalogQuoteItemFormSchema, customQuoteItemFormSchema, productQuoteItemFormSchema } from '../schemas/quote.schema';
 import { addQuoteItem, replaceQuoteItem } from '../services/quote.service';
-import type { Quote, QuoteItem } from '../types/quote.types';
+import type { Quote, QuoteItem, QuoteItemMutationInput } from '../types/quote.types';
 
 interface QuoteItemFormPanelProps {
   quote: Quote;
@@ -31,17 +33,19 @@ interface QuoteItemFormPanelProps {
 
 interface CatalogState {
   requestKey: string;
-  data: CatalogServicePage;
+  data: CatalogServicePage | CatalogProductPage;
 }
 
-type ItemMode = 'CATALOG' | 'CUSTOM';
+type ItemMode = 'CATALOG' | 'PRODUCT' | 'CUSTOM';
 
 export function QuoteItemFormPanel({ quote, item, onClose, onSaved }: QuoteItemFormPanelProps) {
   const router = useRouter();
 
   const submittingRef = useRef(false);
 
-  const [mode, setMode] = useState<ItemMode>(item?.catalogServiceId ? 'CATALOG' : item ? 'CUSTOM' : 'CATALOG');
+  const [mode, setMode] = useState<ItemMode>(
+    item?.catalogProductId ? 'PRODUCT' : item?.catalogServiceId ? 'CATALOG' : item ? 'CUSTOM' : 'CATALOG',
+  );
   const [searchDraft, setSearchDraft] = useState('');
   const [search, setSearch] = useState('');
   const [catalogState, setCatalogState] = useState<CatalogState | null>(null);
@@ -50,9 +54,9 @@ export function QuoteItemFormPanel({ quote, item, onClose, onSaved }: QuoteItemF
   const [error, setError] = useState<string | null>(null);
   const [fieldErrors, setFieldErrors] = useState<Record<string, string | undefined>>({});
 
-  const requestKey = `${quote.organizationId}:${search}`;
+  const requestKey = `${quote.organizationId}:${mode}:${search}`;
 
-  const loadCatalog = mode === 'CATALOG' && item === undefined;
+  const loadCatalog = mode !== 'CUSTOM' && item === undefined;
 
   useEffect(() => {
     if (!loadCatalog) {
@@ -61,7 +65,9 @@ export function QuoteItemFormPanel({ quote, item, onClose, onSaved }: QuoteItemF
 
     let active = true;
 
-    void listCatalogServices(quote.organizationId, {
+    const listCatalog = mode === 'PRODUCT' ? listCatalogProducts : listCatalogServices;
+
+    void listCatalog(quote.organizationId, {
       page: 1,
       limit: 100,
       status: 'ACTIVE',
@@ -95,9 +101,9 @@ export function QuoteItemFormPanel({ quote, item, onClose, onSaved }: QuoteItemF
     return () => {
       active = false;
     };
-  }, [loadCatalog, quote.organizationId, requestKey, router, search]);
+  }, [loadCatalog, mode, quote.organizationId, requestKey, router, search]);
 
-  const services = catalogState?.requestKey === requestKey ? catalogState.data.items : null;
+  const catalogItems = catalogState?.requestKey === requestKey ? catalogState.data.items : null;
 
   const handleSubmit: NonNullable<ComponentProps<'form'>['onSubmit']> = async (event) => {
     event.preventDefault();
@@ -108,9 +114,27 @@ export function QuoteItemFormPanel({ quote, item, onClose, onSaved }: QuoteItemF
 
     const data = new FormData(event.currentTarget);
 
-    let input;
+    let input: QuoteItemMutationInput;
 
-    if (mode === 'CATALOG') {
+    if (mode === 'PRODUCT') {
+      const parsed = productQuoteItemFormSchema.safeParse({
+        catalogProductId: item?.catalogProductId ?? String(data.get('catalogProductId') ?? ''),
+        quantity: String(data.get('quantity') ?? ''),
+      });
+
+      if (!parsed.success) {
+        const errors = parsed.error.flatten().fieldErrors;
+
+        setFieldErrors({
+          catalogProductId: errors.catalogProductId?.[0],
+          quantity: errors.quantity?.[0],
+        });
+
+        return;
+      }
+
+      input = { version: quote.version, ...parsed.data };
+    } else if (mode === 'CATALOG') {
       const parsed = catalogQuoteItemFormSchema.safeParse({
         catalogServiceId: item?.catalogServiceId ?? String(data.get('catalogServiceId') ?? ''),
         quantity: String(data.get('quantity') ?? ''),
@@ -202,7 +226,7 @@ export function QuoteItemFormPanel({ quote, item, onClose, onSaved }: QuoteItemF
             <h2 className="font-heading text-2xl font-semibold">{item ? 'Editar item' : 'Adicionar item'}</h2>
 
             <p className="mt-1 text-sm text-muted-foreground">
-              Use um serviço do catálogo ou adicione um item específico.
+              Selecione um serviço, produto ou item personalizado.
             </p>
           </div>
 
@@ -222,7 +246,7 @@ export function QuoteItemFormPanel({ quote, item, onClose, onSaved }: QuoteItemF
           <fieldset disabled={submitting} className="flex min-h-0 flex-1 flex-col">
             <div className="flex-1 space-y-5 overflow-y-auto px-6 py-6">
               {!item && (
-                <div className="grid grid-cols-2 gap-1 rounded-xl bg-muted p-1">
+                <div className="grid grid-cols-3 gap-1 rounded-xl bg-muted p-1">
                   <Button
                     type="button"
                     variant={mode === 'CATALOG' ? 'default' : 'ghost'}
@@ -230,6 +254,15 @@ export function QuoteItemFormPanel({ quote, item, onClose, onSaved }: QuoteItemF
                     className="cursor-pointer"
                   >
                     Do catálogo
+                  </Button>
+
+                  <Button
+                    type="button"
+                    variant={mode === 'PRODUCT' ? 'default' : 'ghost'}
+                    onClick={() => setMode('PRODUCT')}
+                    className="cursor-pointer"
+                  >
+                    Produtos
                   </Button>
 
                   <Button
@@ -243,7 +276,7 @@ export function QuoteItemFormPanel({ quote, item, onClose, onSaved }: QuoteItemF
                 </div>
               )}
 
-              {mode === 'CATALOG' && item ? (
+              {mode !== 'CUSTOM' && item ? (
                 <div className="rounded-xl border border-border bg-muted/30 p-4">
                   <p className="font-medium">{item.name}</p>
 
@@ -251,7 +284,7 @@ export function QuoteItemFormPanel({ quote, item, onClose, onSaved }: QuoteItemF
                     {getServiceUnitLabel(item.unit)} · {formatBrlCurrency(item.unitAmountInCents)}
                   </p>
                 </div>
-              ) : mode === 'CATALOG' ? (
+              ) : mode !== 'CUSTOM' ? (
                 <>
                   <div className="space-y-2">
                     <Label>Buscar no catálogo</Label>
@@ -267,7 +300,7 @@ export function QuoteItemFormPanel({ quote, item, onClose, onSaved }: QuoteItemF
                           value={searchDraft}
                           onChange={(event) => setSearchDraft(event.target.value)}
                           className="h-11 rounded-xl pl-10"
-                          placeholder="Buscar serviço..."
+                          placeholder={mode === 'PRODUCT' ? 'Buscar produto ou SKU...' : 'Buscar serviço...'}
                         />
                       </div>
 
@@ -283,24 +316,27 @@ export function QuoteItemFormPanel({ quote, item, onClose, onSaved }: QuoteItemF
                   </div>
 
                   <div className="space-y-2">
-                    <Label htmlFor="quote-catalog-service">Serviço *</Label>
+                    <Label htmlFor={mode === 'PRODUCT' ? 'quote-catalog-product' : 'quote-catalog-service'}>
+                      {mode === 'PRODUCT' ? 'Produto *' : 'Serviço *'}
+                    </Label>
 
-                    {!services ? (
+                    {!catalogItems ? (
                       <InlineOptionsSkeleton />
-                    ) : services.length === 0 ? (
-                      <p className="text-sm text-muted-foreground">Nenhum serviço ativo encontrado.</p>
+                    ) : catalogItems.length === 0 ? (
+                      <p className="text-sm text-muted-foreground">{mode === 'PRODUCT' ? 'Nenhum produto ativo encontrado.' : 'Nenhum serviço ativo encontrado.'}</p>
                     ) : (
                       <select
-                        id="quote-catalog-service"
-                        name="catalogServiceId"
+                        key={requestKey}
+                        id={mode === 'PRODUCT' ? 'quote-catalog-product' : 'quote-catalog-service'}
+                        name={mode === 'PRODUCT' ? 'catalogProductId' : 'catalogServiceId'}
                         defaultValue=""
                         className="h-12 w-full cursor-pointer rounded-xl border border-input bg-background px-3 text-sm outline-none focus-visible:border-ring focus-visible:ring-3 focus-visible:ring-ring/50"
                       >
                         <option value="" disabled>
-                          Selecione um serviço
+                          {mode === 'PRODUCT' ? 'Selecione um produto' : 'Selecione um serviço'}
                         </option>
 
-                        {services.map((service) => (
+                        {catalogItems.map((service) => (
                           <option key={service.id} value={service.id}>
                             {service.name} · {formatBrlCurrency(service.amountInCents)}
                           </option>
@@ -309,6 +345,10 @@ export function QuoteItemFormPanel({ quote, item, onClose, onSaved }: QuoteItemF
                     )}
 
                     {catalogError && <p className="text-sm text-destructive">{catalogError}</p>}
+
+                    {fieldErrors.catalogProductId && (
+                      <p className="text-sm text-destructive">{fieldErrors.catalogProductId}</p>
+                    )}
 
                     {fieldErrors.catalogServiceId && (
                       <p className="text-sm text-destructive">{fieldErrors.catalogServiceId}</p>
