@@ -144,3 +144,92 @@ test('isolates organization customers and blocks expired trial operations', asyn
     await second.dispose();
   }
 });
+
+test('persists the customer lifecycle, search, pagination and tenant boundaries', async ({ playwright }) => {
+  const first = await playwright.request.newContext();
+  const second = await playwright.request.newContext();
+
+  try {
+    const owner = await createOwner(first, await register(first));
+    const outsider = await createOwner(second, await register(second));
+    const path = apiOrigin + '/api/organizations/' + owner.organizationId + '/customers';
+    const otherPath = apiOrigin + '/api/organizations/' + outsider.organizationId + '/customers';
+    const headers = owner.headers;
+    const input = { name: 'E2E Alpha Customer', phone: '34999999999', email: 'alpha@example.invalid' };
+
+    const created = await first.post(path, { headers, data: input });
+    expect(created.status()).toBe(201);
+    const { data: saved } = await created.json();
+    expect(saved).toMatchObject({ organizationId: owner.organizationId, name: input.name, archivedAt: null });
+    const item = path + '/' + saved.id;
+
+    expect((await first.post(path, { headers, data: { ...input, name: 'Duplicate' } })).status()).toBe(409);
+    expect((await first.post(path, { headers, data: { ...input, name: 'X' } })).status()).toBe(400);
+
+    const other = await first.post(path, {
+      headers,
+      data: { name: 'E2E Beta Customer', phone: '34999999998' },
+    });
+    expect(other.status()).toBe(201);
+    const { data: beta } = await other.json();
+
+    const edited = await first.patch(item, {
+      headers,
+      data: { ...input, name: 'E2E Alpha Updated', notes: 'Persisted note' },
+    });
+    expect(edited.status()).toBe(200);
+    const detail = await first.get(item, { headers });
+    expect(detail.status()).toBe(200);
+    expect((await detail.json()).data).toMatchObject({ name: 'E2E Alpha Updated', notes: 'Persisted note' });
+
+    const search = await first.get(path, { headers, params: { search: 'Alpha Updated' } });
+    expect(search.status()).toBe(200);
+    expect((await search.json()).data.items.map((customer) => customer.id)).toEqual([saved.id]);
+
+    const ids = [];
+    for (const page of [1, 2]) {
+      const response = await first.get(path, { headers, params: { page, limit: 1 } });
+      expect(response.status()).toBe(200);
+      const { data } = await response.json();
+      expect(data).toMatchObject({ page, hasMore: page === 1 });
+      expect(data.items).toHaveLength(1);
+      ids.push(data.items[0].id);
+    }
+    expect(ids.sort()).toEqual([saved.id, beta.id].sort());
+    expect((await first.get(path, { headers, params: { limit: 101 } })).status()).toBe(400);
+
+    expect((await second.post(item + '/archive', { headers: outsider.headers })).status()).toBe(403);
+    expect((await second.post(item + '/restore', { headers: outsider.headers })).status()).toBe(403);
+    expect((await second.get(item + '/overview', { headers: outsider.headers })).status()).toBe(403);
+    expect((await second.get(otherPath + '/' + saved.id, { headers: outsider.headers })).status()).toBe(404);
+
+    const archived = await first.post(item + '/archive', { headers });
+    expect(archived.status()).toBe(200);
+    expect((await archived.json()).data.archivedAt).not.toBeNull();
+    expect((await first.patch(item, { headers, data: input })).status()).toBe(409);
+
+    for (const [status, expected] of [
+      ['ACTIVE', [beta.id]],
+      ['ARCHIVED', [saved.id]],
+      ['ALL', [saved.id, beta.id]],
+    ]) {
+      const response = await first.get(path, { headers, params: { status } });
+      expect(response.status()).toBe(200);
+      expect((await response.json()).data.items.map((customer) => customer.id).sort()).toEqual(expected.sort());
+    }
+
+    const restored = await first.post(item + '/restore', { headers });
+    expect(restored.status()).toBe(200);
+    expect((await restored.json()).data.archivedAt).toBeNull();
+
+    const overview = await first.get(item + '/overview', { headers });
+    expect(overview.status()).toBe(200);
+    expect((await overview.json()).data).toMatchObject({
+      customer: { id: saved.id, archivedAt: null },
+      summary: { quoteCount: 0, workOrderCount: 0, pendingAmountInCents: 0, receivedAmountInCents: 0 },
+    });
+  } finally {
+    await first.dispose();
+    await second.dispose();
+  }
+});
