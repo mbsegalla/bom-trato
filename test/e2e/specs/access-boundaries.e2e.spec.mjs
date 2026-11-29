@@ -332,3 +332,98 @@ test('persists catalog services with exact prices, units and organization bounda
     await second.dispose();
   }
 });
+
+test('persists quote calculations, optimistic versions and approval history', async ({ playwright }) => {
+  const first = await playwright.request.newContext();
+  const second = await playwright.request.newContext();
+
+  try {
+    const owner = await createOwner(first, await register(first));
+    const outsider = await createOwner(second, await register(second));
+    const root = apiOrigin + '/api/organizations/' + owner.organizationId;
+    const otherRoot = apiOrigin + '/api/organizations/' + outsider.organizationId;
+    const headers = owner.headers;
+    const customer = await first.post(root + '/customers', {
+      headers,
+      data: { name: 'E2E Quote Customer', phone: '34999999999' },
+    });
+    expect(customer.status()).toBe(201);
+    const { data: buyer } = await customer.json();
+    const created = await first.post(root + '/quotes', {
+      headers,
+      data: { customerId: buyer.id, title: 'E2E Quote' },
+    });
+    expect(created.status()).toBe(201);
+    let { data: quote } = await created.json();
+    const item = root + '/quotes/' + quote.id;
+    expect(quote).toMatchObject({ status: 'DRAFT', version: 1, totalInCents: 0 });
+
+    expect((await first.post(item + '/send', { headers, data: { version: quote.version } })).status()).toBe(409);
+
+    const custom = { name: 'Fractional labor', unit: 'HOUR', unitAmountInCents: 12501 };
+    const added = await first.post(item + '/items', {
+      headers,
+      data: { version: quote.version, quantity: '1.500', custom },
+    });
+    expect(added.status()).toBe(200);
+    quote = (await added.json()).data;
+    expect(quote).toMatchObject({ subtotalInCents: 18752, totalInCents: 18752, version: 2 });
+    expect(quote.items[0]).toMatchObject({ quantityInThousandths: 1500, totalInCents: 18752 });
+
+    for (const quantity of ['0', '1.0001']) {
+      expect(
+        (await first.post(item + '/items', { headers, data: { version: quote.version, quantity, custom } })).status(),
+      ).toBe(400);
+    }
+    expect(
+      (await first.patch(item, { headers, data: { version: 1, title: 'Stale update' } })).status(),
+    ).toBe(409);
+    expect(
+      (await first.patch(item, { headers, data: { version: quote.version, discountInCents: 18753 } })).status(),
+    ).toBe(400);
+
+    const discounted = await first.patch(item, {
+      headers,
+      data: { version: quote.version, discountInCents: 752 },
+    });
+    expect(discounted.status()).toBe(200);
+    quote = (await discounted.json()).data;
+    expect(quote).toMatchObject({ subtotalInCents: 18752, discountInCents: 752, totalInCents: 18000, version: 3 });
+
+    expect((await second.get(item, { headers: outsider.headers })).status()).toBe(403);
+    expect((await second.get(otherRoot + '/quotes/' + quote.id, { headers: outsider.headers })).status()).toBe(404);
+    expect(
+      (await second.post(item + '/approve', { headers: outsider.headers, data: { version: quote.version } })).status(),
+    ).toBe(403);
+
+    for (const [action, status] of [
+      ['send', 'SENT'],
+      ['approve', 'APPROVED'],
+    ]) {
+      const response = await first.post(item + '/' + action, { headers, data: { version: quote.version } });
+      expect(response.status()).toBe(200);
+      quote = (await response.json()).data;
+      expect(quote).toMatchObject({ status, totalInCents: 18000 });
+    }
+
+    expect(
+      (await first.patch(item, { headers, data: { version: quote.version, title: 'Forbidden update' } })).status(),
+    ).toBe(409);
+    const persisted = await first.get(item, { headers });
+    expect(persisted.status()).toBe(200);
+    expect((await persisted.json()).data).toMatchObject({ status: 'APPROVED', title: 'E2E Quote', totalInCents: 18000 });
+
+    const history = await first.get(item + '/status-history', { headers });
+    expect(history.status()).toBe(200);
+    expect((await history.json()).data).toEqual(
+      expect.arrayContaining([
+        expect.objectContaining({ toStatus: 'DRAFT' }),
+        expect.objectContaining({ fromStatus: 'DRAFT', toStatus: 'SENT' }),
+        expect.objectContaining({ fromStatus: 'SENT', toStatus: 'APPROVED' }),
+      ]),
+    );
+  } finally {
+    await first.dispose();
+    await second.dispose();
+  }
+});
