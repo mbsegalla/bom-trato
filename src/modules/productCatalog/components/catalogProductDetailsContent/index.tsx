@@ -22,6 +22,7 @@ import { CatalogProductArchiveNotice } from './components/catalogProductArchiveN
 import { CatalogProductDescription } from './components/catalogProductDescription';
 import { CatalogProductDetailsHeader } from './components/catalogProductDetailsHeader';
 import { CatalogProductMetrics } from './components/catalogProductMetrics';
+import { ProductInventorySection } from './components/productInventorySection';
 
 interface CatalogProductDetailsContentProps {
   productId: string;
@@ -209,6 +210,8 @@ function OrganizationCatalogProductDetails({
       <CatalogProductMetrics product={product} />
 
       <CatalogProductDescription description={product.description} />
+
+      <ProductInventorySection organizationId={organizationId} product={product} />
 
       {editing && (
         <CatalogProductFormPanel
