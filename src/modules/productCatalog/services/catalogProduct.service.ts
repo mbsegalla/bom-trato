@@ -1,4 +1,4 @@
-import { authenticatedFetch, SessionError } from '@/modules/auth/products/session.service';
+import { authenticatedFetch, SessionError } from '@/modules/auth/services/session.service';
 import { DEFAULT_PAGE_LIMIT } from '@/shared/constants/pagination.constants';
 
 import { catalogProductResponseSchema, catalogProductsResponseSchema } from '../schemas/catalogProduct.schema';
