@@ -4,6 +4,9 @@ import { describe, it } from 'node:test';
 import {
   createQuoteFormSchema,
   customQuoteItemFormSchema,
+  productQuoteItemFormSchema,
+  publicQuoteItemSchema,
+  quoteItemSchema,
   publicQuoteChangeRequestFormSchema,
   quoteShareTokenSchema,
 } from './quote.schema';
@@ -49,6 +52,34 @@ describe('quote forms', () => {
         unitAmountInCents: 1001,
       },
     );
+  });
+
+  it('accepts product quantities and retains internal costs only in authenticated items', () => {
+    const catalogProductId = '22222222-2222-4222-8222-222222222222';
+    assert.deepEqual(productQuoteItemFormSchema.parse({ catalogProductId, quantity: '2,500' }), {
+      catalogProductId,
+      quantity: '2.500',
+    });
+    assert.equal(productQuoteItemFormSchema.safeParse({ catalogProductId, quantity: '0' }).success, false);
+
+    const item = {
+      id: input.customerId,
+      catalogServiceId: null,
+      catalogProductId,
+      unitCostInCents: 125,
+      name: 'Cabo',
+      description: null,
+      unit: 'METER',
+      quantityInThousandths: 2500,
+      unitAmountInCents: 250,
+      totalInCents: 625,
+      position: 0,
+    };
+
+    assert.equal(quoteItemSchema.parse(item).unitCostInCents, 125);
+    const publicItem = publicQuoteItemSchema.parse(item);
+    assert.equal('unitCostInCents' in publicItem, false);
+    assert.equal('catalogProductId' in publicItem, false);
   });
 
   it('requires a private token and meaningful change request', () => {

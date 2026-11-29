@@ -49,6 +49,7 @@ export interface QuoteItemMutationInput {
   version: number;
   quantity: string;
   catalogServiceId?: string;
+  catalogProductId?: string;
   custom?: {
     name: string;
     description: string | null;

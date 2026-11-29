@@ -1,6 +1,7 @@
 import { Pencil, Plus, Trash2 } from 'lucide-react';
 
 import { Button } from '@/components/ui/button';
+import { formatProductMargin } from '@/modules/productCatalog/helpers/productMargin.helper';
 import type { Quote, QuoteItem } from '@/modules/quotes/types/quote.types';
 import { getServiceUnitLabel } from '@/modules/serviceCatalog/constants/catalogService.constants';
 import { formatBrlCurrency } from '@/shared/formatters/currency.formatter';
@@ -37,7 +38,7 @@ export function QuoteItemsSection({ quote, draft, onAdd, onEdit, onRemove }: Quo
         <div className="py-10">
           <p className="font-medium">Este orçamento ainda não possui itens.</p>
           <p className="mt-1 text-sm text-muted-foreground">
-            Adicione pelo menos um serviço antes de enviar o orçamento ao cliente.
+            Adicione pelo menos um item antes de enviar o orçamento ao cliente.
           </p>
 
           {draft && (
@@ -62,6 +63,18 @@ export function QuoteItemsSection({ quote, draft, onAdd, onEdit, onRemove }: Quo
                       {' · '}
                       {formatBrlCurrency(item.unitAmountInCents)} por unidade
                     </p>
+
+                    {item.catalogProductId && (
+                      <p className="mt-2 text-xs font-medium text-muted-foreground">Produto do catálogo</p>
+                    )}
+
+                    {item.unitCostInCents != null && (
+                      <p className="mt-2 text-sm text-muted-foreground">
+                        Custo unitário: {formatBrlCurrency(item.unitCostInCents)}
+                        {' · Margem bruta unitária: '}
+                        {formatProductMargin(item.unitAmountInCents, item.unitCostInCents)}
+                      </p>
+                    )}
 
                     {item.description && (
                       <p className="mt-3 max-w-2xl text-sm leading-relaxed text-muted-foreground">{item.description}</p>
