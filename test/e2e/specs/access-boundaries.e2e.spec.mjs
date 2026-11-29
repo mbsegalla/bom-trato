@@ -233,3 +233,102 @@ test('persists the customer lifecycle, search, pagination and tenant boundaries'
     await second.dispose();
   }
 });
+
+test('persists catalog services with exact prices, units and organization boundaries', async ({ playwright }) => {
+  const first = await playwright.request.newContext();
+  const second = await playwright.request.newContext();
+
+  try {
+    const owner = await createOwner(first, await register(first));
+    const outsider = await createOwner(second, await register(second));
+    const path = apiOrigin + '/api/organizations/' + owner.organizationId + '/services';
+    const otherPath = apiOrigin + '/api/organizations/' + outsider.organizationId + '/services';
+    const headers = owner.headers;
+    const input = {
+      name: 'E2E Installation',
+      unit: 'SERVICE',
+      amountInCents: 12345,
+      estimatedDurationMinutes: 90,
+      description: 'Installation fixture',
+    };
+
+    const created = await first.post(path, { headers, data: input });
+    expect(created.status()).toBe(201);
+    const { data: saved } = await created.json();
+    expect(saved).toMatchObject({ ...input, organizationId: owner.organizationId, currency: 'brl', archivedAt: null });
+    const item = path + '/' + saved.id;
+
+    for (const invalid of [
+      { amountInCents: -1 },
+      { amountInCents: 1.5 },
+      { amountInCents: 2147483648 },
+      { estimatedDurationMinutes: 0 },
+      { unit: 'INVALID' },
+      { name: 'X' },
+    ]) {
+      expect((await first.post(path, { headers, data: { ...input, ...invalid } })).status()).toBe(400);
+    }
+
+    const ids = [saved.id];
+    for (const unit of ['HOUR', 'DAY', 'UNIT', 'SQUARE_METER']) {
+      const response = await first.post(path, {
+        headers,
+        data: { name: 'E2E ' + unit, unit, amountInCents: 0 },
+      });
+      expect(response.status()).toBe(201);
+      const { data } = await response.json();
+      expect(data).toMatchObject({ unit, amountInCents: 0, currency: 'brl' });
+      ids.push(data.id);
+    }
+
+    const update = { name: 'E2E Installation Updated', amountInCents: 23456, estimatedDurationMinutes: null };
+    expect((await first.patch(item, { headers, data: update })).status()).toBe(200);
+    const detail = await first.get(item, { headers });
+    expect(detail.status()).toBe(200);
+    expect((await detail.json()).data).toMatchObject(update);
+
+    const search = await first.get(path, { headers, params: { search: 'Installation Updated' } });
+    expect(search.status()).toBe(200);
+    expect((await search.json()).data.items.map((service) => service.id)).toEqual([saved.id]);
+
+    const listed = [];
+    for (const page of [1, 2, 3]) {
+      const response = await first.get(path, { headers, params: { page, limit: 2 } });
+      expect(response.status()).toBe(200);
+      const { data } = await response.json();
+      expect(data).toMatchObject({ page, hasMore: page < 3 });
+      expect(data.items).toHaveLength(page < 3 ? 2 : 1);
+      listed.push(...data.items.map((service) => service.id));
+    }
+    expect(listed.sort()).toEqual(ids.sort());
+
+    expect((await second.get(path, { headers: outsider.headers })).status()).toBe(403);
+    expect((await second.get(item, { headers: outsider.headers })).status()).toBe(403);
+    expect((await second.patch(item, { headers: outsider.headers, data: update })).status()).toBe(403);
+    expect((await second.post(item + '/archive', { headers: outsider.headers })).status()).toBe(403);
+    expect((await second.post(item + '/restore', { headers: outsider.headers })).status()).toBe(403);
+    expect((await second.get(otherPath + '/' + saved.id, { headers: outsider.headers })).status()).toBe(404);
+
+    const archived = await first.post(item + '/archive', { headers });
+    expect(archived.status()).toBe(200);
+    expect((await archived.json()).data.archivedAt).not.toBeNull();
+    expect((await first.patch(item, { headers, data: update })).status()).toBe(409);
+
+    for (const [status, expected] of [
+      ['ACTIVE', ids.filter((id) => id !== saved.id)],
+      ['ARCHIVED', [saved.id]],
+      ['ALL', ids],
+    ]) {
+      const response = await first.get(path, { headers, params: { status } });
+      expect(response.status()).toBe(200);
+      expect((await response.json()).data.items.map((service) => service.id).sort()).toEqual(expected.sort());
+    }
+
+    const restored = await first.post(item + '/restore', { headers });
+    expect(restored.status()).toBe(200);
+    expect((await restored.json()).data).toMatchObject({ ...update, archivedAt: null });
+  } finally {
+    await first.dispose();
+    await second.dispose();
+  }
+});
