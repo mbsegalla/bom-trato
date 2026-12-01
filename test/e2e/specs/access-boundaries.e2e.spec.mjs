@@ -875,6 +875,39 @@ test('converts an approved quote, consumes materials once and reconciles receiva
       contributionInCents: '5500',
     });
 
+    await test.step('Exercise concurrent authenticated reads and record bounded latency', async () => {
+      const resources = ['/products', '/inventory/overview', '/work-orders', '/receivables'];
+      const samples = new Map(resources.map((resource) => [resource, []]));
+
+      // Six bounded bursts of eight reads against populated synthetic data.
+      // This is a regression check, not a capacity or sustained-load benchmark.
+      for (let round = 0; round < 6; round++) {
+        await Promise.all(
+          [...resources, ...resources].map(async (resource) => {
+            const started = performance.now();
+            const response = await ownerClient.get(root + resource, { headers, timeout: 8000 });
+            const duration = Math.round(performance.now() - started);
+
+            expect(response.status(), resource).toBe(200);
+            expect(response.headers()['cache-control']).toContain('no-store');
+            expect((await response.json()).success).toBe(true);
+            samples.get(resource).push(duration);
+          }),
+        );
+      }
+
+      for (const [resource, durations] of samples) {
+        const ordered = durations.sort((left, right) => left - right);
+        const percentile = (quantile) => ordered[Math.ceil(ordered.length * quantile) - 1];
+        const p95 = percentile(0.95);
+        console.info(
+          'Isolated read regression:',
+          JSON.stringify({ resource, count: ordered.length, concurrency: 8, p50: percentile(0.5), p95, max: ordered.at(-1) }),
+        );
+        expect(p95, resource + ' isolated read latency (ms)').toBeLessThan(5000);
+      }
+    });
+
     const balance = amounts.find((entry) => entry.kind === 'REMAINING_BALANCE');
     const paymentPath = root + '/receivables/' + balance.id;
     const payment = {

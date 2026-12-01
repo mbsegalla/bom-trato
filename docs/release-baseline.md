@@ -28,6 +28,19 @@ Verified backend head: `20617595db9dff3ce103937b8ebe5d0adbc1f333`. Verified fron
 
 The next candidate introduces public liveness/readiness checks and an isolated PostgreSQL backup/restore exercise. Record their actual successful workflow evidence separately; the exercise does not validate a production backup or establish production recovery objectives.
 
+## Verified operational candidate — 2026-12-01
+
+| Suite | Run | Result |
+| --- | --- | --- |
+| Backend CI | [46701098277](https://github.com/mbsegalla/bom-trato-api/actions/runs/46701098277) | Passed |
+| Frontend CI | [46701316385](https://github.com/mbsegalla/bom-trato/actions/runs/46701316385) | Passed |
+| Browser | [46701316318](https://github.com/mbsegalla/bom-trato/actions/runs/46701316318) | Passed |
+| Full stack and synthetic backup recovery | [46701307061](https://github.com/mbsegalla/bom-trato/actions/runs/46701307061) | Both desktop and mobile passed, including restore verification |
+
+Backend tested head: `01f1144fd8d836ad509b62ff7d7d4f5e1a7f4c3d`. Frontend tested head: `76ad35bddc4ccd8804c4f4e9ada96941af5643d7`. Restoration used only disposable synthetic data and compared record counts and selected aggregate totals. This is not evidence of a production backup, a full row-by-row comparison, or a production RTO/RPO.
+
+The following candidate extends HTTP security headers and adds a bounded authenticated read regression (48 requests in six bursts of eight, measured per resource). The provisional p95 threshold is 5 seconds in the shared CI environment; it is a regression ceiling, not a production SLO or capacity estimate. New results must be verified separately.
+
 ## Release gates still requiring evidence
 
 - Deployment: verify HTTPS, production environment and secrets, migration history, health checks and rollback in the intended environment.
