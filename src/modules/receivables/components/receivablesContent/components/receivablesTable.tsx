@@ -2,6 +2,7 @@ import { WalletCards } from 'lucide-react';
 import Link from 'next/link';
 
 import { ListPagination } from '@/components/listPagination';
+import { ResponsiveTable } from '@/components/responsiveTable';
 import { ReceivableStatusBadge } from '@/modules/receivables/components/receivableStatusBadge';
 import { getReceivableKindLabel } from '@/modules/receivables/constants/receivable.constants';
 import type { ReceivablePage } from '@/modules/receivables/types/receivable.types';
@@ -40,28 +41,27 @@ export function ReceivablesTable({ data, page, refreshing, onPreviousPage, onNex
 
   return (
     <>
-      <div
-        className={refreshing ? 'overflow-x-auto opacity-60 transition-opacity' : 'overflow-x-auto transition-opacity'}
-      >
-        <table className="w-full min-w-240 border-collapse">
+      <ResponsiveTable label="Recebíveis" refreshing={refreshing}>
+        <table className="w-full min-w-212 border-collapse">
+          <caption className="sr-only">Recebíveis</caption>
           <thead>
             <tr className="border-b border-border bg-muted/30 text-xs font-medium text-muted-foreground">
-              <th className="px-5 py-3 text-left">Recebível</th>
-              <th className="px-5 py-3 text-center">Status</th>
-              <th className="px-5 py-3 text-center">Vencimento</th>
-              <th className="px-5 py-3 text-center">Valor</th>
-              <th className="px-5 py-3 text-center">Recebido</th>
-              <th className="px-5 py-3 text-center">Saldo</th>
+              <th scope="col" className="px-3 py-3 sm:px-4 text-left">Recebível</th>
+              <th scope="col" className="px-3 py-3 sm:px-4 text-center">Status</th>
+              <th scope="col" className="px-3 py-3 sm:px-4 text-center">Vencimento</th>
+              <th scope="col" className="px-3 py-3 sm:px-4 text-right">Valor</th>
+              <th scope="col" className="px-3 py-3 sm:px-4 text-right">Recebido</th>
+              <th scope="col" className="px-3 py-3 sm:px-4 text-right">Saldo</th>
             </tr>
           </thead>
 
           <tbody className="divide-y divide-border">
             {data.items.map((receivable) => (
               <tr key={receivable.id} className="transition-colors hover:bg-muted/30">
-                <td className="px-5 py-3.5 align-middle">
+                <td className="px-3 py-3 sm:px-4 align-middle">
                   <Link
                     href={`/receivables/${receivable.id}`}
-                    className="font-medium hover:text-primary hover:underline"
+                    className="font-medium wrap-break-word hover:text-primary hover:underline focus-visible:rounded-sm focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring"
                   >
                     {receivable.title}
                   </Link>
@@ -71,30 +71,30 @@ export function ReceivablesTable({ data, page, refreshing, onPreviousPage, onNex
                   <p className="mt-1 text-sm text-muted-foreground">{receivable.customerName}</p>
                 </td>
 
-                <td className="px-5 py-3.5 text-center align-middle">
+                <td className="px-3 py-3 sm:px-4 text-center align-middle">
                   <ReceivableStatusBadge status={receivable.status} overdue={receivable.overdue} />
                 </td>
 
-                <td className="px-5 py-3.5 text-center align-middle text-sm text-muted-foreground">
+                <td className="px-3 py-3 sm:px-4 text-center align-middle text-sm text-muted-foreground">
                   {formatDate(receivable.dueAt)}
                 </td>
 
-                <td className="px-5 py-3.5 text-center align-middle font-medium">
+                <td className="px-3 py-3 sm:px-4 text-right align-middle font-medium tabular-nums whitespace-nowrap">
                   {formatBrlCurrency(receivable.amountInCents)}
                 </td>
 
-                <td className="px-5 py-3.5 text-center align-middle text-sm">
+                <td className="px-3 py-3 sm:px-4 text-right align-middle text-sm tabular-nums whitespace-nowrap">
                   {formatBrlCurrency(receivable.receivedInCents)}
                 </td>
 
-                <td className="px-5 py-3.5 text-center align-middle font-semibold text-primary">
+                <td className="px-3 py-3 sm:px-4 text-right align-middle font-semibold text-primary tabular-nums whitespace-nowrap">
                   {formatBrlCurrency(receivable.balanceInCents)}
                 </td>
               </tr>
             ))}
           </tbody>
         </table>
-      </div>
+      </ResponsiveTable>
 
       <ListPagination
         page={page}

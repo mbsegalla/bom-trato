@@ -2,6 +2,7 @@ import { ArrowRight, Mail, Phone } from 'lucide-react';
 import Link from 'next/link';
 
 import { ListPagination } from '@/components/listPagination';
+import { ResponsiveTable } from '@/components/responsiveTable';
 import type { CustomerPage } from '@/modules/customers/types/customer.types';
 import { formatDate } from '@/shared/formatters/date.formatter';
 import { formatBrazilianPhone } from '@/shared/formatters/phone.formatter';
@@ -16,15 +17,16 @@ interface CustomersTableProps {
 export function CustomersTable({ data, page, onPreviousPage, onNextPage }: CustomersTableProps) {
   return (
     <>
-      <div className="overflow-x-auto">
-        <table className="w-full min-w-190 border-collapse">
+      <ResponsiveTable label="Clientes">
+        <table className="w-full min-w-176 border-collapse">
+          <caption className="sr-only">Clientes</caption>
           <thead>
             <tr className="border-b border-border bg-muted/30 text-xs font-medium text-muted-foreground">
-              <th className="px-5 py-3 text-left">Cliente</th>
-              <th className="px-5 py-3 text-center">Contato</th>
-              <th className="px-5 py-3 text-center">Status</th>
-              <th className="px-5 py-3 text-center">Criado em</th>
-              <th className="w-14 px-5 py-3 text-center">
+              <th scope="col" className="px-3 py-3 sm:px-4 text-left">Cliente</th>
+              <th scope="col" className="px-3 py-3 sm:px-4 text-center">Contato</th>
+              <th scope="col" className="px-3 py-3 sm:px-4 text-center">Status</th>
+              <th scope="col" className="px-3 py-3 sm:px-4 text-center">Criado em</th>
+              <th scope="col" className="w-14 px-3 py-3 sm:px-4 text-center">
                 <span className="sr-only">Abrir</span>
               </th>
             </tr>
@@ -33,13 +35,13 @@ export function CustomersTable({ data, page, onPreviousPage, onNextPage }: Custo
           <tbody className="divide-y divide-border">
             {data.items.map((customer) => (
               <tr key={customer.id} className="transition-colors hover:bg-muted/30">
-                <td className="px-5 py-3.5 align-middle">
-                  <Link href={`/customers/${customer.id}`} className="font-medium hover:text-primary hover:underline">
+                <td className="px-3 py-3 sm:px-4 align-middle">
+                  <Link href={`/customers/${customer.id}`} className="font-medium wrap-break-word hover:text-primary hover:underline focus-visible:rounded-sm focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring">
                     {customer.name}
                   </Link>
                 </td>
 
-                <td className="px-5 py-3.5 text-center align-middle">
+                <td className="px-3 py-3 sm:px-4 text-center align-middle">
                   <div className="inline-block space-y-1 text-left text-sm">
                     {customer.email && (
                       <div className="flex items-center gap-2 text-muted-foreground">
@@ -59,7 +61,7 @@ export function CustomersTable({ data, page, onPreviousPage, onNextPage }: Custo
                   </div>
                 </td>
 
-                <td className="px-5 py-3.5 text-center align-middle">
+                <td className="px-3 py-3 sm:px-4 text-center align-middle">
                   {customer.archivedAt ? (
                     <span className="inline-flex rounded-full bg-muted px-3 py-1 text-xs font-medium text-muted-foreground">
                       Arquivado
@@ -71,15 +73,15 @@ export function CustomersTable({ data, page, onPreviousPage, onNextPage }: Custo
                   )}
                 </td>
 
-                <td className="px-5 py-3.5 text-center align-middle text-sm text-muted-foreground">
+                <td className="px-3 py-3 sm:px-4 text-center align-middle text-sm text-muted-foreground">
                   {formatDate(customer.createdAt)}
                 </td>
 
-                <td className="px-5 py-3.5 text-center align-middle">
+                <td className="px-3 py-3 sm:px-4 text-center align-middle">
                   <Link
                     href={`/customers/${customer.id}`}
                     aria-label={`Abrir ${customer.name}`}
-                    className="inline-flex size-8 items-center justify-center rounded-lg text-muted-foreground transition-colors hover:bg-muted hover:text-foreground"
+                    className="inline-flex size-11 items-center justify-center rounded-lg text-muted-foreground transition-colors hover:bg-muted hover:text-foreground"
                   >
                     <ArrowRight aria-hidden="true" className="size-4" />
                   </Link>
@@ -88,7 +90,7 @@ export function CustomersTable({ data, page, onPreviousPage, onNextPage }: Custo
             ))}
           </tbody>
         </table>
-      </div>
+      </ResponsiveTable>
 
       <ListPagination page={page} hasMore={data.hasMore} onPrevious={onPreviousPage} onNext={onNextPage} />
     </>
