@@ -1,0 +1,72 @@
+import { expect, success, test } from '../../support/api.fixture.mjs';
+import { date, installAuthenticatedApp, organizationId, organizationRoute } from '../../support/authenticatedApp.fixture.mjs';
+
+const route = organizationRoute(organizationId, 'inventory/overview');
+
+test('shows global inventory and historical material results and filters replenishment', async ({ page, api }) => {
+  await installAuthenticatedApp(page, api);
+
+  const item = {
+    productId: '88888888-8888-4888-8888-888888888888',
+    name: 'Fixture material',
+    sku: 'FIXTURE',
+    unit: 'METER',
+    enabled: true,
+    archived: false,
+    balanceInThousandths: 500,
+    minimumInThousandths: 1000,
+  };
+  const summary = {
+    tracked: 1,
+    replenishment: 1,
+    outOfStock: 0,
+    untracked: 0,
+    archived: 0,
+    currentCostInCents: '500',
+  };
+  const profitability = {
+    from: date,
+    to: date,
+    completedOrders: 2,
+    knownItems: 1,
+    unknownItems: 1,
+    salesInCents: '625',
+    costInCents: '313',
+    contributionInCents: '312',
+  };
+
+  api.respond('GET', route, ({ query }) =>
+    success({
+      summary,
+      profitability,
+      items: query.filter === 'UNTRACKED' ? [] : [item],
+      page: 1,
+      hasMore: false,
+    }),
+  );
+
+  await page.goto('/products-catalog/inventory');
+
+  const main = page.getByRole('main');
+
+  await expect(main.getByRole('heading', { name: 'Visão de estoque' })).toBeVisible();
+  await expect(main.getByRole('link', { name: 'Fixture material' })).toHaveAttribute(
+    'href',
+    '/products-catalog/' + item.productId,
+  );
+  await expect(main.getByText('49,92%', { exact: true })).toBeVisible();
+  await expect(main.getByRole('cell', { name: 'Reposição necessária' })).toBeVisible();
+
+  const filters = main.getByRole('group', { name: 'Filtros de estoque' });
+
+  await filters.getByRole('button', { name: 'Reposição necessária' }).click();
+  await expect(main.getByRole('link', { name: 'Fixture material' })).toBeVisible();
+  await filters.getByRole('button', { name: 'Sem controle' }).click();
+  await expect(main.getByText('Nenhum produto encontrado para este filtro.')).toBeVisible();
+  await expect(main.getByText('49,92%', { exact: true })).toBeVisible();
+  expect(api.calls.filter((call) => call.path === route).map((call) => call.query.filter)).toEqual([
+    'ALL',
+    'REPLENISH',
+    'UNTRACKED',
+  ]);
+});
