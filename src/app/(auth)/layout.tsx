@@ -5,10 +5,14 @@ import type { ReactNode } from 'react';
 import { BrandLogo } from '@/components/brandLogo';
 import { AuthBrandPanel } from '@/modules/auth/components/authBrandPanel';
 
+export const dynamic = 'force-dynamic';
+
 export const metadata: Metadata = {
+  referrer: 'no-referrer',
   robots: {
     index: false,
     follow: false,
+    noarchive: true,
   },
 };
 

@@ -3,11 +3,15 @@ import type { Metadata } from 'next';
 import { BillingOperationReturn } from '@/modules/settings/components/billingOperationReturn';
 import { billingReturnParamsSchema } from '@/modules/settings/schemas/billing.schema';
 
+export const dynamic = 'force-dynamic';
+
 export const metadata: Metadata = {
+  referrer: 'no-referrer',
   title: 'Confirmando faturamento',
   robots: {
     index: false,
     follow: false,
+    noarchive: true,
   },
 };
 

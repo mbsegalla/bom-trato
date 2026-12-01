@@ -16,32 +16,44 @@ const nextConfig: NextConfig = {
     ],
   },
 
+  poweredByHeader: false,
+
   async headers() {
-    return ['/acompanhar', '/pagar', '/mercado-pago/:path*'].map((source) => ({
-      source,
-      headers: [
-        {
-          key: 'Cache-Control',
-          value: 'private, no-store, max-age=0',
-        },
-        {
-          key: 'Referrer-Policy',
-          value: 'no-referrer',
-        },
-        {
-          key: 'X-Robots-Tag',
-          value: 'noindex, nofollow, noarchive',
-        },
-        {
-          key: 'X-Content-Type-Options',
-          value: 'nosniff',
-        },
-        {
-          key: 'X-Frame-Options',
-          value: 'DENY',
-        },
-      ],
-    }));
+    const sensitiveRoutes = [
+      '/acompanhar',
+      '/pagar',
+      '/avaliar',
+      '/quote-share',
+      '/mercado-pago/:path*',
+      '/login',
+      '/register',
+      '/forgot-password',
+      '/reset-password',
+      '/verify-email',
+      '/organization-invitations/:path*',
+      '/onboarding/:path*',
+      '/billing/return',
+      '/settings/billing/return',
+    ];
+
+    return [
+      {
+        source: '/:path*',
+        headers: [
+          { key: 'X-Content-Type-Options', value: 'nosniff' },
+          { key: 'X-Frame-Options', value: 'DENY' },
+          { key: 'Referrer-Policy', value: 'strict-origin-when-cross-origin' },
+        ],
+      },
+      ...sensitiveRoutes.map((source) => ({
+        source,
+        headers: [
+          { key: 'Cache-Control', value: 'private, no-store, max-age=0' },
+          { key: 'Referrer-Policy', value: 'no-referrer' },
+          { key: 'X-Robots-Tag', value: 'noindex, nofollow, noarchive' },
+        ],
+      })),
+    ];
   },
 };
 
