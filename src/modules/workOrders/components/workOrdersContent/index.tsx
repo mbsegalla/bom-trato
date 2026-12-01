@@ -4,6 +4,7 @@ import { useRouter } from 'next/navigation';
 import { useEffect, useState } from 'react';
 
 import { ListContentSkeleton } from '@/components/skeletons/dataLoadingSkeletons';
+import { FilteredListEmptyState } from '@/components/filteredListEmptyState';
 import { Button } from '@/components/ui/button';
 import { useApp } from '@/modules/app/components/appProvider';
 import { SessionError } from '@/modules/auth/services/session.service';
@@ -93,7 +94,11 @@ function OrganizationWorkOrdersContent({ organizationId }: { organizationId: str
         ) : !current ? (
           <ListContentSkeleton columns={6} rows={6} label="Carregando ordens de serviço" />
         ) : current.data.items.length === 0 ? (
-          <WorkOrdersEmptyState />
+          status === 'ALL' ? (
+            <WorkOrdersEmptyState />
+          ) : (
+            <FilteredListEmptyState title="Nenhuma ordem de serviço encontrada" onClear={() => changeStatus('ALL')} />
+          )
         ) : (
           <WorkOrdersTable data={current.data} page={page} onPageChange={setPage} />
         )}

@@ -196,3 +196,36 @@ test('edits customer details, handles conflicts and confirms archive and restora
   expect(api.calls.filter((call) => call.path === item + '/archive')).toHaveLength(1);
   expect(api.calls.filter((call) => call.path === item + '/restore')).toHaveLength(1);
 });
+
+test('keeps wide customer tables contained and exposes the search and scroll affordances', async ({ page, api }) => {
+  await installAuthenticatedApp(page, api);
+  api.respond('GET', route, () =>
+    success({ items: [customer({ name: 'Table fixture customer' })], page: 1, hasMore: false }),
+  );
+
+  await page.goto('/customers');
+
+  const search = page.getByRole('searchbox', { name: 'Buscar clientes' });
+  const region = page.getByRole('region', { name: 'Tabela de clientes' });
+  const table = region.getByRole('table', { name: 'Clientes' });
+
+  await expect(search).toBeVisible();
+  await expect(table.getByRole('link', { name: 'Table fixture customer', exact: true })).toBeVisible();
+  await expect(table.getByRole('columnheader', { name: 'Cliente', exact: true })).toHaveAttribute('scope', 'col');
+
+  const overflowing = await region.evaluate((element) => element.scrollWidth > element.clientWidth + 1);
+
+  if (overflowing) {
+    await expect(region).toHaveAttribute('tabindex', '0');
+    await expect(page.getByText('Deslize a tabela ou use as setas do teclado para ver mais colunas.')).toBeVisible();
+  } else {
+    await expect(region).not.toHaveAttribute('tabindex', '0');
+  }
+
+  const viewport = await page.evaluate(() => ({
+    width: document.documentElement.clientWidth,
+    contentWidth: document.documentElement.scrollWidth,
+  }));
+
+  expect(viewport.contentWidth).toBeLessThanOrEqual(viewport.width + 1);
+});

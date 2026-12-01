@@ -11,7 +11,7 @@ export function WorkOrdersEmptyState() {
 
       <Link
         href="/quotes"
-        className="mt-5 inline-flex h-8 items-center justify-center rounded-lg bg-primary px-2.5 text-sm font-medium text-primary-foreground transition-colors hover:bg-primary/80"
+        className="mt-5 inline-flex min-h-11 items-center justify-center rounded-lg bg-primary px-4 text-sm font-medium text-primary-foreground transition-colors hover:bg-primary/80"
       >
         Ver orçamentos
       </Link>
