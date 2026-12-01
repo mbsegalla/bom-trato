@@ -6,7 +6,7 @@ import { cn } from '@/lib/utils';
 import type { AuthUser } from '@/modules/auth/types/auth.types';
 import type { JoinedOrganization } from '@/modules/organizations/types/organization.types';
 
-import { getOrganizationRoleLabel, getUserInitials } from '../helpers/appSidebar.helper';
+import { getOrganizationRoleLabel, getUserInitials, isNavigationActive } from '../helpers/appSidebar.helper';
 
 interface SidebarFooterProps {
   pathname: string;
@@ -28,13 +28,14 @@ export function SidebarFooter({
   onLogout,
 }: SidebarFooterProps) {
   return (
-    <div className="border-t border-sidebar-border p-4">
+    <div className="shrink-0 border-t border-sidebar-border p-3">
       <Link
         href="/settings"
         onClick={onNavigate}
+        aria-current={isNavigationActive(pathname, '/settings') ? 'page' : undefined}
         className={cn(
-          'mb-4 flex min-h-11 items-center gap-3 rounded-xl px-3 text-sm font-medium transition-colors',
-          pathname.startsWith('/settings')
+          'mb-2 flex min-h-11 items-center gap-3 rounded-xl px-3 text-sm font-medium transition-colors',
+          isNavigationActive(pathname, '/settings')
             ? 'bg-sidebar-accent text-sidebar-accent-foreground'
             : 'hover:bg-sidebar-accent/60',
         )}
@@ -64,7 +65,7 @@ export function SidebarFooter({
           aria-label="Sair"
           title="Sair"
           onClick={onLogout}
-          className="cursor-pointer"
+          className="size-11 cursor-pointer"
         >
           <LogOut aria-hidden="true" className="size-4" />
         </Button>

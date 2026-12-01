@@ -3,7 +3,7 @@
 import { X } from 'lucide-react';
 import Link from 'next/link';
 import { usePathname, useRouter } from 'next/navigation';
-import { useState } from 'react';
+import { type KeyboardEvent, useEffect, useRef, useState } from 'react';
 
 import { BrandLogo } from '@/components/brandLogo';
 import { Button } from '@/components/ui/button';
@@ -25,6 +25,53 @@ export function AppSidebar({ mobileOpen, onMobileClose }: AppSidebarProps) {
   const router = useRouter();
 
   const { user, activeOrganization } = useApp();
+
+  const sidebarRef = useRef<HTMLElement>(null);
+
+  useEffect(() => {
+    if (!mobileOpen) return;
+
+    sidebarRef.current?.querySelector<HTMLButtonElement>('[aria-label="Fechar navegação"]')?.focus();
+    const previousOverflow = document.body.style.overflow;
+    document.body.style.overflow = 'hidden';
+
+    return () => {
+      document.body.style.overflow = previousOverflow;
+
+      if (!window.matchMedia('(min-width: 1024px)').matches) {
+        requestAnimationFrame(() => {
+          document.querySelector<HTMLButtonElement>('[aria-controls="app-navigation"]')?.focus();
+        });
+      }
+    };
+  }, [mobileOpen]);
+
+  function handleNavigationKeyDown(event: KeyboardEvent<HTMLElement>): void {
+    if (!mobileOpen) return;
+
+    if (event.key === 'Escape') {
+      event.preventDefault();
+      onMobileClose();
+      return;
+    }
+
+    if (event.key !== 'Tab') return;
+
+    const focusable = Array.from(
+      sidebarRef.current?.querySelectorAll<HTMLElement>('a[href], button:not(:disabled)') ?? [],
+    ).filter((element) => element.getClientRects().length > 0);
+
+    const first = focusable[0];
+    const last = focusable.at(-1);
+
+    if (event.shiftKey && document.activeElement === first) {
+      event.preventDefault();
+      last?.focus();
+    } else if (!event.shiftKey && document.activeElement === last) {
+      event.preventDefault();
+      first?.focus();
+    }
+  }
 
   const [loggingOut, setLoggingOut] = useState(false);
   const [logoutError, setLogoutError] = useState<string | null>(null);
@@ -52,18 +99,25 @@ export function AppSidebar({ mobileOpen, onMobileClose }: AppSidebarProps) {
         <button
           type="button"
           aria-label="Fechar navegação"
+          tabIndex={-1}
           onClick={onMobileClose}
           className="fixed inset-0 z-40 cursor-pointer bg-foreground/20 backdrop-blur-sm lg:hidden"
         />
       )}
 
       <aside
+        id="app-navigation"
+        ref={sidebarRef}
+        role={mobileOpen ? 'dialog' : undefined}
+        aria-modal={mobileOpen || undefined}
+        aria-label="Menu de navegação"
+        onKeyDown={handleNavigationKeyDown}
         className={cn(
-          'fixed inset-y-0 left-0 z-50 flex w-72 flex-col border-r border-sidebar-border bg-sidebar text-sidebar-foreground transition-transform lg:translate-x-0',
-          mobileOpen ? 'translate-x-0' : '-translate-x-full',
+          'fixed inset-y-0 left-0 z-50 flex w-72 max-w-full flex-col border-r border-sidebar-border bg-sidebar text-sidebar-foreground motion-safe:transition-transform lg:visible lg:translate-x-0',
+          mobileOpen ? 'visible translate-x-0' : 'invisible -translate-x-full',
         )}
       >
-        <div className="flex min-h-20 items-center justify-between px-5">
+        <div className="flex min-h-16 shrink-0 items-center justify-between px-5">
           <Link
             href="/dashboard"
             aria-label="Bom Trato — visão geral"
@@ -79,7 +133,7 @@ export function AppSidebar({ mobileOpen, onMobileClose }: AppSidebarProps) {
             size="icon"
             aria-label="Fechar navegação"
             onClick={onMobileClose}
-            className="cursor-pointer lg:hidden"
+            className="size-11 cursor-pointer lg:hidden"
           >
             <X aria-hidden="true" className="size-5" />
           </Button>

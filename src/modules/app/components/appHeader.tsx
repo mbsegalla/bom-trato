@@ -8,46 +8,31 @@ import { NotificationCenter } from '@/modules/notifications/components/notificat
 import { formatLongDate } from '@/shared/formatters/date.formatter';
 
 import { useApp } from './appProvider';
+import { getAppPageName } from './appSidebar/helpers/appSidebar.helper';
 
 interface AppHeaderProps {
+  mobileNavigationOpen: boolean;
   onOpenNavigation(): void;
 }
 
-const pageNames: Record<string, string> = {
-  '/dashboard': 'Visão geral',
-  '/leads': 'Oportunidades',
-  '/customers': 'Clientes',
-  '/services-catalog': 'Catálogo de serviços',
-  '/quotes': 'Orçamentos',
-  '/work-orders': 'Ordens de serviço',
-  '/schedule': 'Agendamentos',
-  '/receivables': 'Recebíveis',
-  '/settings': 'Configurações',
-  '/billing': 'Faturamento',
-};
-
-function pageName(pathname: string): string {
-  const match = Object.entries(pageNames).find(([path]) => pathname === path || pathname.startsWith(`${path}/`));
-
-  return match?.[1] ?? 'Bom Trato';
-}
-
-export function AppHeader({ onOpenNavigation }: AppHeaderProps) {
+export function AppHeader({ mobileNavigationOpen, onOpenNavigation }: AppHeaderProps) {
   const pathname = usePathname();
 
   const { activeOrganization } = useApp();
 
   return (
     <header className="sticky top-0 z-30 border-b border-border bg-background/95 backdrop-blur">
-      <div className="flex min-h-18 items-center justify-between gap-4 px-5 sm:px-8 lg:px-10">
-        <div className="flex min-w-0 items-center gap-4">
+      <div className="flex min-h-16 items-center justify-between gap-3 px-4 sm:px-6 lg:px-8">
+        <div className="flex min-w-0 items-center gap-2 sm:gap-4">
           <Button
             type="button"
             variant="ghost"
             size="icon"
             aria-label="Abrir navegação"
+            aria-controls="app-navigation"
+            aria-expanded={mobileNavigationOpen}
             onClick={onOpenNavigation}
-            className="cursor-pointer lg:hidden"
+            className="size-11 cursor-pointer lg:hidden"
           >
             <Menu aria-hidden="true" className="size-5" />
           </Button>
@@ -59,12 +44,12 @@ export function AppHeader({ onOpenNavigation }: AppHeaderProps) {
 
             <span className="hidden text-border sm:inline">/</span>
 
-            <span className="truncate font-medium">{pageName(pathname)}</span>
+            <span className="truncate font-medium">{getAppPageName(pathname)}</span>
           </div>
         </div>
 
-        <div className="flex items-center gap-3 sm:gap-5">
-          <div className="hidden items-center gap-2 text-sm text-muted-foreground md:flex">
+        <div className="flex shrink-0 items-center gap-3 sm:gap-5">
+          <div className="hidden items-center gap-2 text-sm text-muted-foreground xl:flex">
             <CalendarDays aria-hidden="true" className="size-4" />
 
             <span className="capitalize">{formatLongDate(new Date())}</span>
