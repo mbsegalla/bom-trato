@@ -117,6 +117,48 @@ test('isolates organization customers and blocks expired trial operations', asyn
     expect(unchanged.status()).toBe(200);
     expect((await unchanged.json()).data.name).toBe(customer.name);
 
+    const ownerRoot = apiOrigin + '/api/organizations/' + owner.organizationId;
+    const outsiderRoot = apiOrigin + '/api/organizations/' + outsider.organizationId;
+    const createdProduct = await first.post(ownerRoot + '/products', {
+      headers: owner.headers,
+      data: { name: 'Private material', unit: 'UNIT', amountInCents: 1000, costAmountInCents: 500 },
+    });
+    expect(createdProduct.status()).toBe(201);
+    const { data: product } = await createdProduct.json();
+    const inventoryPath = ownerRoot + '/products/' + product.id + '/inventory';
+    const foreignInventoryPath = outsiderRoot + '/products/' + product.id + '/inventory';
+
+    expect(
+      (await first.put(inventoryPath, {
+        headers: owner.headers,
+        data: { enabled: true, minimumInThousandths: 0 },
+      })).status(),
+    ).toBe(200);
+    const input = { requestId: randomUUID(), deltaInThousandths: 1000, reason: 'Private stock' };
+    const stock = await first.post(inventoryPath + '/movements', { headers: owner.headers, data: input });
+    expect(stock.status()).toBe(200);
+    const { data: movement } = await stock.json();
+
+    expect((await second.get(ownerRoot + '/inventory/overview', { headers: outsider.headers })).status()).toBe(403);
+    expect((await second.get(inventoryPath, { headers: outsider.headers })).status()).toBe(403);
+    expect((await second.get(foreignInventoryPath, { headers: outsider.headers })).status()).toBe(404);
+    expect(
+      (await second.post(inventoryPath + '/movements', { headers: outsider.headers, data: input })).status(),
+    ).toBe(403);
+    expect(
+      (await second.post(inventoryPath + '/movements/' + movement.id + '/reverse', {
+        headers: outsider.headers,
+        data: { requestId: randomUUID(), reason: 'Unauthorized reversal' },
+      })).status(),
+    ).toBe(403);
+
+    const isolated = await second.get(outsiderRoot + '/inventory/overview', { headers: outsider.headers });
+    expect(isolated.status()).toBe(200);
+    expect((await isolated.json()).data).toMatchObject({
+      items: [],
+      summary: { tracked: 0, currentCostInCents: '0' },
+    });
+
     expect(expireAccount('trial', firstEmail)).toEqual({ expired: true });
     const state = await first.get(apiOrigin + '/api/onboarding?organizationId=' + owner.organizationId, {
       headers: owner.headers,
@@ -131,6 +173,14 @@ test('isolates organization customers and blocks expired trial operations', asyn
     });
     expect(expired.step).not.toBe('APP');
     expect((await first.get(customerPath, { headers: owner.headers })).status()).toBe(403);
+    expect((await first.get(ownerRoot + '/inventory/overview', { headers: owner.headers })).status()).toBe(403);
+    expect((await first.get(inventoryPath, { headers: owner.headers })).status()).toBe(403);
+    expect(
+      (await first.post(inventoryPath + '/movements', {
+        headers: owner.headers,
+        data: { ...input, requestId: randomUUID() },
+      })).status(),
+    ).toBe(403);
     expect((await first.post(ownerPath, { headers: owner.headers, data: customer })).status()).toBe(403);
     expect(inspectAccount('account-state', firstEmail)).toMatchObject({
       organizationId: owner.organizationId,
