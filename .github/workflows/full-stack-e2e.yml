@@ -123,6 +123,12 @@ jobs:
           mkdir -p test/e2e/logs
           npm --prefix test/e2e test -- --project=${{ matrix.project }} 2>&1 | tee test/e2e/logs/full-stack.log
 
+      - name: Verify synthetic database backup and restoration
+        working-directory: frontend
+        env:
+          E2E_POSTGRES_CONTAINER: ${{ job.services.postgres.id }}
+        run: bash test/e2e/support/verify-backup.sh | tee test/e2e/logs/backup-restore.log
+
       - name: Upload full-stack report
         if: always()
         uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4.6.2

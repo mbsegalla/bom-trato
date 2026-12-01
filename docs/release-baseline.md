@@ -15,6 +15,19 @@ Backend revision: `cfb6b824c488dd9ee3655fb348d164ed4dcdc272`. Frontend tested he
 
 Backend line, branch and function coverage: 88.18%, 80.16%, 85.91%. Frontend observed-file line, branch and function coverage: 96.44%, 90.79%, 96.81%. The frontend numbers exclude unobserved source files and browser coverage. Coverage is diagnostic, not a release gate or evidence of complete behavior.
 
+## Verified integrated candidate — 2026-12-01
+
+| Suite | Run | Result |
+| --- | --- | --- |
+| Backend CI | [46699097115](https://github.com/mbsegalla/bom-trato-api/actions/runs/46699097115) | Passed |
+| Frontend CI | [46699231858](https://github.com/mbsegalla/bom-trato/actions/runs/46699231858) | Passed |
+| Browser | [46699231886](https://github.com/mbsegalla/bom-trato/actions/runs/46699231886) | Passed |
+| Full stack (desktop and mobile) | [46699218546](https://github.com/mbsegalla/bom-trato/actions/runs/46699218546) | Passed |
+
+Verified backend head: `20617595db9dff3ce103937b8ebe5d0adbc1f333`. Verified frontend head: `65f28cc4a6e4dd5d70c76f79a949d0d88239e049`. This candidate includes product catalog, stock movements and reversals, atomic work-order deductions, unit protection, historical material contribution, and tenant and expired-trial boundary tests. The older counts and coverage above are historical, not current measurements.
+
+The next candidate introduces public liveness/readiness checks and an isolated PostgreSQL backup/restore exercise. Record their actual successful workflow evidence separately; the exercise does not validate a production backup or establish production recovery objectives.
+
 ## Release gates still requiring evidence
 
 - Deployment: verify HTTPS, production environment and secrets, migration history, health checks and rollback in the intended environment.
