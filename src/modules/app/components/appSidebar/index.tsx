@@ -31,16 +31,30 @@ export function AppSidebar({ mobileOpen, onMobileClose }: AppSidebarProps) {
   useEffect(() => {
     if (!mobileOpen) return;
 
-    sidebarRef.current?.querySelector<HTMLButtonElement>('[aria-label="Fechar navegação"]')?.focus();
     const previousOverflow = document.body.style.overflow;
     document.body.style.overflow = 'hidden';
 
+    // Wait until the drawer is visible and the opener's click has completed.
+    // Mobile Chromium can otherwise discard focus while applying inert.
+    let focusFrame = requestAnimationFrame(() => {
+      focusFrame = requestAnimationFrame(() => {
+        const closeButton = sidebarRef.current?.querySelector<HTMLButtonElement>('[aria-label="Fechar navegação"]');
+
+        if (closeButton && !sidebarRef.current?.contains(document.activeElement)) {
+          closeButton.focus({ preventScroll: true });
+        }
+      });
+    });
+
     return () => {
+      cancelAnimationFrame(focusFrame);
       document.body.style.overflow = previousOverflow;
 
       if (!window.matchMedia('(min-width: 1024px)').matches) {
         requestAnimationFrame(() => {
-          document.querySelector<HTMLButtonElement>('[aria-controls="app-navigation"][aria-expanded="false"]')?.focus();
+          document
+            .querySelector<HTMLButtonElement>('[aria-controls="app-navigation"][aria-expanded="false"]')
+            ?.focus({ preventScroll: true });
         });
       }
     };
