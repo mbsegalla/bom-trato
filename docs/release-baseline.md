@@ -39,7 +39,7 @@ The next candidate introduces public liveness/readiness checks and an isolated P
 
 Backend tested head: `01f1144fd8d836ad509b62ff7d7d4f5e1a7f4c3d`. Frontend tested head: `76ad35bddc4ccd8804c4f4e9ada96941af5643d7`. Restoration used only disposable synthetic data and compared record counts and selected aggregate totals. This is not evidence of a production backup, a full row-by-row comparison, or a production RTO/RPO.
 
-The following candidate extends HTTP security headers and adds a bounded authenticated read regression (48 requests in six bursts of eight, measured per resource). The provisional p95 threshold is 5 seconds in the shared CI environment; it is a regression ceiling, not a production SLO or capacity estimate. New results must be verified separately.
+The following candidate extends HTTP security headers and adds a bounded authenticated read regression (48 requests in six bursts of eight, measured per resource). The provisional p95 threshold is 5 seconds in the shared CI environment; it is a regression ceiling, not a production SLO or capacity estimate. Auth, onboarding, public quote/review and invitation-return pages are explicitly dynamic to preserve no-store behavior in the production Next.js build. New results must be verified separately.
 
 ## Release gates still requiring evidence
 

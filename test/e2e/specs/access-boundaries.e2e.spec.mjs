@@ -139,7 +139,11 @@ test('isolates organization customers and blocks expired trial operations', asyn
     expect(stock.status()).toBe(200);
     const { data: movement } = await stock.json();
 
-    expect((await second.get(ownerRoot + '/inventory/overview', { headers: outsider.headers })).status()).toBe(403);
+    const forbiddenOverview = await second.get(ownerRoot + '/inventory/overview', { headers: outsider.headers });
+    expect(forbiddenOverview.status()).toBe(403);
+    expect(forbiddenOverview.headers()['cache-control']).toContain('no-store');
+    expect(forbiddenOverview.headers()['x-content-type-options']).toBe('nosniff');
+    expect(forbiddenOverview.headers()['referrer-policy']).toBe('no-referrer');
     expect((await second.get(inventoryPath, { headers: outsider.headers })).status()).toBe(403);
     expect((await second.get(foreignInventoryPath, { headers: outsider.headers })).status()).toBe(404);
     expect(
