@@ -22,7 +22,7 @@ interface PricingCardProps {
 
 export function PricingCard({ plan, interval }: PricingCardProps) {
   const price = getPlanPriceByInterval(plan, interval);
-  const featured = plan.code === 'TEAM';
+  const featured = plan.teamManagementEnabled && plan.code === 'TEAM';
 
   const monthlyEquivalent = price ? getMonthlyEquivalentAmount(price) : null;
   const annualSavings = interval === 'YEAR' ? getAnnualSavingsPercentage(plan) : null;
@@ -51,7 +51,7 @@ export function PricingCard({ plan, interval }: PricingCardProps) {
         {price ? (
           <>
             <div className="flex flex-wrap items-baseline gap-x-2 gap-y-1">
-              <span className="text-4xl font-semibold tracking-tight whitespace-nowrap">
+              <span className="text-3xl font-semibold tracking-tight sm:text-4xl">
                 {formatBrlCurrency(price.amountInCents)}
               </span>
 
@@ -90,6 +90,10 @@ export function PricingCard({ plan, interval }: PricingCardProps) {
         ))}
       </ul>
 
+      {!plan.teamManagementEnabled && (
+        <p className="mb-6 text-sm text-muted-foreground">Gestão de equipe não incluída neste plano.</p>
+      )}
+
       <div className="mt-auto">
         {price ? (
           <MarketingLink
@@ -113,7 +117,7 @@ export function PricingCard({ plan, interval }: PricingCardProps) {
         )}
 
         <p className="mt-3 text-center text-xs leading-relaxed text-muted-foreground">
-          Avaliação individual. Sem cartão de crédito.
+          Avaliação individual, sem cartão e sem cobrança automática.
         </p>
       </div>
     </article>

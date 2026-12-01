@@ -41,7 +41,7 @@ export default function AuthLayout({ children }: AuthLayoutProps) {
         </main>
 
         <footer className="mx-6 flex flex-wrap items-center justify-between gap-4 border-t border-border py-6 sm:mx-10">
-          <Link href="/" aria-label="Bom Trato — página inicial">
+          <Link href="/" aria-label="Bom Trato — página inicial" className="lg:hidden">
             <BrandLogo alt="" className="w-28" />
           </Link>
 

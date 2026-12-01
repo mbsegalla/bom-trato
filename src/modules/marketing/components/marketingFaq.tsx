@@ -1,6 +1,6 @@
 import { ChevronDown } from 'lucide-react';
 
-import { marketingFaqs } from '../data/marketing.data';
+import { marketingFaqCategories, marketingFaqs } from '../data/marketing.data';
 
 export function MarketingFaq() {
   return (
@@ -17,20 +17,30 @@ export function MarketingFaq() {
           </p>
         </div>
 
-        <div className="divide-y divide-border border-y border-border">
-          {marketingFaqs.map((faq) => (
-            <details key={faq.question} className="group">
-              <summary className="flex min-h-16 cursor-pointer list-none items-center justify-between gap-5 rounded-sm py-5 font-medium focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-ring [&::-webkit-details-marker]:hidden">
-                {faq.question}
+        <div className="space-y-8">
+          {marketingFaqCategories.map((category) => (
+            <div key={category.id}>
+              <h3 className="mb-3 text-lg font-semibold text-foreground">{category.label}</h3>
 
-                <ChevronDown
-                  aria-hidden="true"
-                  className="size-5 shrink-0 text-muted-foreground group-open:rotate-180 motion-safe:transition-transform"
-                />
-              </summary>
+              <div className="divide-y divide-border border-y border-border">
+                {marketingFaqs
+                  .filter((faq) => faq.category === category.id)
+                  .map((faq) => (
+                    <details key={faq.question} className="group">
+                      <summary className="flex min-h-16 cursor-pointer list-none items-center justify-between gap-5 rounded-sm py-5 font-medium focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-ring [&::-webkit-details-marker]:hidden">
+                        {faq.question}
 
-              <p className="pr-8 pb-6 text-sm leading-relaxed text-muted-foreground">{faq.answer}</p>
-            </details>
+                        <ChevronDown
+                          aria-hidden="true"
+                          className="size-5 shrink-0 text-muted-foreground group-open:rotate-180 motion-safe:transition-transform"
+                        />
+                      </summary>
+
+                      <p className="pr-8 pb-6 text-sm leading-relaxed text-muted-foreground">{faq.answer}</p>
+                    </details>
+                  ))}
+              </div>
+            </div>
           ))}
         </div>
       </div>

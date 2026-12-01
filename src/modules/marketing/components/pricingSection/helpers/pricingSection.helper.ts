@@ -9,6 +9,6 @@ export function getPlanFeatures(plan: Plan): string[] {
         : `${plan.maxUsers.toLocaleString('pt-BR')} usuários`,
     'Clientes, orçamentos e ordens de serviço',
     'Agenda de atendimentos',
-    ...(plan.teamManagementEnabled ? ['Gestão de equipe habilitada'] : []),
+    ...(plan.teamManagementEnabled ? ['Gestão de equipe incluída'] : []),
   ];
 }
