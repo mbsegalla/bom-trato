@@ -30,7 +30,9 @@ export function CatalogProductDetailsHeader({
             <span className="rounded-full bg-success-surface px-3 py-1 text-xs font-medium text-success">Ativo</span>
           )}
         </div>
-        <p className="mt-2 text-sm text-muted-foreground">{product.sku ? `SKU: ${product.sku} · ` : ''}Produto cadastrado em {formatDate(product.createdAt)}</p>
+        <p className="mt-2 text-sm text-muted-foreground">
+          {product.sku ? `SKU: ${product.sku} · ` : ''}Produto cadastrado em {formatDate(product.createdAt)}
+        </p>
       </div>
       <div className="flex flex-wrap gap-2">
         {!product.archivedAt && (

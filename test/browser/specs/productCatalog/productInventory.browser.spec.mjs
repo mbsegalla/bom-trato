@@ -13,7 +13,10 @@ const productRoute = organizationRoute(organizationId, 'products/' + productId);
 const inventoryRoute = productRoute + '/inventory';
 const movementId = 'aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaaa';
 
-test('shows linked consumption and retries a manual reversal without changing its request ID', async ({ page, api }) => {
+test('shows linked consumption and retries a manual reversal without changing its request ID', async ({
+  page,
+  api,
+}) => {
   await installAuthenticatedApp(page, api);
 
   const product = {

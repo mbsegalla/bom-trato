@@ -48,7 +48,9 @@ async function readCatalogProduct(response: Response, fallback: string): Promise
       const payload: { error?: { code?: string } } | undefined = await response.json().catch(() => undefined);
 
       if (payload?.error?.code === 'CATALOG_PRODUCT_UNIT_LOCKED') {
-        throw new Error('A unidade não pode ser alterada após o produto ser utilizado em orçamento ou ter estoque configurado.');
+        throw new Error(
+          'A unidade não pode ser alterada após o produto ser utilizado em orçamento ou ter estoque configurado.',
+        );
       }
     }
 

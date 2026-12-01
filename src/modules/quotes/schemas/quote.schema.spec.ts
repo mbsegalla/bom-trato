@@ -5,9 +5,9 @@ import {
   createQuoteFormSchema,
   customQuoteItemFormSchema,
   productQuoteItemFormSchema,
+  publicQuoteChangeRequestFormSchema,
   publicQuoteItemSchema,
   quoteItemSchema,
-  publicQuoteChangeRequestFormSchema,
   quoteShareTokenSchema,
 } from './quote.schema';
 

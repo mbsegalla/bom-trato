@@ -7,14 +7,7 @@ import { pathToFileURL } from 'node:url';
 export function parseHttpsOrigin(value) {
   const url = new URL(value);
 
-  if (
-    url.protocol !== 'https:' ||
-    url.username ||
-    url.password ||
-    url.pathname !== '/' ||
-    url.search ||
-    url.hash
-  ) {
+  if (url.protocol !== 'https:' || url.username || url.password || url.pathname !== '/' || url.search || url.hash) {
     throw new Error('Use an HTTPS origin without credentials, paths, queries or fragments.');
   }
 

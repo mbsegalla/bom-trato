@@ -70,7 +70,10 @@ describe('read-only release smoke checks', () => {
     const results = await runReleaseSmoke(frontend, api, transport);
 
     assert.equal(results.length, 6);
-    assert.equal(results.every((result) => result.ok), true);
+    assert.equal(
+      results.every((result) => result.ok),
+      true,
+    );
     assert.equal(calls.length, 6);
   });
 
@@ -99,7 +102,9 @@ describe('read-only release smoke checks', () => {
 
     assert.equal(results.filter((result) => !result.ok).length, 3);
     assert.ok(results.some((result) => result.issues.includes('Unexpected health response envelope')));
-    assert.ok(results.some((result) => result.issues.includes('Unexpected or missing header: access-control-allow-origin')));
+    assert.ok(
+      results.some((result) => result.issues.includes('Unexpected or missing header: access-control-allow-origin')),
+    );
     assert.equal(JSON.stringify(results).includes('private-fixture'), false);
   });
 });

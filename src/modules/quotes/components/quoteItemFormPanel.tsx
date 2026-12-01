@@ -20,7 +20,11 @@ import type { CatalogServicePage } from '@/modules/serviceCatalog/types/catalogS
 import { formatBrlCurrency, formatBrlCurrencyInput } from '@/shared/formatters/currency.formatter';
 import { formatQuantity } from '@/shared/formatters/quantity.formatter';
 
-import { catalogQuoteItemFormSchema, customQuoteItemFormSchema, productQuoteItemFormSchema } from '../schemas/quote.schema';
+import {
+  catalogQuoteItemFormSchema,
+  customQuoteItemFormSchema,
+  productQuoteItemFormSchema,
+} from '../schemas/quote.schema';
 import { addQuoteItem, replaceQuoteItem } from '../services/quote.service';
 import type { Quote, QuoteItem, QuoteItemMutationInput } from '../types/quote.types';
 
@@ -225,9 +229,7 @@ export function QuoteItemFormPanel({ quote, item, onClose, onSaved }: QuoteItemF
           <div>
             <h2 className="font-heading text-2xl font-semibold">{item ? 'Editar item' : 'Adicionar item'}</h2>
 
-            <p className="mt-1 text-sm text-muted-foreground">
-              Selecione um serviço, produto ou item personalizado.
-            </p>
+            <p className="mt-1 text-sm text-muted-foreground">Selecione um serviço, produto ou item personalizado.</p>
           </div>
 
           <Button
@@ -323,7 +325,9 @@ export function QuoteItemFormPanel({ quote, item, onClose, onSaved }: QuoteItemF
                     {!catalogItems ? (
                       <InlineOptionsSkeleton />
                     ) : catalogItems.length === 0 ? (
-                      <p className="text-sm text-muted-foreground">{mode === 'PRODUCT' ? 'Nenhum produto ativo encontrado.' : 'Nenhum serviço ativo encontrado.'}</p>
+                      <p className="text-sm text-muted-foreground">
+                        {mode === 'PRODUCT' ? 'Nenhum produto ativo encontrado.' : 'Nenhum serviço ativo encontrado.'}
+                      </p>
                     ) : (
                       <select
                         key={requestKey}

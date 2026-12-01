@@ -14,12 +14,12 @@ Use this record for a single explicitly identified candidate. Do not interpret a
 
 ## Verified CI evidence
 
-| Suite | Run | Outcome |
-| --- | --- | --- |
-| Backend CI | [46709796475](https://github.com/mbsegalla/bom-trato-api/actions/runs/46709796475) | Passed |
-| Frontend CI | [46709889940](https://github.com/mbsegalla/bom-trato/actions/runs/46709889940) | Passed |
-| Browser | [46709890052](https://github.com/mbsegalla/bom-trato/actions/runs/46709890052) | Passed |
-| Full stack | [46709874613](https://github.com/mbsegalla/bom-trato/actions/runs/46709874613) | Passed in isolated desktop and mobile environments |
+| Suite       | Run                                                                                | Outcome                                            |
+| ----------- | ---------------------------------------------------------------------------------- | -------------------------------------------------- |
+| Backend CI  | [46709796475](https://github.com/mbsegalla/bom-trato-api/actions/runs/46709796475) | Passed                                             |
+| Frontend CI | [46709889940](https://github.com/mbsegalla/bom-trato/actions/runs/46709889940)     | Passed                                             |
+| Browser     | [46709890052](https://github.com/mbsegalla/bom-trato/actions/runs/46709890052)     | Passed                                             |
+| Full stack  | [46709874613](https://github.com/mbsegalla/bom-trato/actions/runs/46709874613)     | Passed in isolated desktop and mobile environments |
 
 This record pins the application candidate tested by those runs. Subsequent release-tooling or application changes require reviewing the resulting revision and its checks before deployment.
 
@@ -37,18 +37,18 @@ A passing smoke check only verifies these public HTTP contracts from the operato
 
 ## Acceptance gates
 
-| Gate | Automated evidence | Remaining environment evidence |
-| --- | --- | --- |
-| Core business flows | Latest verified integrated regression in release-baseline.md | Critical user journey smoke tests in staging |
-| Security | HTTP headers, authentication and tenant isolation tests | HTTPS, trusted ingress, cookies, CSP review, secrets and provider callback configuration |
-| Recovery | Disposable PostgreSQL backup/restore comparison | Restore an actual encrypted backup in isolation; agree RTO/RPO; verify critical reads/writes |
-| Performance | Bounded authenticated-read regression in CI | Representative sustained load, database/pool saturation, worker backlog and target latency/error rate |
-| Stripe | Simulated gateway/worker tests and signed webhook ingestion tests passed | Authorized Stripe test account: checkout, renewal, failed payment, plan change, cancellation and reconciliation |
-| Google | Existing identity/session tests | Authorized test identities and exact HTTPS origins |
-| Resend | Outbox/template and token tests | Verify sender, domain, templates and receipt in controlled mailboxes |
-| Storage | Application access and upload policy tests | Verify actual public/private buckets and synthetic photo round trip |
-| Mercado Pago | Existing sandbox/live-mode guards and ledger tests | Complete sandbox runbook; keep live Pix off unless the bounded production pilot is approved |
-| Operations and compliance | Readiness/liveness and structured logs | Monitoring, incident contacts, alert delivery, legal/privacy review and release-owner signoff |
+| Gate                      | Automated evidence                                                       | Remaining environment evidence                                                                                  |
+| ------------------------- | ------------------------------------------------------------------------ | --------------------------------------------------------------------------------------------------------------- |
+| Core business flows       | Latest verified integrated regression in release-baseline.md             | Critical user journey smoke tests in staging                                                                    |
+| Security                  | HTTP headers, authentication and tenant isolation tests                  | HTTPS, trusted ingress, cookies, CSP review, secrets and provider callback configuration                        |
+| Recovery                  | Disposable PostgreSQL backup/restore comparison                          | Restore an actual encrypted backup in isolation; agree RTO/RPO; verify critical reads/writes                    |
+| Performance               | Bounded authenticated-read regression in CI                              | Representative sustained load, database/pool saturation, worker backlog and target latency/error rate           |
+| Stripe                    | Simulated gateway/worker tests and signed webhook ingestion tests passed | Authorized Stripe test account: checkout, renewal, failed payment, plan change, cancellation and reconciliation |
+| Google                    | Existing identity/session tests                                          | Authorized test identities and exact HTTPS origins                                                              |
+| Resend                    | Outbox/template and token tests                                          | Verify sender, domain, templates and receipt in controlled mailboxes                                            |
+| Storage                   | Application access and upload policy tests                               | Verify actual public/private buckets and synthetic photo round trip                                             |
+| Mercado Pago              | Existing sandbox/live-mode guards and ledger tests                       | Complete sandbox runbook; keep live Pix off unless the bounded production pilot is approved                     |
+| Operations and compliance | Readiness/liveness and structured logs                                   | Monitoring, incident contacts, alert delivery, legal/privacy review and release-owner signoff                   |
 
 ## Final verification and rollout
 

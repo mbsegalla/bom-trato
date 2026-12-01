@@ -42,8 +42,8 @@ export function WorkOrderItemsSection({ workOrder }: { workOrder: WorkOrder }) {
           </div>
         </dl>
         <p className="mt-4 text-xs leading-relaxed text-muted-foreground">
-          {costs.knownCount} de {workOrder.items.length} itens com custo informado. Resultado antes de descontos,
-          mão de obra, impostos e outras despesas. Não representa o lucro total da ordem de serviço.
+          {costs.knownCount} de {workOrder.items.length} itens com custo informado. Resultado antes de descontos, mão de
+          obra, impostos e outras despesas. Não representa o lucro total da ordem de serviço.
         </p>
       </div>
 

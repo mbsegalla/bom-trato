@@ -4,7 +4,17 @@ test('protects public token pages and API responses with security and cache head
   const client = await playwright.request.newContext({ timeout: 10000 });
 
   try {
-    for (const path of ['/login', '/register', '/reset-password', '/verify-email', '/quote-share', '/avaliar', '/acompanhar', '/pagar', '/mercado-pago/conectar']) {
+    for (const path of [
+      '/login',
+      '/register',
+      '/reset-password',
+      '/verify-email',
+      '/quote-share',
+      '/avaliar',
+      '/acompanhar',
+      '/pagar',
+      '/mercado-pago/conectar',
+    ]) {
       const response = await client.get(appOrigin + path, { maxRedirects: 0 });
       expect(response.status(), path).toBe(200);
       const headers = response.headers();
