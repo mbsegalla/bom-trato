@@ -44,6 +44,10 @@ export function inspectAccount(operation, email) {
   return runAccountFixture('inspect.mjs', operation, email);
 }
 
+export function inspectStripeEvent(eventId) {
+  return runAccountFixture('inspect.mjs', 'stripe-event', eventId);
+}
+
 export function expireAccount(operation, email) {
   return runAccountFixture('expire.mjs', operation, email);
 }

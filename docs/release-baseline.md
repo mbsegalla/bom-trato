@@ -41,6 +41,19 @@ Backend tested head: `01f1144fd8d836ad509b62ff7d7d4f5e1a7f4c3d`. Frontend tested
 
 The following candidate extends HTTP security headers and adds a bounded authenticated read regression (48 requests in six bursts of eight, measured per resource). The provisional p95 threshold is 5 seconds in the shared CI environment; it is a regression ceiling, not a production SLO or capacity estimate. Auth, onboarding, public quote/review and invitation-return pages are explicitly dynamic to preserve no-store behavior in the production Next.js build. New results must be verified separately.
 
+## Verified security candidate — 2026-12-01
+
+| Suite | Run | Result |
+| --- | --- | --- |
+| Backend CI | [46703499989](https://github.com/mbsegalla/bom-trato-api/actions/runs/46703499989) | Passed |
+| Frontend CI | [46703754860](https://github.com/mbsegalla/bom-trato/actions/runs/46703754860) | Passed |
+| Browser | [46703754841](https://github.com/mbsegalla/bom-trato/actions/runs/46703754841) | Passed |
+| Full stack | [46703743625](https://github.com/mbsegalla/bom-trato/actions/runs/46703743625) | Passed on desktop and mobile, including security and bounded read regression |
+
+Backend tested head: `e8d683509d9c811868508e22d117052c1d3e49d4`. Frontend tested head: `471d92ec6e718de3380af97d71ef9fe8b5f80a9c`.
+
+The next candidate checks signed Stripe webhook delivery through the real HTTP endpoint and PostgreSQL inbox, including rejection of opposite-mode events, tampering, expired signatures and duplicate concurrent deliveries. The Stripe worker remains disabled, and no real Stripe request, charge or subscription is created. This verifies ingestion and persistence, not provider delivery or live billing reconciliation.
+
 ## Release gates still requiring evidence
 
 - Deployment: verify HTTPS, production environment and secrets, migration history, health checks and rollback in the intended environment.
