@@ -127,7 +127,10 @@ jobs:
         working-directory: frontend
         env:
           E2E_POSTGRES_CONTAINER: ${{ job.services.postgres.id }}
-        run: bash test/e2e/support/verify-backup.sh | tee test/e2e/logs/backup-restore.log
+        shell: bash
+        run: |
+          set -o pipefail
+          bash test/e2e/support/verify-backup.sh | tee test/e2e/logs/backup-restore.log
 
       - name: Upload full-stack report
         if: always()
