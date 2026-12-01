@@ -184,4 +184,10 @@ test('keeps mobile navigation hidden until opened and restores keyboard focus af
   await expect(drawer).toHaveCount(0);
   await expect(opener).toHaveAttribute('aria-expanded', 'false');
   await expect(opener).toBeFocused();
+
+  await opener.click();
+  await expect(drawer.getByRole('button', { name: 'Fechar navegação' })).toBeFocused();
+  await drawer.getByRole('button', { name: 'Fechar navegação' }).click();
+  await expect(drawer).toHaveCount(0);
+  await expect(opener).toBeFocused();
 });

@@ -28,7 +28,9 @@ export function AppHeader({ mobileNavigationOpen, onOpenNavigation }: AppHeaderP
             type="button"
             variant="ghost"
             size="icon"
+            id="app-navigation-trigger"
             aria-label="Abrir navegação"
+            aria-haspopup="dialog"
             aria-controls="app-navigation"
             aria-expanded={mobileNavigationOpen}
             onClick={onOpenNavigation}

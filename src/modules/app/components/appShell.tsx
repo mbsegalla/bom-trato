@@ -35,7 +35,7 @@ export function AppShell({ children, banner }: AppShellProps) {
     <div className="min-h-dvh bg-background text-foreground">
       <AppSidebar mobileOpen={mobileNavigationOpen} onMobileClose={closeNavigation} />
 
-      <div inert={mobileNavigationOpen} className="min-h-dvh min-w-0 lg:pl-72">
+      <div className="min-h-dvh min-w-0 lg:pl-72">
         <a
           href="#app-main-content"
           className="sr-only z-60 rounded-lg bg-primary p-3 text-primary-foreground focus:not-sr-only focus:fixed focus:top-3 focus:left-3"
