@@ -1,4 +1,5 @@
-import { Plus } from 'lucide-react';
+import { ArrowRight, Plus } from 'lucide-react';
+import Link from 'next/link';
 
 import { Button } from '@/components/ui/button';
 
@@ -16,10 +17,19 @@ export function CatalogProductsHeader({ onCreate }: CatalogProductsHeaderProps) 
         </p>
       </div>
 
-      <Button type="button" onClick={onCreate} className="min-h-12 cursor-pointer rounded-xl px-5">
-        <Plus aria-hidden="true" className="size-5" />
-        Novo produto
-      </Button>
+      <div className="flex flex-wrap gap-3">
+        <Link
+          href="/products-catalog/inventory"
+          className="inline-flex min-h-12 items-center gap-2 rounded-xl border border-border px-5 text-sm font-medium hover:bg-muted"
+        >
+          Visão de estoque
+          <ArrowRight aria-hidden="true" className="size-4" />
+        </Link>
+        <Button type="button" onClick={onCreate} className="min-h-12 cursor-pointer rounded-xl px-5">
+          <Plus aria-hidden="true" className="size-5" />
+          Novo produto
+        </Button>
+      </div>
     </div>
   );
 }
