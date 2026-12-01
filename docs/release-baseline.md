@@ -54,6 +54,19 @@ Backend tested head: `e8d683509d9c811868508e22d117052c1d3e49d4`. Frontend tested
 
 The next candidate checks signed Stripe webhook delivery through the real HTTP endpoint and PostgreSQL inbox, including rejection of opposite-mode events, tampering, expired signatures and duplicate concurrent deliveries. The Stripe worker remains disabled, and no real Stripe request, charge or subscription is created. This verifies ingestion and persistence, not provider delivery or live billing reconciliation.
 
+## Verified billing and release candidate — 2026-12-01
+
+| Suite | Run | Result |
+| --- | --- | --- |
+| Backend CI | [46709796475](https://github.com/mbsegalla/bom-trato-api/actions/runs/46709796475) | Passed |
+| Frontend CI | [46709889940](https://github.com/mbsegalla/bom-trato/actions/runs/46709889940) | Passed |
+| Browser | [46709890052](https://github.com/mbsegalla/bom-trato/actions/runs/46709890052) | Passed |
+| Full stack | [46709874613](https://github.com/mbsegalla/bom-trato/actions/runs/46709874613) | Passed |
+
+Backend tested head: `cf5ec3f0192665bddb7689c7a925ad85f86220bd` (merged `6cd720ad5f18bef20e0e342ee70d7ed035292e94`). Frontend tested head: `eb05c585863e0e4fee7f97f8400048e532128c08` (merged `cb131213d228cfeabba8aa688ca6bbdf23328543`). Git tree equality was checked for both merged revisions. The full-stack suite includes signed synthetic Stripe webhook ingestion and deduplication. It does not run real payments or live providers.
+
+See [release candidate acceptance](release-candidate.md) for the staged handoff, remaining external gates and read-only smoke command.
+
 ## Release gates still requiring evidence
 
 - Deployment: verify HTTPS, production environment and secrets, migration history, health checks and rollback in the intended environment.
