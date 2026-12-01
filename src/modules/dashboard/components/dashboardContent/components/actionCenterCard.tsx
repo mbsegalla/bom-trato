@@ -1,6 +1,7 @@
 import { ArrowRight, BriefcaseBusiness, CircleCheck, FileClock, FileWarning, ReceiptText } from 'lucide-react';
 import Link from 'next/link';
 
+import { cn } from '@/lib/utils';
 import type { DashboardData } from '@/modules/dashboard/types/dashboard.types';
 import { formatBrlCurrency } from '@/shared/formatters/currency.formatter';
 
@@ -74,9 +75,19 @@ export function ActionCenterCard({ data }: { data: DashboardData }) {
   const actions = buildActions(data);
 
   return (
-    <section className="rounded-xl border border-border bg-card p-5 sm:p-6">
+    <section aria-labelledby="dashboard-actions-title" className="min-w-0 rounded-xl border border-border bg-card p-4 sm:p-6">
       <div className="border-b border-border pb-4">
-        <h2 className="font-heading text-lg font-semibold">O que precisa acontecer agora</h2>
+        <div className="flex flex-wrap items-center gap-2">
+          <h2 id="dashboard-actions-title" className="font-heading text-lg font-semibold">
+            O que precisa acontecer agora
+          </h2>
+
+          {actions.length > 0 && (
+            <span className="rounded-md bg-muted px-2 py-1 text-xs font-medium text-muted-foreground">
+              {actions.length} {actions.length === 1 ? 'prioridade' : 'prioridades'}
+            </span>
+          )}
+        </div>
 
         <p className="mt-1 text-sm text-muted-foreground">
           Ações que ajudam sua operação e seu caixa a continuarem andando.
@@ -97,8 +108,13 @@ export function ActionCenterCard({ data }: { data: DashboardData }) {
             const Icon = action.icon;
 
             return (
-              <Link key={action.id} href={action.href} className="group flex items-start gap-3 py-4">
-                <div className="flex size-9 shrink-0 items-center justify-center rounded-xl bg-muted text-primary">
+              <Link key={action.id} href={action.href} className="group flex items-start gap-3 rounded-sm py-4 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring">
+                <div
+                  className={cn(
+                    'flex size-9 shrink-0 items-center justify-center rounded-lg bg-muted',
+                    action.id === 'overdue-receivables' ? 'text-warning' : 'text-primary',
+                  )}
+                >
                   <Icon aria-hidden="true" className="size-4" />
                 </div>
 
@@ -110,7 +126,7 @@ export function ActionCenterCard({ data }: { data: DashboardData }) {
 
                 <ArrowRight
                   aria-hidden="true"
-                  className="mt-2 size-4 shrink-0 text-muted-foreground transition-transform group-hover:translate-x-0.5"
+                  className="mt-2 size-4 shrink-0 text-muted-foreground motion-safe:transition-transform motion-safe:group-hover:translate-x-0.5"
                 />
               </Link>
             );
