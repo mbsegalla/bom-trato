@@ -538,12 +538,13 @@ test('preserves catalog snapshots and validates item replacements and removals',
   }
 });
 
-test('converts a publicly approved quote into one work order and reconciles its receivables', async ({ playwright }) => {
+test('converts an approved quote, consumes materials once and reconciles receivables', async ({ page, playwright }) => {
   const ownerClient = await playwright.request.newContext();
   const publicClient = await playwright.request.newContext();
 
   try {
-    const owner = await createOwner(ownerClient, await register(ownerClient));
+    const email = await register(ownerClient);
+    const owner = await createOwner(ownerClient, email);
     const root = apiOrigin + '/api/organizations/' + owner.organizationId;
     const headers = owner.headers;
     const publicRoot = apiOrigin + '/api/public/quotes';
@@ -557,6 +558,46 @@ test('converts a publicly approved quote into one work order and reconciles its 
     });
     expect(customer.status()).toBe(201);
     const { data: buyer } = await customer.json();
+
+    const createdProduct = await ownerClient.post(root + '/products', {
+      headers,
+      data: {
+        name: 'E2E Tracked Cable',
+        unit: 'METER',
+        amountInCents: 4000,
+        costAmountInCents: 1800,
+      },
+    });
+    expect(createdProduct.status()).toBe(201);
+    const { data: product } = await createdProduct.json();
+    const productPath = root + '/products/' + product.id;
+    const inventoryPath = productPath + '/inventory';
+
+    expect(
+      (await ownerClient.put(inventoryPath, {
+        headers,
+        data: { enabled: true, minimumInThousandths: 1000 },
+      })).status(),
+    ).toBe(200);
+
+    async function moveStock(deltaInThousandths, reason) {
+      const response = await ownerClient.post(inventoryPath + '/movements', {
+        headers,
+        data: { requestId: randomUUID(), deltaInThousandths, reason },
+      });
+      expect(response.status()).toBe(200);
+
+      return (await response.json()).data;
+    }
+
+    async function readStock() {
+      const response = await ownerClient.get(inventoryPath, { headers });
+      expect(response.status()).toBe(200);
+
+      return (await response.json()).data;
+    }
+
+    await moveStock(1500, 'Initial material stock');
 
     const created = await ownerClient.post(root + '/quotes', {
       headers,
@@ -576,11 +617,34 @@ test('converts a publicly approved quote into one work order and reconciles its 
       data: {
         version: quote.version,
         quantity: '1',
-        custom: { name: 'Fixture installation', unit: 'SERVICE', unitAmountInCents: 10001 },
+        custom: { name: 'Fixture installation', unit: 'SERVICE', unitAmountInCents: 1 },
       },
     });
     expect(added.status()).toBe(200);
     quote = (await added.json()).data;
+
+    for (const quantity of ['1.5', '1']) {
+      const material = await ownerClient.post(path + '/items', {
+        headers,
+        data: { version: quote.version, quantity, catalogProductId: product.id },
+      });
+      expect(material.status()).toBe(200);
+      quote = (await material.json()).data;
+    }
+
+    expect(quote.totalInCents).toBe(10001);
+    expect(quote.items.slice(1)).toMatchObject([
+      { catalogProductId: product.id, unitCostInCents: 1800, quantityInThousandths: 1500 },
+      { catalogProductId: product.id, unitCostInCents: 1800, quantityInThousandths: 1000 },
+    ]);
+
+    const updatedProduct = await ownerClient.patch(productPath, {
+      headers,
+      data: { amountInCents: 5000, costAmountInCents: 3000 },
+    });
+    expect(updatedProduct.status()).toBe(200);
+    expect(await readStock()).toMatchObject({ balanceInThousandths: 1500 });
+
     expect(
       (await ownerClient.post(root + '/work-orders', { headers, data: { quoteId: quote.id } })).status(),
     ).toBe(409);
@@ -616,6 +680,11 @@ test('converts a publicly approved quote into one work order and reconciles its 
       expect(visible).not.toHaveProperty(field);
     }
 
+    for (const item of visible.items) {
+      expect(item).not.toHaveProperty('unitCostInCents');
+      expect(item).not.toHaveProperty('catalogProductId');
+    }
+
     const decision = { token, version: quote.version };
     const approvals = await Promise.all([
       publicClient.post(publicRoot + '/approve', { data: decision }),
@@ -638,6 +707,14 @@ test('converts a publicly approved quote into one work order and reconciles its 
     expect(repeated.status()).toBe(200);
     expect((await repeated.json()).data.id).toBe(order.id);
     const orderPath = root + '/work-orders/' + order.id;
+    const detail = await ownerClient.get(orderPath, { headers });
+    expect(detail.status()).toBe(200);
+    order = (await detail.json()).data;
+    expect(order.items.slice(1)).toMatchObject([
+      { catalogProductId: product.id, unitCostInCents: 1800, quantityInThousandths: 1500 },
+      { catalogProductId: product.id, unitCostInCents: 1800, quantityInThousandths: 1000 },
+    ]);
+    expect(await readStock()).toMatchObject({ balanceInThousandths: 1500 });
 
     const notificationPath = root + '/notifications';
     const notifications = await ownerClient.get(notificationPath, { headers });
@@ -677,10 +754,35 @@ test('converts a publicly approved quote into one work order and reconciles its 
     order = (await started.json()).data;
     expect(order.status).toBe('IN_PROGRESS');
 
-    const completed = await ownerClient.post(orderPath + '/complete', { headers, data: { version: order.version } });
-    expect(completed.status()).toBe(200);
+    const blocked = await ownerClient.post(orderPath + '/complete', { headers, data: { version: order.version } });
+    expect(blocked.status()).toBe(409);
+    expect((await blocked.json()).error.code).toBe('WORK_ORDER_INSUFFICIENT_INVENTORY');
+    expect(await readStock()).toMatchObject({ balanceInThousandths: 1500 });
+    const unchangedOrder = await ownerClient.get(orderPath, { headers });
+    expect((await unchangedOrder.json()).data).toMatchObject({ status: 'IN_PROGRESS', version: order.version });
+    expect(await receivables()).toHaveLength(1);
+
+    await moveStock(1500, 'Material replenishment');
+
+    const completion = await Promise.all([
+      ownerClient.post(orderPath + '/complete', { headers, data: { version: order.version } }),
+      ownerClient.post(orderPath + '/complete', { headers, data: { version: order.version } }),
+    ]);
+    expect(completion.map((response) => response.status()).sort()).toEqual([200, 409]);
+    const completed = completion.find((response) => response.status() === 200);
     order = (await completed.json()).data;
     expect(order.status).toBe('COMPLETED');
+    expect(await readStock()).toMatchObject({ balanceInThousandths: 500 });
+    const stockHistory = await ownerClient.get(inventoryPath + '/movements', { headers });
+    expect(stockHistory.status()).toBe(200);
+    const automaticMovements = (await stockHistory.json()).data.items.filter((item) => item.workOrderId === order.id);
+    expect(automaticMovements).toMatchObject([{ deltaInThousandths: -2500, balanceInThousandths: 500 }]);
+
+    const disallowedReversal = await ownerClient.post(
+      inventoryPath + '/movements/' + automaticMovements[0].id + '/reverse',
+      { headers, data: { requestId: randomUUID(), reason: 'Reject automatic reversal' } },
+    );
+    expect(disallowedReversal.status()).toBe(409);
 
     const amounts = await receivables();
     expect(amounts).toHaveLength(2);
@@ -695,6 +797,29 @@ test('converts a publicly approved quote into one work order and reconciles its 
       409,
     );
     expect(await receivables()).toHaveLength(2);
+    expect(await readStock()).toMatchObject({ balanceInThousandths: 500 });
+
+    const overviewResponse = await ownerClient.get(root + '/inventory/overview', {
+      headers,
+      params: { page: 1, limit: 20, filter: 'REPLENISH' },
+    });
+    expect(overviewResponse.status()).toBe(200);
+    const { data: overview } = await overviewResponse.json();
+    expect(overview.summary).toMatchObject({
+      tracked: 1,
+      replenishment: 1,
+      outOfStock: 0,
+      currentCostInCents: '1500',
+    });
+    expect(overview.items).toMatchObject([{ productId: product.id, balanceInThousandths: 500 }]);
+    expect(overview.profitability).toMatchObject({
+      completedOrders: 1,
+      knownItems: 2,
+      unknownItems: 1,
+      salesInCents: '10000',
+      costInCents: '4500',
+      contributionInCents: '5500',
+    });
 
     const balance = amounts.find((entry) => entry.kind === 'REMAINING_BALANCE');
     const paymentPath = root + '/receivables/' + balance.id;
@@ -786,6 +911,48 @@ test('converts a publicly approved quote into one work order and reconciles its 
       receivedInCents: 2500,
       balanceInCents: 4501,
       status: 'PARTIALLY_PAID',
+    });
+
+    await test.step('Inspect real inventory on the authenticated browser and reverse a manual entry', async () => {
+      const manual = await moveStock(250, 'E2E correction to reverse');
+      await page.goto('/login');
+      await page.getByLabel('E-mail', { exact: true }).fill(email);
+      await page.getByLabel('Senha', { exact: true }).fill(password);
+      await page.getByRole('button', { name: 'Entrar', exact: true }).click();
+      await expect(page).toHaveURL(/\/dashboard$/);
+      await page.goto('/products-catalog/inventory');
+
+      const main = page.getByRole('main');
+
+      await expect(main.getByRole('heading', { name: 'Visão de estoque' })).toBeVisible();
+      await expect(main.getByText('55,00%', { exact: true })).toBeVisible();
+      await main.getByRole('group', { name: 'Filtros de estoque' }).getByRole('button', {
+        name: 'Reposição necessária',
+      }).click();
+      await expect(main.getByRole('cell', { name: 'Reposição necessária' })).toBeVisible();
+      await main.getByRole('link', { name: product.name, exact: true }).click();
+      await expect(main.getByRole('heading', { name: 'Estoque', exact: true })).toBeVisible();
+      await expect(main.getByRole('link', { name: 'Ordem de serviço', exact: true })).toHaveAttribute(
+        'href',
+        '/work-orders/' + order.id,
+      );
+      await main.getByRole('listitem').filter({ hasText: 'E2E correction to reverse' }).getByRole('button', {
+        name: 'Estornar',
+        exact: true,
+      }).click();
+      await main.getByLabel('Justificativa do estorno', { exact: true }).fill('Correct material adjustment');
+      await main.getByRole('button', { name: 'Confirmar estorno' }).click();
+      await expect(main.getByText('Estorno de movimentação anterior', { exact: true })).toBeVisible();
+      await expect(main.getByText('Estornada', { exact: true })).toBeVisible();
+      expect(await readStock()).toMatchObject({ balanceInThousandths: 500 });
+
+      const historyResponse = await ownerClient.get(inventoryPath + '/movements', { headers });
+      expect(historyResponse.status()).toBe(200);
+      const history = (await historyResponse.json()).data.items;
+      expect(history.filter((item) => item.reversalOfId === manual.id)).toMatchObject([
+        { deltaInThousandths: -250, balanceInThousandths: 500 },
+      ]);
+      expect(history.find((item) => item.id === manual.id)).toMatchObject({ isReversed: true });
     });
   } finally {
     await ownerClient.dispose();
