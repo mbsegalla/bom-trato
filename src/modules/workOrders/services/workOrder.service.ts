@@ -57,6 +57,14 @@ async function readWorkOrder(response: Response, fallback: string): Promise<Work
   }
 
   if (!response.ok) {
+    if (response.status === 409) {
+      const payload: { error?: { code?: string } } | undefined = await response.json().catch(() => undefined);
+
+      if (payload?.error?.code === 'WORK_ORDER_INSUFFICIENT_INVENTORY') {
+        throw new Error('Estoque insuficiente para concluir a ordem de serviço. Reponha os materiais e tente novamente.');
+      }
+    }
+
     throw new Error(getWorkOrderErrorMessage(response.status, fallback));
   }
 

@@ -1,7 +1,8 @@
 'use client';
 
-import { useEffect, useRef, useState } from 'react';
+import Link from 'next/link';
 import { useRouter } from 'next/navigation';
+import { useEffect, useRef, useState } from 'react';
 import { toast } from 'sonner';
 
 import { Button } from '@/components/ui/button';
@@ -9,13 +10,16 @@ import { SessionError } from '@/modules/auth/services/session.service';
 import { formatQuantity } from '@/shared/formatters/quantity.formatter';
 
 import { getProductUnitLabel } from '../../../constants/catalogProduct.constants';
+import { canReverseMovement } from '../../../helpers/inventoryMovement.helper';
 import { parseInventoryQuantity } from '../../../helpers/inventoryQuantity.helper';
 import type { InventoryMovement, ProductInventory } from '../../../schemas/productInventory.schema';
 import {
   configureProductInventory,
   getProductInventory,
+  InventoryRequestError,
   listInventoryMovements,
   moveProductInventory,
+  reverseInventoryMovement,
 } from '../../../services/productInventory.service';
 import type { CatalogProduct } from '../../../types/catalogProduct.types';
 
@@ -45,6 +49,9 @@ export function ProductInventorySection({
   const [direction, setDirection] = useState<'IN' | 'OUT'>('IN');
   const [quantity, setQuantity] = useState('');
   const [reason, setReason] = useState('');
+  const [reversing, setReversing] = useState<InventoryMovement | null>(null);
+  const [reversalReason, setReversalReason] = useState('');
+  const reversalPending = useRef<{ movementId: string; requestId: string; reason: string } | null>(null);
   const [busy, setBusy] = useState(false);
   const lock = useRef(false);
   const pending = useRef<{ requestId: string; deltaInThousandths: number; reason: string } | null>(null);
@@ -134,6 +141,8 @@ export function ProductInventorySection({
   }
 
   function saveMovement() {
+    if (lock.current) return;
+
     const amount = parseInventoryQuantity(quantity);
     const normalizedReason = reason.trim();
 
@@ -162,11 +171,65 @@ export function ProductInventorySection({
     pending.current = input;
 
     void perform(async () => {
-      await moveProductInventory(organizationId, product.id, input);
+      try {
+        await moveProductInventory(organizationId, product.id, input);
+      } catch (cause: unknown) {
+        if (cause instanceof InventoryRequestError && [400, 403, 404, 409].includes(cause.status)) {
+          pending.current = null;
+        }
+
+        throw cause;
+      }
       pending.current = null;
       setQuantity('');
       setReason('');
       toast.success('Movimentação registrada.');
+    });
+  }
+
+  function saveReversal() {
+    if (lock.current || reversing === null) return;
+
+    const normalizedReason = reversalReason.trim();
+
+    if (normalizedReason.length < 3 || normalizedReason.length > 500) {
+      setActionError('Informe uma justificativa de 3 a 500 caracteres para o estorno.');
+      return;
+    }
+
+    const previous = reversalPending.current;
+
+    if (previous !== null && (previous.movementId !== reversing.id || previous.reason !== normalizedReason)) {
+      setActionError('Repita o estorno pendente com a justificativa original.');
+      return;
+    }
+
+    const input = previous ?? {
+      movementId: reversing.id,
+      requestId: crypto.randomUUID(),
+      reason: normalizedReason,
+    };
+
+    reversalPending.current = input;
+
+    void perform(async () => {
+      try {
+        await reverseInventoryMovement(organizationId, product.id, input.movementId, {
+          requestId: input.requestId,
+          reason: input.reason,
+        });
+      } catch (cause: unknown) {
+        if (cause instanceof InventoryRequestError && [400, 403, 404, 409].includes(cause.status)) {
+          reversalPending.current = null;
+        }
+
+        throw cause;
+      }
+
+      reversalPending.current = null;
+      setReversing(null);
+      setReversalReason('');
+      toast.success('Movimentação estornada.');
     });
   }
 
@@ -302,16 +365,87 @@ export function ProductInventorySection({
                   <div>
                     <p className="font-medium">{item.deltaInThousandths > 0 ? 'Entrada' : 'Saída'} · {formatQuantity(Math.abs(item.deltaInThousandths))}</p>
                     <p className="text-muted-foreground">{item.reason}</p>
+                    {item.workOrderId && (
+                      <Link href={`/work-orders/${item.workOrderId}`} className="text-primary hover:underline">
+                        Ordem de serviço
+                      </Link>
+                    )}
+                    {item.reversalOfId && <p className="text-muted-foreground">Estorno de movimentação anterior</p>}
+                    {(item.isReversed || current.items.some((entry) => entry.reversalOfId === item.id)) && (
+                      <p className="text-muted-foreground">Estornada</p>
+                    )}
                     <p className="text-xs text-muted-foreground">{item.createdAt.toLocaleString('pt-BR')}</p>
                   </div>
-                  <p>Saldo após: {formatQuantity(item.balanceInThousandths)}</p>
+                  <div className="space-y-2">
+                    <p>Saldo após: {formatQuantity(item.balanceInThousandths)}</p>
+                    {inventory.enabled && canReverseMovement(item, current.items, archived) && (
+                      <Button
+                        type="button"
+                        variant="outline"
+                        disabled={busy || reversing !== null}
+                        onClick={() => {
+                          setReversing(item);
+                          setReversalReason('');
+                          setActionError(null);
+                        }}
+                      >
+                        Estornar
+                      </Button>
+                    )}
+                  </div>
                 </li>
               ))}
             </ul>
+            {reversing && (
+              <form
+                className="mt-4 space-y-3 rounded-xl border border-border p-4"
+                onSubmit={(event) => {
+                  event.preventDefault();
+                  saveReversal();
+                }}
+              >
+                <h4 className="font-medium">Confirmar estorno</h4>
+                <p className="text-sm text-muted-foreground">
+                  Uma movimentação inversa será registrada para {formatQuantity(Math.abs(reversing.deltaInThousandths))}{' '}
+                  {getProductUnitLabel(product.unit)}. O histórico original será preservado.
+                </p>
+                <label className="block space-y-1 text-sm">
+                  Justificativa do estorno
+                  <textarea
+                    className={fieldClass}
+                    value={reversalReason}
+                    maxLength={500}
+                    disabled={busy}
+                    required
+                    onChange={(event) => setReversalReason(event.target.value)}
+                  />
+                </label>
+                <div className="flex flex-wrap gap-2">
+                  <Button
+                    type="button"
+                    variant="outline"
+                    disabled={busy}
+                    onClick={() => {
+                      if (reversalPending.current !== null) {
+                        setActionError('Confirme o estorno pendente antes de cancelar.');
+                        return;
+                      }
+
+                      setReversing(null);
+                    }}
+                  >
+                    Cancelar
+                  </Button>
+                  <Button type="submit" disabled={busy}>
+                    Confirmar estorno
+                  </Button>
+                </div>
+              </form>
+            )}
             <div className="mt-3 flex flex-wrap items-center gap-3">
-              <Button type="button" variant="outline" disabled={busy || page === 1} onClick={() => setPage((value) => value - 1)}>Anterior</Button>
+              <Button type="button" variant="outline" disabled={busy || reversing !== null || page === 1} onClick={() => setPage((value) => value - 1)}>Anterior</Button>
               <span className="text-sm">Página {page}</span>
-              <Button type="button" variant="outline" disabled={busy || !current.hasMore} onClick={() => setPage((value) => value + 1)}>Próxima</Button>
+              <Button type="button" variant="outline" disabled={busy || reversing !== null || !current.hasMore} onClick={() => setPage((value) => value + 1)}>Próxima</Button>
             </div>
           </div>
         </>

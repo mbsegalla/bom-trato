@@ -6,6 +6,12 @@ import {
   productInventoryResponseSchema,
 } from '../schemas/productInventory.schema';
 
+export class InventoryRequestError extends Error {
+  constructor(readonly status: number, message: string) {
+    super(message);
+  }
+}
+
 function inventoryPath(organizationId: string, productId: string): string {
   return `/api/organizations/${encodeURIComponent(organizationId)}/products/${encodeURIComponent(productId)}/inventory`;
 }
@@ -15,12 +21,22 @@ async function readResponse(response: Response): Promise<unknown> {
     throw new SessionError('Sua sessão expirou. Entre novamente.', 401);
   }
 
-  if (response.status === 409) {
-    throw new Error('Operação não permitida. Confira o saldo, a configuração e a situação do produto.');
-  }
-
   if (!response.ok) {
-    throw new Error('Não foi possível realizar a operação de estoque. Tente novamente.');
+    const payload: { error?: { code?: string } } | undefined = await response.json().catch(() => undefined);
+    const messages: Record<string, string> = {
+      INSUFFICIENT_INVENTORY: 'Saldo insuficiente para esta movimentação.',
+      INVENTORY_ALREADY_REVERSED: 'Esta movimentação já foi estornada. Atualize o histórico.',
+      INVENTORY_REVERSAL_NOT_ALLOWED: 'Esta movimentação não permite estorno manual.',
+      INVENTORY_DISABLED: 'Ative o controle de estoque antes de movimentar o produto.',
+      INVENTORY_NOT_EMPTY: 'Esvazie o estoque antes de desativar o controle.',
+      INVENTORY_REQUEST_CONFLICT: 'A solicitação já foi utilizada com outros dados. Confira o histórico.',
+      CATALOG_PRODUCT_ARCHIVED: 'O produto está arquivado e não aceita entradas.',
+    };
+
+    throw new InventoryRequestError(
+      response.status,
+      messages[payload?.error?.code ?? ''] ?? 'Não foi possível realizar a operação de estoque. Tente novamente.',
+    );
   }
 
   return response.json();
@@ -63,6 +79,24 @@ export async function moveProductInventory(
     headers: { 'Content-Type': 'application/json' },
     body: JSON.stringify(input),
   });
+
+  return inventoryMovementResponseSchema.parse(await readResponse(response));
+}
+
+export async function reverseInventoryMovement(
+  organizationId: string,
+  productId: string,
+  movementId: string,
+  input: { requestId: string; reason: string },
+) {
+  const response = await authenticatedFetch(
+    `${inventoryPath(organizationId, productId)}/movements/${encodeURIComponent(movementId)}/reverse`,
+    {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify(input),
+    },
+  );
 
   return inventoryMovementResponseSchema.parse(await readResponse(response));
 }
