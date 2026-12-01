@@ -1,7 +1,14 @@
 import assert from 'node:assert/strict';
 import { describe, it } from 'node:test';
 
-import { appNavigation, appNavigationGroups, getAppPageName, getOrganizationRoleLabel, getUserInitials, isNavigationActive } from './appSidebar.helper';
+import {
+  appNavigation,
+  appNavigationGroups,
+  getAppPageName,
+  getOrganizationRoleLabel,
+  getUserInitials,
+  isNavigationActive,
+} from './appSidebar.helper';
 
 describe('application sidebar helpers', () => {
   it('uses distinct internal paths for navigation and exposes operational modules', () => {
@@ -15,7 +22,10 @@ describe('application sidebar helpers', () => {
   });
 
   it('keeps grouped links unique and resolves nested routes without prefix collisions', () => {
-    assert.equal(appNavigationGroups.flatMap((group) => group.items.map((item) => item.href)).length, appNavigation.length);
+    assert.equal(
+      appNavigationGroups.flatMap((group) => group.items.map((item) => item.href)).length,
+      appNavigation.length,
+    );
     assert.equal(getAppPageName('/products-catalog/inventory'), 'Visão de estoque');
     assert.equal(getAppPageName('/products-catalog/example'), 'Catálogo de produtos');
     assert.equal(getAppPageName('/recurring-services'), 'Serviços recorrentes');

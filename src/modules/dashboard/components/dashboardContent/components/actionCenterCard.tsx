@@ -84,7 +84,7 @@ export function ActionCenterCard({ data }: { data: DashboardData }) {
 
           {actions.length > 0 && (
             <span className="rounded-md bg-muted px-2 py-1 text-xs font-medium text-muted-foreground">
-              {actions.length} {actions.length === 1 ? 'prioridade' : 'prioridades'}
+              {actions.length} {actions.length === 1 ? 'tipo de pendência' : 'tipos de pendência'}
             </span>
           )}
         </div>
@@ -108,7 +108,11 @@ export function ActionCenterCard({ data }: { data: DashboardData }) {
             const Icon = action.icon;
 
             return (
-              <Link key={action.id} href={action.href} className="group flex items-start gap-3 rounded-sm py-4 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring">
+              <Link
+                key={action.id}
+                href={action.href}
+                className="group flex items-start gap-3 rounded-sm py-4 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring"
+              >
                 <div
                   className={cn(
                     'flex size-9 shrink-0 items-center justify-center rounded-lg bg-muted',

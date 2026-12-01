@@ -122,3 +122,66 @@ test('keeps the financial overview usable when the optional first-quote guide ca
   await expect(main.getByRole('link', { name: 'Criar primeiro orçamento', exact: true })).toHaveCount(0);
   await expect(main.getByRole('alert')).toHaveCount(0);
 });
+
+test('prioritizes daily operations and provides accessible financial details', async ({ page, api }) => {
+  await installAuthenticatedApp(page, api);
+  installDashboard(api);
+
+  await page.goto('/dashboard');
+
+  const main = page.getByRole('main');
+
+  await expect(main.getByRole('link', { name: 'Novo orçamento', exact: true })).toHaveAttribute(
+    'href',
+    '/quotes?new=1',
+  );
+  await expect(main.getByText('4 tipos de pendência', { exact: true })).toBeVisible();
+
+  const actions = main.getByRole('region', { name: 'O que precisa acontecer agora' });
+  const financial = main.getByRole('region', { name: 'Recebimentos nos últimos 6 meses' });
+
+  await expect(actions).toBeVisible();
+  await expect(financial).toBeVisible();
+  expect((await actions.boundingBox()).y).toBeLessThan((await financial.boundingBox()).y);
+
+  await financial.getByText('Ver valores por mês', { exact: true }).click();
+  await expect(financial.locator('dl dd')).toHaveCount(6);
+  await expect(financial.locator('dl dd').last()).toContainText(/R\$\s*987,65/);
+});
+
+test('keeps mobile navigation hidden until opened and restores keyboard focus after Escape', async ({ page, api }) => {
+  await installAuthenticatedApp(page, api);
+  installDashboard(api);
+
+  await page.goto('/dashboard');
+
+  const opener = page.getByRole('button', { name: 'Abrir navegação' });
+  const navigation = page.getByRole('navigation', { name: 'Navegação principal' });
+
+  await expect(page.getByRole('main').getByRole('heading', { name: 'Seu dia, mais organizado.' })).toBeVisible();
+
+  if ((page.viewportSize()?.width ?? 0) >= 1024) {
+    await expect(navigation.getByRole('link', { name: 'Visão geral', exact: true })).toHaveAttribute(
+      'aria-current',
+      'page',
+    );
+    return;
+  }
+
+  await expect(navigation).toHaveCount(0);
+  await opener.click();
+
+  const drawer = page.getByRole('dialog', { name: 'Menu de navegação' });
+
+  await expect(drawer).toBeVisible();
+  await expect(drawer.getByRole('button', { name: 'Fechar navegação' })).toBeFocused();
+  await expect(drawer.getByRole('link', { name: 'Visão geral', exact: true })).toHaveAttribute(
+    'aria-current',
+    'page',
+  );
+
+  await page.keyboard.press('Escape');
+  await expect(drawer).toHaveCount(0);
+  await expect(opener).toHaveAttribute('aria-expanded', 'false');
+  await expect(opener).toBeFocused();
+});

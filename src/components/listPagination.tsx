@@ -12,10 +12,12 @@ interface ListPaginationProps {
 
 export function ListPagination({ page, hasMore, disabled = false, onPrevious, onNext }: ListPaginationProps) {
   return (
-    <footer className="flex items-center justify-between gap-4 border-t border-border py-4">
-      <p className="text-sm text-muted-foreground">Página {page}</p>
+    <footer className="flex flex-wrap items-center justify-between gap-3 border-t border-border py-4">
+      <p aria-live="polite" className="text-sm text-muted-foreground tabular-nums">
+        Página {page}
+      </p>
 
-      <div className="flex gap-2">
+      <nav aria-label="Paginação" className="flex gap-2">
         <Button
           type="button"
           variant="outline"
@@ -24,7 +26,7 @@ export function ListPagination({ page, hasMore, disabled = false, onPrevious, on
           aria-label="Página anterior"
           title="Página anterior"
           onClick={onPrevious}
-          className="cursor-pointer"
+          className="size-11 cursor-pointer"
         >
           <ChevronLeft aria-hidden="true" className="size-4" />
         </Button>
@@ -41,7 +43,7 @@ export function ListPagination({ page, hasMore, disabled = false, onPrevious, on
         >
           <ChevronRight aria-hidden="true" className="size-4" />
         </Button>
-      </div>
+      </nav>
     </footer>
   );
 }

@@ -39,7 +39,10 @@ export function FinancialTrendChart({ trend }: FinancialTrendChartProps) {
   const hasReceipts = data.some((item) => item.amountInCents > 0);
 
   return (
-    <section aria-labelledby="dashboard-financial-title" className="mt-6 min-w-0 rounded-xl border border-border bg-card p-4 sm:p-6">
+    <section
+      aria-labelledby="dashboard-financial-title"
+      className="mt-6 min-w-0 rounded-xl border border-border bg-card p-4 sm:p-6"
+    >
       <div className="flex flex-col gap-4 border-b border-border pb-4 sm:flex-row sm:items-start sm:justify-between">
         <div>
           <h2 id="dashboard-financial-title" className="font-heading text-lg font-semibold">
@@ -57,7 +60,11 @@ export function FinancialTrendChart({ trend }: FinancialTrendChartProps) {
       </div>
 
       {hasReceipts ? (
-        <div role="img" aria-label="Gráfico de recebimentos dos últimos 6 meses" className="mt-6 h-56 min-w-0 w-full sm:h-72">
+        <div
+          role="img"
+          aria-label="Gráfico de recebimentos dos últimos 6 meses"
+          className="mt-6 h-56 w-full min-w-0 sm:h-72"
+        >
           <ResponsiveContainer width="100%" height="100%">
             <BarChart
               data={data}

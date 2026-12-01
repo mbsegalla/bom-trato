@@ -31,7 +31,6 @@ export function AppShell({ children, banner }: AppShellProps) {
     return () => desktop.removeEventListener('change', closeOnDesktop);
   }, [closeNavigation, mobileNavigationOpen]);
 
-
   return (
     <div className="min-h-dvh bg-background text-foreground">
       <AppSidebar mobileOpen={mobileNavigationOpen} onMobileClose={closeNavigation} />
@@ -44,10 +43,7 @@ export function AppShell({ children, banner }: AppShellProps) {
           Ir para o conteúdo
         </a>
 
-        <AppHeader
-          mobileNavigationOpen={mobileNavigationOpen}
-          onOpenNavigation={() => setMobileNavigationOpen(true)}
-        />
+        <AppHeader mobileNavigationOpen={mobileNavigationOpen} onOpenNavigation={() => setMobileNavigationOpen(true)} />
 
         <main id="app-main-content" tabIndex={-1} className="min-w-0 px-4 py-6 sm:px-6 lg:px-8 lg:py-8">
           {banner && <div className="mb-6">{banner}</div>}

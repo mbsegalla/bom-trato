@@ -40,7 +40,7 @@ export function AppSidebar({ mobileOpen, onMobileClose }: AppSidebarProps) {
 
       if (!window.matchMedia('(min-width: 1024px)').matches) {
         requestAnimationFrame(() => {
-          document.querySelector<HTMLButtonElement>('[aria-controls="app-navigation"]')?.focus();
+          document.querySelector<HTMLButtonElement>('[aria-controls="app-navigation"][aria-expanded="false"]')?.focus();
         });
       }
     };
@@ -99,6 +99,7 @@ export function AppSidebar({ mobileOpen, onMobileClose }: AppSidebarProps) {
         <button
           type="button"
           aria-label="Fechar navegação"
+          aria-hidden="true"
           tabIndex={-1}
           onClick={onMobileClose}
           className="fixed inset-0 z-40 cursor-pointer bg-foreground/20 backdrop-blur-sm lg:hidden"
