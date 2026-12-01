@@ -62,6 +62,10 @@ test('shows linked consumption and retries a manual reversal without changing it
   let attempts = 0;
 
   api.respond('GET', productRoute, () => success(product));
+  api.respond('PATCH', productRoute, () => ({
+    status: 409,
+    json: { success: false, error: { code: 'CATALOG_PRODUCT_UNIT_LOCKED' } },
+  }));
   api.respond('GET', inventoryRoute, () => success(stock));
   api.respond('GET', inventoryRoute + '/movements', () => success({ items: history, page: 1, hasMore: false }));
   const reverseRoute = inventoryRoute + '/movements/' + movementId + '/reverse';
@@ -117,4 +121,14 @@ test('shows linked consumption and retries a manual reversal without changing it
   expect(writes[1].body).toEqual(writes[0].body);
   expect(writes[0].body.reason).toBe('Correct stock');
   expect(writes[0].headers['x-csrf-token']).toBe('fixture-csrf');
+
+  await main.getByRole('button', { name: 'Editar', exact: true }).click();
+  const form = page.getByRole('dialog', { name: 'Editar produto' });
+  await form.getByLabel('Unidade *', { exact: true }).click();
+  await page.getByRole('option', { name: 'Pacote', exact: true }).click();
+  await form.getByRole('button', { name: 'Salvar alterações' }).click();
+  await expect(form.getByRole('alert')).toHaveText(
+    'A unidade não pode ser alterada após o produto ser utilizado em orçamento ou ter estoque configurado.',
+  );
+  expect(api.calls.find((call) => call.method === 'PATCH' && call.path === productRoute).body.unit).toBe('PACKAGE');
 });

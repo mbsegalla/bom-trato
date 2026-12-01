@@ -649,6 +649,10 @@ test('converts an approved quote, consumes materials once and reconciles receiva
 
     await moveStock(1500, 'Initial material stock');
 
+    const lockedUnit = await ownerClient.patch(productPath, { headers, data: { unit: 'PACKAGE' } });
+    expect(lockedUnit.status()).toBe(409);
+    expect((await lockedUnit.json()).error.code).toBe('CATALOG_PRODUCT_UNIT_LOCKED');
+
     const created = await ownerClient.post(root + '/quotes', {
       headers,
       data: {
