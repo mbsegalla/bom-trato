@@ -22,16 +22,16 @@ export function MarketingHeader() {
 
   return (
     <header className="sticky top-0 z-50 border-b border-border/60 bg-background">
-      <div className="mx-auto flex min-h-20 max-w-7xl items-center justify-between gap-5 px-6 lg:px-10">
+      <div className="mx-auto flex min-h-20 max-w-7xl items-center justify-between gap-2 px-4 sm:gap-5 sm:px-6 lg:px-10">
         <Link
           href="/"
           aria-label="Bom Trato — página inicial"
           className="flex shrink-0 items-center rounded-md focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-ring"
         >
-          <BrandLogo alt="" priority className="w-36 sm:w-44" />
+          <BrandLogo alt="" priority className="w-28 sm:w-40 xl:w-44" />
         </Link>
 
-        <nav aria-label="Navegação principal" className="hidden lg:block">
+        <nav aria-label="Navegação principal" className="hidden xl:block">
           <ul className="flex items-center gap-4 xl:gap-6">
             {marketingNavigation.map((item) => (
               <li key={item.href}>
@@ -46,7 +46,7 @@ export function MarketingHeader() {
           </ul>
         </nav>
 
-        <div className="hidden shrink-0 items-center gap-5 lg:flex">
+        <div className="hidden shrink-0 items-center gap-5 xl:flex">
           <Link
             href="/login"
             className="inline-flex min-h-11 items-center rounded-sm text-sm font-medium focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-ring"
@@ -57,8 +57,8 @@ export function MarketingHeader() {
           <MarketingLink href={marketingTrial.href}>{marketingTrial.shortLabel}</MarketingLink>
         </div>
 
-        <div className="flex shrink-0 items-center gap-2 lg:hidden">
-          <MarketingLink href={marketingTrial.href} className="hidden min-h-10 px-4 py-2 sm:inline-flex">
+        <div className="flex shrink-0 items-center gap-2 xl:hidden">
+          <MarketingLink href={marketingTrial.href} className="min-h-11 px-3 py-2 text-xs whitespace-nowrap sm:px-4 sm:text-sm">
             {marketingTrial.shortLabel}
           </MarketingLink>
 
@@ -82,7 +82,7 @@ export function MarketingHeader() {
         aria-label="Navegação móvel"
         hidden={!menuOpen}
         onKeyDown={handleOnKeyDown}
-        className="border-t border-border px-6 pb-6 lg:hidden"
+        className="border-t border-border px-6 pb-6 xl:hidden"
       >
         <ul className="py-3">
           {marketingNavigation.map((item) => (
