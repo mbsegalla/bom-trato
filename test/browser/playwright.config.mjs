@@ -34,6 +34,7 @@ export default defineConfig({
     env: {
       NEXT_PUBLIC_BASE_URL_API: 'http://127.0.0.1:5000',
       NEXT_PUBLIC_SITE_URL: baseURL,
+      LEGAL_PUBLICATION_MODE: 'preview',
       NEXT_PUBLIC_GOOGLE_CLIENT_ID: 'ci-placeholder.apps.googleusercontent.com',
       NEXT_PUBLIC_STRIPE_PUBLISHABLE_KEY: 'pk_test_ci_placeholder',
       NEXT_TELEMETRY_DISABLED: '1',

@@ -1,11 +1,7 @@
-export const legalIdentity = {
-  serviceName: 'Bom Trato',
-  providerName: 'MB tecnologia LTDA',
-  document: 'CNPJ 00.000.000/0001-00',
-  address: 'Avenida Manuel Lucio, 520, Minas Gerais, Uberlândia, Brasil',
-  supportEmail: 'suporte@bomtratomb.com.br',
-  privacyEmail: 'privacidade@bomtratomb.com.br',
-};
+import { resolveLegalIdentity } from './legalIdentity';
+
+// Public legal identity, resolved from server environment variables.
+export const legalIdentity = resolveLegalIdentity(process.env);
 
 export const legalDocuments = {
   terms: {

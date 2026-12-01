@@ -2,16 +2,42 @@ import type { Metadata } from 'next';
 import Link from 'next/link';
 
 import { BrandLogo } from '@/components/brandLogo';
+import { LegalContents } from '@/modules/legal/components/legalContents';
 import { legalDocuments, legalIdentity } from '@/modules/legal/data/legal.data';
 import { MarketingHeader } from '@/modules/marketing/components/marketingHeader';
 
 export const metadata: Metadata = {
   title: 'Termos de Uso',
   description: 'Conheça os Termos de Uso do Bom Trato.',
+  robots: legalIdentity.isPreview ? { index: false, follow: false } : undefined,
   alternates: {
     canonical: '/termos',
   },
 };
+
+const sections = [
+  'Sobre estes Termos',
+  'Quem pode utilizar o Bom Trato',
+  'Conta e segurança',
+  'Organizações e equipes',
+  'Funcionalidades da plataforma',
+  'Clientes, orçamentos e ordens de serviço',
+  'Vitrine pública e solicitações de orçamento',
+  'Avaliações',
+  'Planos, assinatura, pagamento e renovação',
+  'Direito de arrependimento, cancelamento e reembolsos',
+  'Responsabilidade sobre dados inseridos',
+  'Uso aceitável',
+  'Serviços de terceiros',
+  'Disponibilidade e evolução do serviço',
+  'Propriedade intelectual',
+  'Privacidade e proteção de dados',
+  'Suspensão e encerramento',
+  'Limitação de responsabilidade',
+  'Alterações destes Termos',
+  'Legislação aplicável',
+  'Contato',
+];
 
 export default function TermsPage() {
   return (
@@ -25,11 +51,19 @@ export default function TermsPage() {
           <h1 className="mt-3 font-heading text-4xl font-semibold tracking-tight">Termos de Uso</h1>
 
           <p className="mt-4 text-sm text-muted-foreground">
-            Versão {legalDocuments.terms.version} · Vigente desde {legalDocuments.terms.effectiveDate}
+            {legalIdentity.isPreview ? (
+              'Documento preliminar — não destinado à contratação comercial'
+            ) : (
+              <>
+                Versão {legalDocuments.terms.version} · Vigente desde {legalDocuments.terms.effectiveDate}
+              </>
+            )}
           </p>
 
+          <LegalContents sections={sections} />
+
           <div className="mt-10 space-y-10 leading-relaxed text-muted-foreground">
-            <section>
+            <section id="section-1" className="scroll-mt-28">
               <h2 className="text-xl font-semibold text-foreground">1. Sobre estes Termos</h2>
 
               <p className="mt-3">
@@ -38,8 +72,14 @@ export default function TermsPage() {
               </p>
 
               <p className="mt-3">
-                O Bom Trato é disponibilizado por {legalIdentity.providerName}, inscrito sob o documento{' '}
-                {legalIdentity.document}, com endereço em {legalIdentity.address}, doravante denominado “Bom Trato”.
+                {legalIdentity.isPreview ? (
+                  'A identificação do responsável legal e os canais oficiais serão definidos antes da publicação comercial.'
+                ) : (
+                  <>
+                    O Bom Trato é disponibilizado por {legalIdentity.providerName}, documento {legalIdentity.document},
+                    com endereço em {legalIdentity.address}.
+                  </>
+                )}
               </p>
 
               <p className="mt-3">
@@ -49,7 +89,7 @@ export default function TermsPage() {
               </p>
             </section>
 
-            <section>
+            <section id="section-2" className="scroll-mt-28">
               <h2 className="text-xl font-semibold text-foreground">2. Quem pode utilizar o Bom Trato</h2>
 
               <p className="mt-3">
@@ -64,7 +104,7 @@ export default function TermsPage() {
               </p>
             </section>
 
-            <section>
+            <section id="section-3" className="scroll-mt-28">
               <h2 className="text-xl font-semibold text-foreground">3. Conta e segurança</h2>
 
               <p className="mt-3">
@@ -84,7 +124,7 @@ export default function TermsPage() {
               </p>
             </section>
 
-            <section>
+            <section id="section-4" className="scroll-mt-28">
               <h2 className="text-xl font-semibold text-foreground">4. Organizações e equipes</h2>
 
               <p className="mt-3">
@@ -103,7 +143,7 @@ export default function TermsPage() {
               </p>
             </section>
 
-            <section>
+            <section id="section-5" className="scroll-mt-28">
               <h2 className="text-xl font-semibold text-foreground">5. Funcionalidades da plataforma</h2>
 
               <p className="mt-3">
@@ -120,7 +160,7 @@ export default function TermsPage() {
               </p>
             </section>
 
-            <section>
+            <section id="section-6" className="scroll-mt-28">
               <h2 className="text-xl font-semibold text-foreground">6. Clientes, orçamentos e ordens de serviço</h2>
 
               <p className="mt-3">
@@ -141,7 +181,7 @@ export default function TermsPage() {
               </p>
             </section>
 
-            <section>
+            <section id="section-7" className="scroll-mt-28">
               <h2 className="text-xl font-semibold text-foreground">7. Vitrine pública e solicitações de orçamento</h2>
 
               <p className="mt-3">
@@ -162,7 +202,7 @@ export default function TermsPage() {
               </p>
             </section>
 
-            <section>
+            <section id="section-8" className="scroll-mt-28">
               <h2 className="text-xl font-semibold text-foreground">8. Avaliações</h2>
 
               <p className="mt-3">
@@ -183,12 +223,18 @@ export default function TermsPage() {
               </p>
             </section>
 
-            <section>
+            <section id="section-9" className="scroll-mt-28">
               <h2 className="text-xl font-semibold text-foreground">9. Planos, assinatura, pagamento e renovação</h2>
 
               <p className="mt-3">
                 Determinadas funcionalidades dependem da contratação de um plano pago. Preço, periodicidade, limites e
                 recursos do plano são apresentados ao Usuário antes da contratação.
+              </p>
+
+              <p className="mt-3">
+                Novos usuários elegíveis podem iniciar uma avaliação individual de 14 dias após a configuração do
+                negócio, sem cartão de crédito e sem cobrança automática. Ao final, o acesso operacional poderá ser
+                suspenso até a contratação de um plano. O encerramento da avaliação não exclui automaticamente os dados.
               </p>
 
               <p className="mt-3">
@@ -203,7 +249,13 @@ export default function TermsPage() {
               </p>
 
               <p className="mt-3">
-                O processamento de pagamentos poderá ser realizado por prestadores especializados. Dados completos de
+                Os pagamentos de assinatura do Bom Trato são distintos dos pagamentos de serviços entre profissionais e
+                seus clientes. Quando disponível e habilitada, uma integração com o Mercado Pago permite ao profissional
+                gerenciar recebimentos relacionados aos próprios serviços.
+              </p>
+
+              <p className="mt-3">
+                O processamento de pagamentos poderá ser realizado por prestadores especializados, como a Stripe. Dados completos de
                 cartão podem ser fornecidos diretamente ao processador de pagamentos, enquanto o Bom Trato recebe apenas
                 as informações necessárias para identificar a assinatura, o pagamento e a situação da cobrança.
               </p>
@@ -219,7 +271,7 @@ export default function TermsPage() {
               </p>
             </section>
 
-            <section>
+            <section id="section-10" className="scroll-mt-28">
               <h2 className="text-xl font-semibold text-foreground">
                 10. Direito de arrependimento, cancelamento e reembolsos
               </h2>
@@ -252,7 +304,7 @@ export default function TermsPage() {
               </p>
             </section>
 
-            <section>
+            <section id="section-11" className="scroll-mt-28">
               <h2 className="text-xl font-semibold text-foreground">11. Responsabilidade sobre dados inseridos</h2>
 
               <p className="mt-3">
@@ -272,7 +324,7 @@ export default function TermsPage() {
               </p>
             </section>
 
-            <section>
+            <section id="section-12" className="scroll-mt-28">
               <h2 className="text-xl font-semibold text-foreground">12. Uso aceitável</h2>
 
               <p className="mt-3">
@@ -288,7 +340,7 @@ export default function TermsPage() {
               </p>
             </section>
 
-            <section>
+            <section id="section-13" className="scroll-mt-28">
               <h2 className="text-xl font-semibold text-foreground">13. Serviços de terceiros</h2>
 
               <p className="mt-3">
@@ -308,7 +360,7 @@ export default function TermsPage() {
               </p>
             </section>
 
-            <section>
+            <section id="section-14" className="scroll-mt-28">
               <h2 className="text-xl font-semibold text-foreground">14. Disponibilidade e evolução do serviço</h2>
 
               <p className="mt-3">
@@ -327,7 +379,7 @@ export default function TermsPage() {
               </p>
             </section>
 
-            <section>
+            <section id="section-15" className="scroll-mt-28">
               <h2 className="text-xl font-semibold text-foreground">15. Propriedade intelectual</h2>
 
               <p className="mt-3">
@@ -347,7 +399,7 @@ export default function TermsPage() {
               </p>
             </section>
 
-            <section>
+            <section id="section-16" className="scroll-mt-28">
               <h2 className="text-xl font-semibold text-foreground">16. Privacidade e proteção de dados</h2>
 
               <p className="mt-3">
@@ -364,7 +416,7 @@ export default function TermsPage() {
               </p>
             </section>
 
-            <section>
+            <section id="section-17" className="scroll-mt-28">
               <h2 className="text-xl font-semibold text-foreground">17. Suspensão e encerramento</h2>
 
               <p className="mt-3">
@@ -386,7 +438,7 @@ export default function TermsPage() {
               </p>
             </section>
 
-            <section>
+            <section id="section-18" className="scroll-mt-28">
               <h2 className="text-xl font-semibold text-foreground">18. Limitação de responsabilidade</h2>
 
               <p className="mt-3">
@@ -407,7 +459,7 @@ export default function TermsPage() {
               </p>
             </section>
 
-            <section>
+            <section id="section-19" className="scroll-mt-28">
               <h2 className="text-xl font-semibold text-foreground">19. Alterações destes Termos</h2>
 
               <p className="mt-3">
@@ -422,7 +474,7 @@ export default function TermsPage() {
               </p>
             </section>
 
-            <section>
+            <section id="section-20" className="scroll-mt-28">
               <h2 className="text-xl font-semibold text-foreground">20. Legislação aplicável</h2>
 
               <p className="mt-3">
@@ -432,12 +484,12 @@ export default function TermsPage() {
               </p>
             </section>
 
-            <section>
+            <section id="section-21" className="scroll-mt-28">
               <h2 className="text-xl font-semibold text-foreground">21. Contato</h2>
 
               <p className="mt-3">
                 Dúvidas, solicitações relacionadas a estes Termos e pedidos relacionados à assinatura podem ser
-                encaminhados para {legalIdentity.supportEmail}.
+                encaminhados para {legalIdentity.supportEmail || 'o canal oficial a configurar'}.
               </p>
             </section>
           </div>
@@ -459,9 +511,11 @@ export default function TermsPage() {
               Privacidade
             </Link>
 
-            <a href={`mailto:${legalIdentity.supportEmail}`} className="hover:text-foreground">
-              Suporte
-            </a>
+            {!legalIdentity.isPreview && (
+              <a href={`mailto:${legalIdentity.supportEmail}`} className="hover:text-foreground">
+                Suporte
+              </a>
+            )}
           </div>
         </div>
       </footer>
