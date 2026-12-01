@@ -108,8 +108,9 @@ test('isolates organization customers and blocks expired trial operations', asyn
     expect((await second.get(ownerPath, { headers: outsider.headers })).status()).toBe(403);
     expect((await second.get(customerPath, { headers: outsider.headers })).status()).toBe(403);
     expect(
-      (await second.patch(customerPath, { headers: outsider.headers, data: { ...customer, name: 'Unauthorized' } }))
-        .status(),
+      (
+        await second.patch(customerPath, { headers: outsider.headers, data: { ...customer, name: 'Unauthorized' } })
+      ).status(),
     ).toBe(403);
     expect((await second.get(outsiderPath + '/' + saved.id, { headers: outsider.headers })).status()).toBe(404);
 
@@ -129,10 +130,12 @@ test('isolates organization customers and blocks expired trial operations', asyn
     const foreignInventoryPath = outsiderRoot + '/products/' + product.id + '/inventory';
 
     expect(
-      (await first.put(inventoryPath, {
-        headers: owner.headers,
-        data: { enabled: true, minimumInThousandths: 0 },
-      })).status(),
+      (
+        await first.put(inventoryPath, {
+          headers: owner.headers,
+          data: { enabled: true, minimumInThousandths: 0 },
+        })
+      ).status(),
     ).toBe(200);
     const input = { requestId: randomUUID(), deltaInThousandths: 1000, reason: 'Private stock' };
     const stock = await first.post(inventoryPath + '/movements', { headers: owner.headers, data: input });
@@ -146,14 +149,16 @@ test('isolates organization customers and blocks expired trial operations', asyn
     expect(forbiddenOverview.headers()['referrer-policy']).toBe('no-referrer');
     expect((await second.get(inventoryPath, { headers: outsider.headers })).status()).toBe(403);
     expect((await second.get(foreignInventoryPath, { headers: outsider.headers })).status()).toBe(404);
+    expect((await second.post(inventoryPath + '/movements', { headers: outsider.headers, data: input })).status()).toBe(
+      403,
+    );
     expect(
-      (await second.post(inventoryPath + '/movements', { headers: outsider.headers, data: input })).status(),
-    ).toBe(403);
-    expect(
-      (await second.post(inventoryPath + '/movements/' + movement.id + '/reverse', {
-        headers: outsider.headers,
-        data: { requestId: randomUUID(), reason: 'Unauthorized reversal' },
-      })).status(),
+      (
+        await second.post(inventoryPath + '/movements/' + movement.id + '/reverse', {
+          headers: outsider.headers,
+          data: { requestId: randomUUID(), reason: 'Unauthorized reversal' },
+        })
+      ).status(),
     ).toBe(403);
 
     const isolated = await second.get(outsiderRoot + '/inventory/overview', { headers: outsider.headers });
@@ -180,10 +185,12 @@ test('isolates organization customers and blocks expired trial operations', asyn
     expect((await first.get(ownerRoot + '/inventory/overview', { headers: owner.headers })).status()).toBe(403);
     expect((await first.get(inventoryPath, { headers: owner.headers })).status()).toBe(403);
     expect(
-      (await first.post(inventoryPath + '/movements', {
-        headers: owner.headers,
-        data: { ...input, requestId: randomUUID() },
-      })).status(),
+      (
+        await first.post(inventoryPath + '/movements', {
+          headers: owner.headers,
+          data: { ...input, requestId: randomUUID() },
+        })
+      ).status(),
     ).toBe(403);
     expect((await first.post(ownerPath, { headers: owner.headers, data: customer })).status()).toBe(403);
     expect(inspectAccount('account-state', firstEmail)).toMatchObject({
@@ -429,9 +436,7 @@ test('persists quote calculations, optimistic versions and approval history', as
         (await first.post(item + '/items', { headers, data: { version: quote.version, quantity, custom } })).status(),
       ).toBe(400);
     }
-    expect(
-      (await first.patch(item, { headers, data: { version: 1, title: 'Stale update' } })).status(),
-    ).toBe(409);
+    expect((await first.patch(item, { headers, data: { version: 1, title: 'Stale update' } })).status()).toBe(409);
     expect(
       (await first.patch(item, { headers, data: { version: quote.version, discountInCents: 18753 } })).status(),
     ).toBe(400);
@@ -465,7 +470,11 @@ test('persists quote calculations, optimistic versions and approval history', as
     ).toBe(409);
     const persisted = await first.get(item, { headers });
     expect(persisted.status()).toBe(200);
-    expect((await persisted.json()).data).toMatchObject({ status: 'APPROVED', title: 'E2E Quote', totalInCents: 18000 });
+    expect((await persisted.json()).data).toMatchObject({
+      status: 'APPROVED',
+      title: 'E2E Quote',
+      totalInCents: 18000,
+    });
 
     const history = await first.get(item + '/status-history', { headers });
     expect(history.status()).toBe(200);
@@ -628,10 +637,12 @@ test('converts an approved quote, consumes materials once and reconciles receiva
     const inventoryPath = productPath + '/inventory';
 
     expect(
-      (await ownerClient.put(inventoryPath, {
-        headers,
-        data: { enabled: true, minimumInThousandths: 1000 },
-      })).status(),
+      (
+        await ownerClient.put(inventoryPath, {
+          headers,
+          data: { enabled: true, minimumInThousandths: 1000 },
+        })
+      ).status(),
     ).toBe(200);
 
     async function moveStock(deltaInThousandths, reason) {
@@ -703,9 +714,9 @@ test('converts an approved quote, consumes materials once and reconciles receiva
     expect(updatedProduct.status()).toBe(200);
     expect(await readStock()).toMatchObject({ balanceInThousandths: 1500 });
 
-    expect(
-      (await ownerClient.post(root + '/work-orders', { headers, data: { quoteId: quote.id } })).status(),
-    ).toBe(409);
+    expect((await ownerClient.post(root + '/work-orders', { headers, data: { quoteId: quote.id } })).status()).toBe(
+      409,
+    );
 
     const sent = await ownerClient.post(path + '/send', { headers, data: { version: quote.version } });
     expect(sent.status()).toBe(200);
@@ -803,9 +814,9 @@ test('converts an approved quote, consumes materials once and reconciles receiva
     }
 
     expect(await receivables()).toMatchObject([{ workOrderId: order.id, kind: 'DOWN_PAYMENT', amountInCents: 3000 }]);
-    expect((await ownerClient.post(orderPath + '/complete', { headers, data: { version: order.version } })).status()).toBe(
-      409,
-    );
+    expect(
+      (await ownerClient.post(orderPath + '/complete', { headers, data: { version: order.version } })).status(),
+    ).toBe(409);
 
     const started = await ownerClient.post(orderPath + '/start', { headers, data: { version: order.version } });
     expect(started.status()).toBe(200);
@@ -851,9 +862,9 @@ test('converts an approved quote, consumes materials once and reconciles receiva
       ]),
     );
     expect(amounts.reduce((sum, entry) => sum + entry.amountInCents, 0)).toBe(10001);
-    expect((await ownerClient.post(orderPath + '/complete', { headers, data: { version: order.version } })).status()).toBe(
-      409,
-    );
+    expect(
+      (await ownerClient.post(orderPath + '/complete', { headers, data: { version: order.version } })).status(),
+    ).toBe(409);
     expect(await receivables()).toHaveLength(2);
     expect(await readStock()).toMatchObject({ balanceInThousandths: 500 });
 
@@ -906,7 +917,14 @@ test('converts an approved quote, consumes materials once and reconciles receiva
         const p95 = percentile(0.95);
         console.info(
           'Isolated read regression:',
-          JSON.stringify({ resource, count: ordered.length, concurrency: 8, p50: percentile(0.5), p95, max: ordered.at(-1) }),
+          JSON.stringify({
+            resource,
+            count: ordered.length,
+            concurrency: 8,
+            p50: percentile(0.5),
+            p95,
+            max: ordered.at(-1),
+          }),
         );
         expect(p95, resource + ' isolated read latency (ms)').toBeLessThan(5000);
       }
@@ -1017,9 +1035,12 @@ test('converts an approved quote, consumes materials once and reconciles receiva
 
       await expect(main.getByRole('heading', { name: 'Visão de estoque' })).toBeVisible();
       await expect(main.getByText('55,00%', { exact: true })).toBeVisible();
-      await main.getByRole('group', { name: 'Filtros de estoque' }).getByRole('button', {
-        name: 'Reposição necessária',
-      }).click();
+      await main
+        .getByRole('group', { name: 'Filtros de estoque' })
+        .getByRole('button', {
+          name: 'Reposição necessária',
+        })
+        .click();
       await expect(main.getByRole('cell', { name: 'Reposição necessária' })).toBeVisible();
       await main.getByRole('link', { name: product.name, exact: true }).click();
       await expect(main.getByRole('heading', { name: 'Estoque', exact: true })).toBeVisible();
@@ -1027,10 +1048,14 @@ test('converts an approved quote, consumes materials once and reconciles receiva
         'href',
         '/work-orders/' + order.id,
       );
-      await main.getByRole('listitem').filter({ hasText: 'E2E correction to reverse' }).getByRole('button', {
-        name: 'Estornar',
-        exact: true,
-      }).click();
+      await main
+        .getByRole('listitem')
+        .filter({ hasText: 'E2E correction to reverse' })
+        .getByRole('button', {
+          name: 'Estornar',
+          exact: true,
+        })
+        .click();
       await main.getByLabel('Justificativa do estorno', { exact: true }).fill('Correct material adjustment');
       await main.getByRole('button', { name: 'Confirmar estorno' }).click();
       await expect(main.getByText('Estorno de movimentação anterior', { exact: true })).toBeVisible();
@@ -1077,14 +1102,16 @@ test('protects team administration and notification access across organizations'
       expect((await second.get(root + suffix, { headers: outsider.headers })).status()).toBe(403);
     }
 
-    expect(
-      (await second.post(root + '/invitations', { headers: outsider.headers, data: { email } })).status(),
-    ).toBe(403);
-    expect(
-      (await second.delete(root + '/members/' + team.items[0].id, { headers: outsider.headers })).status(),
-    ).toBe(403);
+    expect((await second.post(root + '/invitations', { headers: outsider.headers, data: { email } })).status()).toBe(
+      403,
+    );
+    expect((await second.delete(root + '/members/' + team.items[0].id, { headers: outsider.headers })).status()).toBe(
+      403,
+    );
     expect((await second.post(root + '/notifications/read-all', { headers: outsider.headers })).status()).toBe(403);
-    expect((await second.post(root + '/notifications/stream-ticket', { headers: outsider.headers })).status()).toBe(403);
+    expect((await second.post(root + '/notifications/stream-ticket', { headers: outsider.headers })).status()).toBe(
+      403,
+    );
 
     const invitations = await first.get(root + '/invitations', { headers });
     expect(invitations.status()).toBe(200);

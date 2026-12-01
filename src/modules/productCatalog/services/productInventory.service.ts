@@ -7,7 +7,10 @@ import {
 } from '../schemas/productInventory.schema';
 
 export class InventoryRequestError extends Error {
-  constructor(readonly status: number, message: string) {
+  constructor(
+    readonly status: number,
+    message: string,
+  ) {
     super(message);
   }
 }
@@ -23,6 +26,7 @@ async function readResponse(response: Response): Promise<unknown> {
 
   if (!response.ok) {
     const payload: { error?: { code?: string } } | undefined = await response.json().catch(() => undefined);
+
     const messages: Record<string, string> = {
       INSUFFICIENT_INVENTORY: 'Saldo insuficiente para esta movimentação.',
       INVENTORY_ALREADY_REVERSED: 'Esta movimentação já foi estornada. Atualize o histórico.',

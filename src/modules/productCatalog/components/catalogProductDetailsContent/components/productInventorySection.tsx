@@ -240,14 +240,20 @@ export function ProductInventorySection({
 
       {loadError && (
         <div className="mt-4">
-          <p role="alert" className="text-sm text-destructive">{loadError}</p>
+          <p role="alert" className="text-sm text-destructive">
+            {loadError}
+          </p>
           <Button type="button" variant="outline" onClick={() => setRevision((value) => value + 1)}>
             Tentar novamente
           </Button>
         </div>
       )}
 
-      {!current && !loadError && <p role="status" className="mt-4 text-sm">Carregando estoque...</p>}
+      {!current && !loadError && (
+        <p role="status" className="mt-4 text-sm">
+          Carregando estoque...
+        </p>
+      )}
 
       {current && inventory && (
         <>
@@ -303,7 +309,9 @@ export function ProductInventorySection({
                   onChange={(event) => setSettings({ ...draft, minimum: event.target.value })}
                 />
               </label>
-              <Button type="submit" disabled={busy}>Salvar configuração</Button>
+              <Button type="submit" disabled={busy}>
+                Salvar configuração
+              </Button>
             </form>
           )}
 
@@ -350,11 +358,17 @@ export function ProductInventorySection({
                   required
                 />
               </label>
-              <Button type="submit" disabled={busy}>Registrar movimentação</Button>
+              <Button type="submit" disabled={busy}>
+                Registrar movimentação
+              </Button>
             </form>
           )}
 
-          {actionError && <p role="alert" className="mt-4 text-sm text-destructive">{actionError}</p>}
+          {actionError && (
+            <p role="alert" className="mt-4 text-sm text-destructive">
+              {actionError}
+            </p>
+          )}
 
           <div className="mt-6 border-t border-border pt-5">
             <h3 className="font-medium">Histórico de movimentações</h3>
@@ -363,7 +377,10 @@ export function ProductInventorySection({
               {current.items.map((item) => (
                 <li key={item.id} className="flex flex-wrap justify-between gap-3 py-3 text-sm">
                   <div>
-                    <p className="font-medium">{item.deltaInThousandths > 0 ? 'Entrada' : 'Saída'} · {formatQuantity(Math.abs(item.deltaInThousandths))}</p>
+                    <p className="font-medium">
+                      {item.deltaInThousandths > 0 ? 'Entrada' : 'Saída'} ·{' '}
+                      {formatQuantity(Math.abs(item.deltaInThousandths))}
+                    </p>
                     <p className="text-muted-foreground">{item.reason}</p>
                     {item.workOrderId && (
                       <Link href={`/work-orders/${item.workOrderId}`} className="text-primary hover:underline">
@@ -443,9 +460,23 @@ export function ProductInventorySection({
               </form>
             )}
             <div className="mt-3 flex flex-wrap items-center gap-3">
-              <Button type="button" variant="outline" disabled={busy || reversing !== null || page === 1} onClick={() => setPage((value) => value - 1)}>Anterior</Button>
+              <Button
+                type="button"
+                variant="outline"
+                disabled={busy || reversing !== null || page === 1}
+                onClick={() => setPage((value) => value - 1)}
+              >
+                Anterior
+              </Button>
               <span className="text-sm">Página {page}</span>
-              <Button type="button" variant="outline" disabled={busy || reversing !== null || !current.hasMore} onClick={() => setPage((value) => value + 1)}>Próxima</Button>
+              <Button
+                type="button"
+                variant="outline"
+                disabled={busy || reversing !== null || !current.hasMore}
+                onClick={() => setPage((value) => value + 1)}
+              >
+                Próxima
+              </Button>
             </div>
           </div>
         </>

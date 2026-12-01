@@ -88,14 +88,20 @@ function OrganizationInventoryOverview({ organizationId }: { organizationId: str
 
       {message && (
         <div className="mt-8 rounded-xl border border-border p-5">
-          <p role="alert" className="text-sm text-destructive">{message}</p>
+          <p role="alert" className="text-sm text-destructive">
+            {message}
+          </p>
           <Button type="button" variant="outline" className="mt-3" onClick={() => setRevision((value) => value + 1)}>
             Tentar novamente
           </Button>
         </div>
       )}
 
-      {!data && !message && <p role="status" className="mt-8 text-sm">Carregando indicadores...</p>}
+      {!data && !message && (
+        <p role="status" className="mt-8 text-sm">
+          Carregando indicadores...
+        </p>
+      )}
 
       {data && (
         <>
@@ -124,14 +130,14 @@ function OrganizationInventoryOverview({ organizationId }: { organizationId: str
               </div>
               <div>
                 <dt className="text-sm text-muted-foreground">Valor estimado em estoque</dt>
-                <dd className="mt-1 break-words text-xl font-semibold">
+                <dd className="mt-1 text-xl font-semibold break-words">
                   {formatInventoryCents(data.summary.currentCostInCents)}
                 </dd>
               </div>
             </dl>
             <p className="mt-5 text-xs text-muted-foreground">
-              O valor considera o custo atual do catálogo e inclui os produtos arquivados com estoque controlado.
-              Não representa uma avaliação contábil pelo custo de aquisição.
+              O valor considera o custo atual do catálogo e inclui os produtos arquivados com estoque controlado. Não
+              representa uma avaliação contábil pelo custo de aquisição.
             </p>
           </section>
 
@@ -146,16 +152,22 @@ function OrganizationInventoryOverview({ organizationId }: { organizationId: str
                 { label: 'Custos históricos', value: formatInventoryCents(data.profitability.costInCents) },
                 {
                   label: 'Resultado parcial',
-                  value: data.profitability.knownItems === 0 ? '—' : formatInventoryCents(data.profitability.contributionInCents),
+                  value:
+                    data.profitability.knownItems === 0
+                      ? '—'
+                      : formatInventoryCents(data.profitability.contributionInCents),
                 },
                 {
                   label: 'Margem parcial',
-                  value: formatContributionMargin(data.profitability.salesInCents, data.profitability.contributionInCents),
+                  value: formatContributionMargin(
+                    data.profitability.salesInCents,
+                    data.profitability.contributionInCents,
+                  ),
                 },
               ].map((metric) => (
                 <div key={metric.label}>
                   <dt className="text-sm text-muted-foreground">{metric.label}</dt>
-                  <dd className="mt-1 break-words text-xl font-semibold">{metric.value}</dd>
+                  <dd className="mt-1 text-xl font-semibold break-words">{metric.value}</dd>
                 </div>
               ))}
             </dl>

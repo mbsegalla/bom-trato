@@ -4,12 +4,12 @@ Recorded 2026-11-29 after the consolidated authentication, customer, catalog, qu
 
 ## Verified evidence
 
-| Suite | Run | Result |
-| --- | --- | --- |
-| Backend CI | [46200115650](https://github.com/mbsegalla/bom-trato-api/actions/runs/46200115650) | 2,584 tests passed |
-| Frontend CI | [46247435209](https://github.com/mbsegalla/bom-trato/actions/runs/46247435209) | 588 tests executed; job passed |
-| Browser | [46247435179](https://github.com/mbsegalla/bom-trato/actions/runs/46247435179) | 224 passed |
-| Full stack | [46247430213](https://github.com/mbsegalla/bom-trato/actions/runs/46247430213) | 9 desktop and 9 mobile passed |
+| Suite       | Run                                                                                | Result                         |
+| ----------- | ---------------------------------------------------------------------------------- | ------------------------------ |
+| Backend CI  | [46200115650](https://github.com/mbsegalla/bom-trato-api/actions/runs/46200115650) | 2,584 tests passed             |
+| Frontend CI | [46247435209](https://github.com/mbsegalla/bom-trato/actions/runs/46247435209)     | 588 tests executed; job passed |
+| Browser     | [46247435179](https://github.com/mbsegalla/bom-trato/actions/runs/46247435179)     | 224 passed                     |
+| Full stack  | [46247430213](https://github.com/mbsegalla/bom-trato/actions/runs/46247430213)     | 9 desktop and 9 mobile passed  |
 
 Backend revision: `cfb6b824c488dd9ee3655fb348d164ed4dcdc272`. Frontend tested head: `a230dcaaede57f130db102a5f92433be3b3278a7` (merged in PR 139). These are execution counts, not unique scenarios.
 
@@ -17,12 +17,12 @@ Backend line, branch and function coverage: 88.18%, 80.16%, 85.91%. Frontend obs
 
 ## Verified integrated candidate — 2026-12-01
 
-| Suite | Run | Result |
-| --- | --- | --- |
-| Backend CI | [46699097115](https://github.com/mbsegalla/bom-trato-api/actions/runs/46699097115) | Passed |
-| Frontend CI | [46699231858](https://github.com/mbsegalla/bom-trato/actions/runs/46699231858) | Passed |
-| Browser | [46699231886](https://github.com/mbsegalla/bom-trato/actions/runs/46699231886) | Passed |
-| Full stack (desktop and mobile) | [46699218546](https://github.com/mbsegalla/bom-trato/actions/runs/46699218546) | Passed |
+| Suite                           | Run                                                                                | Result |
+| ------------------------------- | ---------------------------------------------------------------------------------- | ------ |
+| Backend CI                      | [46699097115](https://github.com/mbsegalla/bom-trato-api/actions/runs/46699097115) | Passed |
+| Frontend CI                     | [46699231858](https://github.com/mbsegalla/bom-trato/actions/runs/46699231858)     | Passed |
+| Browser                         | [46699231886](https://github.com/mbsegalla/bom-trato/actions/runs/46699231886)     | Passed |
+| Full stack (desktop and mobile) | [46699218546](https://github.com/mbsegalla/bom-trato/actions/runs/46699218546)     | Passed |
 
 Verified backend head: `20617595db9dff3ce103937b8ebe5d0adbc1f333`. Verified frontend head: `65f28cc4a6e4dd5d70c76f79a949d0d88239e049`. This candidate includes product catalog, stock movements and reversals, atomic work-order deductions, unit protection, historical material contribution, and tenant and expired-trial boundary tests. The older counts and coverage above are historical, not current measurements.
 
@@ -30,12 +30,12 @@ The next candidate introduces public liveness/readiness checks and an isolated P
 
 ## Verified operational candidate — 2026-12-01
 
-| Suite | Run | Result |
-| --- | --- | --- |
-| Backend CI | [46701098277](https://github.com/mbsegalla/bom-trato-api/actions/runs/46701098277) | Passed |
-| Frontend CI | [46701316385](https://github.com/mbsegalla/bom-trato/actions/runs/46701316385) | Passed |
-| Browser | [46701316318](https://github.com/mbsegalla/bom-trato/actions/runs/46701316318) | Passed |
-| Full stack and synthetic backup recovery | [46701307061](https://github.com/mbsegalla/bom-trato/actions/runs/46701307061) | Both desktop and mobile passed, including restore verification |
+| Suite                                    | Run                                                                                | Result                                                         |
+| ---------------------------------------- | ---------------------------------------------------------------------------------- | -------------------------------------------------------------- |
+| Backend CI                               | [46701098277](https://github.com/mbsegalla/bom-trato-api/actions/runs/46701098277) | Passed                                                         |
+| Frontend CI                              | [46701316385](https://github.com/mbsegalla/bom-trato/actions/runs/46701316385)     | Passed                                                         |
+| Browser                                  | [46701316318](https://github.com/mbsegalla/bom-trato/actions/runs/46701316318)     | Passed                                                         |
+| Full stack and synthetic backup recovery | [46701307061](https://github.com/mbsegalla/bom-trato/actions/runs/46701307061)     | Both desktop and mobile passed, including restore verification |
 
 Backend tested head: `01f1144fd8d836ad509b62ff7d7d4f5e1a7f4c3d`. Frontend tested head: `76ad35bddc4ccd8804c4f4e9ada96941af5643d7`. Restoration used only disposable synthetic data and compared record counts and selected aggregate totals. This is not evidence of a production backup, a full row-by-row comparison, or a production RTO/RPO.
 
@@ -43,16 +43,29 @@ The following candidate extends HTTP security headers and adds a bounded authent
 
 ## Verified security candidate — 2026-12-01
 
-| Suite | Run | Result |
-| --- | --- | --- |
-| Backend CI | [46703499989](https://github.com/mbsegalla/bom-trato-api/actions/runs/46703499989) | Passed |
-| Frontend CI | [46703754860](https://github.com/mbsegalla/bom-trato/actions/runs/46703754860) | Passed |
-| Browser | [46703754841](https://github.com/mbsegalla/bom-trato/actions/runs/46703754841) | Passed |
-| Full stack | [46703743625](https://github.com/mbsegalla/bom-trato/actions/runs/46703743625) | Passed on desktop and mobile, including security and bounded read regression |
+| Suite       | Run                                                                                | Result                                                                       |
+| ----------- | ---------------------------------------------------------------------------------- | ---------------------------------------------------------------------------- |
+| Backend CI  | [46703499989](https://github.com/mbsegalla/bom-trato-api/actions/runs/46703499989) | Passed                                                                       |
+| Frontend CI | [46703754860](https://github.com/mbsegalla/bom-trato/actions/runs/46703754860)     | Passed                                                                       |
+| Browser     | [46703754841](https://github.com/mbsegalla/bom-trato/actions/runs/46703754841)     | Passed                                                                       |
+| Full stack  | [46703743625](https://github.com/mbsegalla/bom-trato/actions/runs/46703743625)     | Passed on desktop and mobile, including security and bounded read regression |
 
 Backend tested head: `e8d683509d9c811868508e22d117052c1d3e49d4`. Frontend tested head: `471d92ec6e718de3380af97d71ef9fe8b5f80a9c`.
 
 The next candidate checks signed Stripe webhook delivery through the real HTTP endpoint and PostgreSQL inbox, including rejection of opposite-mode events, tampering, expired signatures and duplicate concurrent deliveries. The Stripe worker remains disabled, and no real Stripe request, charge or subscription is created. This verifies ingestion and persistence, not provider delivery or live billing reconciliation.
+
+## Verified billing and release candidate — 2026-12-01
+
+| Suite       | Run                                                                                | Result |
+| ----------- | ---------------------------------------------------------------------------------- | ------ |
+| Backend CI  | [46709796475](https://github.com/mbsegalla/bom-trato-api/actions/runs/46709796475) | Passed |
+| Frontend CI | [46709889940](https://github.com/mbsegalla/bom-trato/actions/runs/46709889940)     | Passed |
+| Browser     | [46709890052](https://github.com/mbsegalla/bom-trato/actions/runs/46709890052)     | Passed |
+| Full stack  | [46709874613](https://github.com/mbsegalla/bom-trato/actions/runs/46709874613)     | Passed |
+
+Backend tested head: `cf5ec3f0192665bddb7689c7a925ad85f86220bd` (merged `6cd720ad5f18bef20e0e342ee70d7ed035292e94`). Frontend tested head: `eb05c585863e0e4fee7f97f8400048e532128c08` (merged `cb131213d228cfeabba8aa688ca6bbdf23328543`). Git tree equality was checked for both merged revisions. The full-stack suite includes signed synthetic Stripe webhook ingestion and deduplication. It does not run real payments or live providers.
+
+See [release candidate acceptance](release-candidate.md) for the staged handoff, remaining external gates and read-only smoke command.
 
 ## Release gates still requiring evidence
 

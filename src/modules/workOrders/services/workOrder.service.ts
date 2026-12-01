@@ -61,11 +61,15 @@ async function readWorkOrder(response: Response, fallback: string): Promise<Work
       const payload: { error?: { code?: string } } | undefined = await response.json().catch(() => undefined);
 
       if (payload?.error?.code === 'WORK_ORDER_INVENTORY_UNIT_MISMATCH') {
-        throw new Error('A unidade de um material não corresponde ao estoque atual. Revise os dados antes de concluir a ordem de serviço.');
+        throw new Error(
+          'A unidade de um material não corresponde ao estoque atual. Revise os dados antes de concluir a ordem de serviço.',
+        );
       }
 
       if (payload?.error?.code === 'WORK_ORDER_INSUFFICIENT_INVENTORY') {
-        throw new Error('Estoque insuficiente para concluir a ordem de serviço. Reponha os materiais e tente novamente.');
+        throw new Error(
+          'Estoque insuficiente para concluir a ordem de serviço. Reponha os materiais e tente novamente.',
+        );
       }
     }
 

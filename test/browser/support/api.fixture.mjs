@@ -39,7 +39,11 @@ export const test = base.extend({
       }
       const result = await handler(call);
 
-      return route.fulfill({ status: result.status ?? 200, headers: { ...headers, ...result.headers }, json: result.json });
+      return route.fulfill({
+        status: result.status ?? 200,
+        headers: { ...headers, ...result.headers },
+        json: result.json,
+      });
     });
     await provideApi({
       calls,

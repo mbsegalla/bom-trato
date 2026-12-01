@@ -1,5 +1,10 @@
 import { expect, success, test } from '../../support/api.fixture.mjs';
-import { date, installAuthenticatedApp, organizationId, organizationRoute } from '../../support/authenticatedApp.fixture.mjs';
+import {
+  date,
+  installAuthenticatedApp,
+  organizationId,
+  organizationRoute,
+} from '../../support/authenticatedApp.fixture.mjs';
 
 const route = organizationRoute(organizationId, 'inventory/overview');
 

@@ -16,7 +16,9 @@ function fixture(livemode = false, type = 'invoice.paid') {
 }
 
 function signature(payload, timestamp = Math.floor(Date.now() / 1000), secret = signingSecret) {
-  const digest = createHmac('sha256', secret).update(timestamp + '.' + payload).digest('hex');
+  const digest = createHmac('sha256', secret)
+    .update(timestamp + '.' + payload)
+    .digest('hex');
 
   return 't=' + timestamp + ',v1=' + digest;
 }
@@ -67,9 +69,7 @@ test('accepts only signed same-mode Stripe events and persists concurrent delive
     const accepted = fixture();
     const payload = JSON.stringify(accepted, null, 2);
     const signedHeader = signature(payload);
-    const deliveries = await Promise.all(
-      Array.from({ length: 4 }, () => deliver(payload, signedHeader)),
-    );
+    const deliveries = await Promise.all(Array.from({ length: 4 }, () => deliver(payload, signedHeader)));
 
     for (const response of deliveries) {
       expect(response.status()).toBe(200);
