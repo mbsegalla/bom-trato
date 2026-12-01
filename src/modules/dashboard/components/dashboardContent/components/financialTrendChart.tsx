@@ -39,10 +39,15 @@ export function FinancialTrendChart({ trend }: FinancialTrendChartProps) {
   const hasReceipts = data.some((item) => item.amountInCents > 0);
 
   return (
-    <section className="mt-8">
+    <section
+      aria-labelledby="dashboard-financial-title"
+      className="mt-6 min-w-0 rounded-xl border border-border bg-card p-4 sm:p-6"
+    >
       <div className="flex flex-col gap-4 border-b border-border pb-4 sm:flex-row sm:items-start sm:justify-between">
         <div>
-          <h2 className="font-heading text-xl font-semibold">Recebimentos nos últimos 6 meses</h2>
+          <h2 id="dashboard-financial-title" className="font-heading text-lg font-semibold">
+            Recebimentos nos últimos 6 meses
+          </h2>
 
           <p className="mt-1 text-sm text-muted-foreground">Evolução dos pagamentos recebidos e não estornados.</p>
         </div>
@@ -50,12 +55,16 @@ export function FinancialTrendChart({ trend }: FinancialTrendChartProps) {
         <div className="sm:text-right">
           <p className="text-xs text-muted-foreground">Total no período</p>
 
-          <p className="mt-1 text-lg font-semibold text-primary">{formatBrlCurrency(totalInCents)}</p>
+          <p className="mt-1 text-lg font-semibold tabular-nums text-primary">{formatBrlCurrency(totalInCents)}</p>
         </div>
       </div>
 
       {hasReceipts ? (
-        <div role="img" aria-label="Gráfico de recebimentos dos últimos 6 meses" className="mt-6 h-72 w-full">
+        <div
+          role="img"
+          aria-label="Gráfico de recebimentos dos últimos 6 meses"
+          className="mt-6 h-56 w-full min-w-0 sm:h-72"
+        >
           <ResponsiveContainer width="100%" height="100%">
             <BarChart
               data={data}
@@ -74,14 +83,14 @@ export function FinancialTrendChart({ trend }: FinancialTrendChartProps) {
                 tickLine={false}
                 tick={{
                   fill: 'var(--muted-foreground)',
-                  fontSize: 12,
+                  fontSize: 11,
                 }}
               />
 
               <YAxis
                 axisLine={false}
                 tickLine={false}
-                width={72}
+                width={64}
                 tick={{
                   fill: 'var(--muted-foreground)',
                   fontSize: 12,
@@ -112,7 +121,7 @@ export function FinancialTrendChart({ trend }: FinancialTrendChartProps) {
           </ResponsiveContainer>
         </div>
       ) : (
-        <div className="mt-6 flex h-64 items-center justify-center border-y border-border px-6 text-center">
+        <div className="mt-4 flex min-h-36 items-center justify-center px-4 text-center">
           <div>
             <p className="text-sm font-medium">Ainda não há recebimentos neste período</p>
 
@@ -121,6 +130,24 @@ export function FinancialTrendChart({ trend }: FinancialTrendChartProps) {
             </p>
           </div>
         </div>
+      )}
+
+      {hasReceipts && (
+        <details className="mt-4 border-t border-border pt-3">
+          <summary className="cursor-pointer rounded-sm py-2 text-sm font-medium text-primary focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring">
+            Ver valores por mês
+          </summary>
+
+          <dl className="divide-y divide-border text-sm">
+            {data.map((item) => (
+              <div key={item.label} className="flex flex-wrap items-center justify-between gap-2 py-2">
+                <dt className="text-muted-foreground">{item.label}</dt>
+
+                <dd className="font-medium tabular-nums">{formatBrlCurrency(item.amountInCents)}</dd>
+              </div>
+            ))}
+          </dl>
+        </details>
       )}
     </section>
   );

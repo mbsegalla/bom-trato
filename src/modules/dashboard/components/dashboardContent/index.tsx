@@ -35,6 +35,7 @@ export function DashboardContent() {
 
   const [dashboardState, setDashboardState] = useState<DashboardState | null>(null);
   const [dashboardError, setDashboardError] = useState<DashboardErrorState | null>(null);
+  const [refreshVersion, setRefreshVersion] = useState(0);
 
   useEffect(() => {
     let active = true;
@@ -62,10 +63,16 @@ export function DashboardContent() {
     return () => {
       active = false;
     };
-  }, [activeOrganization.id, router]);
+  }, [activeOrganization.id, refreshVersion, router]);
 
   const data = dashboardState?.organizationId === activeOrganization.id ? dashboardState.data : null;
   const error = dashboardError?.organizationId === activeOrganization.id ? dashboardError.message : null;
+
+  function retry(): void {
+    setDashboardError(null);
+    setDashboardState(null);
+    setRefreshVersion((version) => version + 1);
+  }
 
   if (error) {
     return (
@@ -78,7 +85,7 @@ export function DashboardContent() {
 
         <Button
           type="button"
-          onClick={() => window.location.reload()}
+          onClick={retry}
           className="mt-6 min-h-11 cursor-pointer rounded-xl"
         >
           Tentar novamente
@@ -97,12 +104,12 @@ export function DashboardContent() {
 
       <DashboardSummaryCards data={data} />
 
-      <FinancialTrendChart trend={data.financialTrend} />
-
-      <div className="mt-5 grid gap-5 xl:grid-cols-[1.35fr_1fr]">
-        <UpcomingScheduleCard items={data.upcoming.items} />
+      <div className="mt-6 grid gap-5 xl:grid-cols-[1fr_1.15fr]">
         <ActionCenterCard data={data} />
+        <UpcomingScheduleCard items={data.upcoming.items} />
       </div>
+
+      <FinancialTrendChart trend={data.financialTrend} />
 
       <OperationalSummary data={data} />
     </div>
