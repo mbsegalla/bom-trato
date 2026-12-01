@@ -2,16 +2,44 @@ import type { Metadata } from 'next';
 import Link from 'next/link';
 
 import { BrandLogo } from '@/components/brandLogo';
+import { LegalContents } from '@/modules/legal/components/legalContents';
 import { legalDocuments, legalIdentity } from '@/modules/legal/data/legal.data';
 import { MarketingHeader } from '@/modules/marketing/components/marketingHeader';
 
 export const metadata: Metadata = {
   title: 'Aviso de Privacidade',
   description: 'Entenda como o Bom Trato trata dados pessoais.',
+  robots: legalIdentity.isPreview ? { index: false, follow: false } : undefined,
   alternates: {
     canonical: '/privacidade',
   },
 };
+
+const sections = [
+  'Sobre este Aviso',
+  'Dados relacionados à conta',
+  'Dados do negócio',
+  'Dados inseridos pelos usuários',
+  'Dados pessoais sensíveis',
+  'Vitrine, leads e avaliações',
+  'Dados de assinatura e pagamento',
+  'Dados técnicos e de segurança',
+  'Origem dos dados',
+  'Para que utilizamos os dados',
+  'Bases legais',
+  'Compartilhamento com terceiros',
+  'Transferências internacionais',
+  'Cookies e tecnologias semelhantes',
+  'Retenção e eliminação',
+  'Segurança',
+  'Direitos dos titulares',
+  'Como exercer seus direitos',
+  'Critérios automatizados',
+  'Crianças e adolescentes',
+  'Atualizações deste Aviso',
+  'Contato sobre privacidade',
+  'Termos de Uso',
+];
 
 export default function PrivacyPage() {
   return (
@@ -25,11 +53,19 @@ export default function PrivacyPage() {
           <h1 className="mt-3 font-heading text-4xl font-semibold tracking-tight">Aviso de Privacidade</h1>
 
           <p className="mt-4 text-sm text-muted-foreground">
-            Versão {legalDocuments.privacy.version} · Vigente desde {legalDocuments.privacy.effectiveDate}
+            {legalIdentity.isPreview ? (
+              'Documento preliminar — não destinado à contratação comercial'
+            ) : (
+              <>
+                Versão {legalDocuments.privacy.version} · Vigente desde {legalDocuments.privacy.effectiveDate}
+              </>
+            )}
           </p>
 
+          <LegalContents sections={sections} />
+
           <div className="mt-10 space-y-10 leading-relaxed text-muted-foreground">
-            <section>
+            <section id="section-1" className="scroll-mt-28">
               <h2 className="text-xl font-semibold text-foreground">1. Sobre este Aviso</h2>
 
               <p className="mt-3">
@@ -38,8 +74,14 @@ export default function PrivacyPage() {
               </p>
 
               <p className="mt-3">
-                O serviço é disponibilizado por {legalIdentity.providerName}, documento {legalIdentity.document}, com
-                endereço em {legalIdentity.address}.
+                {legalIdentity.isPreview ? (
+                  'A identificação do responsável legal e os canais oficiais serão definidos antes da publicação comercial.'
+                ) : (
+                  <>
+                    O Bom Trato é disponibilizado por {legalIdentity.providerName}, documento {legalIdentity.document},
+                    com endereço em {legalIdentity.address}.
+                  </>
+                )}
               </p>
 
               <p className="mt-3">
@@ -54,7 +96,7 @@ export default function PrivacyPage() {
               </p>
             </section>
 
-            <section>
+            <section id="section-2" className="scroll-mt-28">
               <h2 className="text-xl font-semibold text-foreground">2. Dados relacionados à conta</h2>
 
               <p className="mt-3">
@@ -69,7 +111,7 @@ export default function PrivacyPage() {
               </p>
             </section>
 
-            <section>
+            <section id="section-3" className="scroll-mt-28">
               <h2 className="text-xl font-semibold text-foreground">3. Dados do negócio</h2>
 
               <p className="mt-3">
@@ -83,7 +125,7 @@ export default function PrivacyPage() {
               </p>
             </section>
 
-            <section>
+            <section id="section-4" className="scroll-mt-28">
               <h2 className="text-xl font-semibold text-foreground">4. Dados inseridos pelos usuários</h2>
 
               <p className="mt-3">
@@ -105,7 +147,7 @@ export default function PrivacyPage() {
               </p>
             </section>
 
-            <section>
+            <section id="section-5" className="scroll-mt-28">
               <h2 className="text-xl font-semibold text-foreground">5. Dados pessoais sensíveis</h2>
 
               <p className="mt-3">
@@ -121,7 +163,7 @@ export default function PrivacyPage() {
               </p>
             </section>
 
-            <section>
+            <section id="section-6" className="scroll-mt-28">
               <h2 className="text-xl font-semibold text-foreground">6. Vitrine, leads e avaliações</h2>
 
               <p className="mt-3">
@@ -141,13 +183,19 @@ export default function PrivacyPage() {
               </p>
             </section>
 
-            <section>
+            <section id="section-7" className="scroll-mt-28">
               <h2 className="text-xl font-semibold text-foreground">7. Dados de assinatura e pagamento</h2>
 
               <p className="mt-3">
                 Podemos tratar informações relacionadas ao plano, assinatura, valores, situação de pagamento, faturas,
                 identificadores do cliente no processador de pagamento e eventos necessários para administrar a
                 assinatura.
+              </p>
+
+              <p className="mt-3">
+                Quando utilizada a integração de recebimentos dos profissionais com o Mercado Pago, o Bom Trato poderá
+                tratar identificadores da integração, valores e estados de pagamentos para acompanhar os recebimentos
+                dos serviços. Esses pagamentos são distintos das assinaturas do Bom Trato processadas pela Stripe.
               </p>
 
               <p className="mt-3">
@@ -162,7 +210,7 @@ export default function PrivacyPage() {
               </p>
             </section>
 
-            <section>
+            <section id="section-8" className="scroll-mt-28">
               <h2 className="text-xl font-semibold text-foreground">8. Dados técnicos e de segurança</h2>
 
               <p className="mt-3">
@@ -177,7 +225,7 @@ export default function PrivacyPage() {
               </p>
             </section>
 
-            <section>
+            <section id="section-9" className="scroll-mt-28">
               <h2 className="text-xl font-semibold text-foreground">9. Origem dos dados</h2>
 
               <p className="mt-3">
@@ -192,7 +240,7 @@ export default function PrivacyPage() {
               </p>
             </section>
 
-            <section>
+            <section id="section-10" className="scroll-mt-28">
               <h2 className="text-xl font-semibold text-foreground">10. Para que utilizamos os dados</h2>
 
               <p className="mt-3">Os dados pessoais podem ser tratados para:</p>
@@ -214,7 +262,7 @@ export default function PrivacyPage() {
               </ul>
             </section>
 
-            <section>
+            <section id="section-11" className="scroll-mt-28">
               <h2 className="text-xl font-semibold text-foreground">11. Bases legais</h2>
 
               <p className="mt-3">
@@ -230,7 +278,7 @@ export default function PrivacyPage() {
               </p>
             </section>
 
-            <section>
+            <section id="section-12" className="scroll-mt-28">
               <h2 className="text-xl font-semibold text-foreground">12. Compartilhamento com terceiros</h2>
 
               <p className="mt-3">
@@ -241,8 +289,8 @@ export default function PrivacyPage() {
 
               <p className="mt-3">
                 Conforme as funcionalidades utilizadas, esses fornecedores podem incluir serviços como Google para
-                autenticação, Stripe para processamento de pagamentos e Resend para envio de comunicações, além de
-                fornecedores de hospedagem, armazenamento, banco de dados e monitoramento utilizados pela infraestrutura
+                autenticação, Stripe para pagamentos de assinatura, Mercado Pago quando a integração de recebimentos for
+                habilitada e Resend para envio de comunicações, além de fornecedores de hospedagem, armazenamento, banco de dados e monitoramento utilizados pela infraestrutura
                 da plataforma.
               </p>
 
@@ -263,7 +311,7 @@ export default function PrivacyPage() {
               </p>
             </section>
 
-            <section>
+            <section id="section-13" className="scroll-mt-28">
               <h2 className="text-xl font-semibold text-foreground">13. Transferências internacionais</h2>
 
               <p className="mt-3">
@@ -277,7 +325,7 @@ export default function PrivacyPage() {
               </p>
             </section>
 
-            <section>
+            <section id="section-14" className="scroll-mt-28">
               <h2 className="text-xl font-semibold text-foreground">14. Cookies e tecnologias semelhantes</h2>
 
               <p className="mt-3">
@@ -298,7 +346,7 @@ export default function PrivacyPage() {
               </p>
             </section>
 
-            <section>
+            <section id="section-15" className="scroll-mt-28">
               <h2 className="text-xl font-semibold text-foreground">15. Retenção e eliminação</h2>
 
               <p className="mt-3">
@@ -324,7 +372,7 @@ export default function PrivacyPage() {
               </p>
             </section>
 
-            <section>
+            <section id="section-16" className="scroll-mt-28">
               <h2 className="text-xl font-semibold text-foreground">16. Segurança</h2>
 
               <p className="mt-3">
@@ -344,7 +392,7 @@ export default function PrivacyPage() {
               </p>
             </section>
 
-            <section>
+            <section id="section-17" className="scroll-mt-28">
               <h2 className="text-xl font-semibold text-foreground">17. Direitos dos titulares</h2>
 
               <p className="mt-3">
@@ -372,12 +420,12 @@ export default function PrivacyPage() {
               </p>
             </section>
 
-            <section>
+            <section id="section-18" className="scroll-mt-28">
               <h2 className="text-xl font-semibold text-foreground">18. Como exercer seus direitos</h2>
 
               <p className="mt-3">
                 Solicitações relacionadas ao exercício de direitos de proteção de dados podem ser encaminhadas para{' '}
-                {legalIdentity.privacyEmail}.
+                {legalIdentity.privacyEmail || 'o canal oficial de privacidade a configurar'}.
               </p>
 
               <p className="mt-3">
@@ -391,7 +439,7 @@ export default function PrivacyPage() {
               </p>
             </section>
 
-            <section>
+            <section id="section-19" className="scroll-mt-28">
               <h2 className="text-xl font-semibold text-foreground">19. Critérios automatizados</h2>
 
               <p className="mt-3">
@@ -412,7 +460,7 @@ export default function PrivacyPage() {
               </p>
             </section>
 
-            <section>
+            <section id="section-20" className="scroll-mt-28">
               <h2 className="text-xl font-semibold text-foreground">20. Crianças e adolescentes</h2>
 
               <p className="mt-3">
@@ -426,7 +474,7 @@ export default function PrivacyPage() {
               </p>
             </section>
 
-            <section>
+            <section id="section-21" className="scroll-mt-28">
               <h2 className="text-xl font-semibold text-foreground">21. Atualizações deste Aviso</h2>
 
               <p className="mt-3">
@@ -441,16 +489,16 @@ export default function PrivacyPage() {
               </p>
             </section>
 
-            <section>
+            <section id="section-22" className="scroll-mt-28">
               <h2 className="text-xl font-semibold text-foreground">22. Contato sobre privacidade</h2>
 
               <p className="mt-3">
                 Solicitações, dúvidas ou reclamações relacionadas à privacidade e à proteção de dados pessoais podem ser
-                encaminhadas para {legalIdentity.privacyEmail}.
+                encaminhadas para {legalIdentity.privacyEmail || 'o canal oficial de privacidade a configurar'}.
               </p>
             </section>
 
-            <section>
+            <section id="section-23" className="scroll-mt-28">
               <h2 className="text-xl font-semibold text-foreground">23. Termos de Uso</h2>
 
               <p className="mt-3">
@@ -480,9 +528,11 @@ export default function PrivacyPage() {
               Privacidade
             </Link>
 
-            <a href={`mailto:${legalIdentity.supportEmail}`} className="hover:text-foreground">
-              Suporte
-            </a>
+            {!legalIdentity.isPreview && (
+              <a href={`mailto:${legalIdentity.supportEmail}`} className="hover:text-foreground">
+                Suporte
+              </a>
+            )}
           </div>
         </div>
       </footer>

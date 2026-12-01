@@ -44,17 +44,12 @@ export function AuthBrandPanel() {
 
         <div className="mt-14 max-w-lg">
           <h2 className="text-4xl leading-tight font-semibold tracking-tight xl:text-5xl">
-            Seu trabalho
-            <br />
-            bem feito.
-            <br />
-            Seu negócio
-            <br />
-            bem cuidado.
+            Gestão para quem presta serviços.
+            <span className="mt-3 block text-brand-muted">Mais tempo para o seu trabalho.</span>
           </h2>
 
           <p className="mt-5 max-w-sm text-lg leading-relaxed text-brand-muted">
-            Clientes, orçamentos e serviços em um só lugar.
+            Clientes, orçamentos, agenda e recebimentos em um só lugar.
           </p>
         </div>
 

@@ -8,7 +8,7 @@ export function MarketingHero() {
   return (
     <section
       aria-labelledby="marketing-hero-title"
-      className="overflow-hidden px-6 pt-12 pb-12 sm:pt-16 sm:pb-16 lg:px-10"
+      className="overflow-hidden border-b border-border/60 bg-muted/15 px-5 py-12 sm:px-6 sm:py-16 lg:px-10 lg:py-20"
     >
       <div className="mx-auto grid max-w-7xl items-center gap-12 lg:grid-cols-[0.9fr_1.1fr] lg:gap-14">
         <div className="max-w-xl">
@@ -19,15 +19,15 @@ export function MarketingHero() {
 
           <h1
             id="marketing-hero-title"
-            className="mt-6 font-heading text-4xl leading-[1.12] font-semibold tracking-tight text-balance sm:text-5xl xl:text-6xl"
+            className="mt-6 font-heading text-3xl leading-[1.12] font-semibold tracking-tight text-balance sm:text-5xl xl:text-6xl"
           >
-            Seu negócio, do primeiro contato
-            <span className="mt-2 block text-primary">ao último pagamento.</span>
+            Gestão para quem presta serviços.
+            <span className="mt-2 block text-primary">Mais tempo para o seu trabalho.</span>
           </h1>
 
           <p className="mt-6 max-w-lg text-lg leading-relaxed text-muted-foreground">
-            Organize clientes, propostas, ordens de serviço e recebimentos em um só lugar. Planeje atendimentos
-            recorrentes e automatize lembretes para dedicar mais tempo ao seu trabalho.
+            Organize clientes, orçamentos, ordens de serviço, agenda, estoque e recebimentos em um só lugar. Automatize
+            acompanhamentos e tenha clareza sobre cada atendimento.
           </p>
 
           <div className="mt-8 flex flex-col gap-3 sm:flex-row sm:flex-wrap">
@@ -38,7 +38,7 @@ export function MarketingHero() {
             </MarketingLink>
 
             <MarketingLink href="#product-tour" variant="outline" className="min-h-14 px-6">
-              Conhecer o produto
+              Ver o sistema por dentro
             </MarketingLink>
           </div>
 

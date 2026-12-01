@@ -17,11 +17,11 @@ export function ProductTourShell({ activeId, onSelect }: ProductTourShellProps) 
         <span aria-hidden="true" className="size-2 rounded-full bg-muted-foreground/35" />
         <span aria-hidden="true" className="size-2 rounded-full bg-muted-foreground/20" />
 
-        <span className="ml-3 truncate text-xs text-muted-foreground">app.bomtrato.com.br</span>
+        <span className="ml-3 truncate text-xs text-muted-foreground">Bom Trato · Demonstração</span>
       </div>
 
-      <div className="md:grid md:grid-cols-[14rem_minmax(0,1fr)]">
-        <aside className="hidden border-r border-border bg-muted/15 p-4 md:block">
+      <div className="xl:grid xl:grid-cols-[12rem_minmax(0,1fr)]">
+        <aside className="hidden border-r border-border bg-muted/15 p-4 xl:block">
           <div className="flex h-10 items-center">
             <BrandLogo alt="" className="w-28" />
           </div>
@@ -31,7 +31,7 @@ export function ProductTourShell({ activeId, onSelect }: ProductTourShellProps) 
           </div>
         </aside>
 
-        <div className="min-h-128 min-w-0 p-4 sm:p-6">
+        <div className="min-w-0 xl:min-h-128 p-4 sm:p-6">
           <div key={activeId} aria-live="polite">
             <ProductTourScreen activeId={activeId} />
           </div>

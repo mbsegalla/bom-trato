@@ -11,7 +11,7 @@ const pillars = [
     icon: CalendarCheck2,
     title: 'Organize seu trabalho',
     description: 'Planeje e execute cada atendimento com mais organização.',
-    features: ['Ordens de serviço e fotos', 'Agenda e recorrência', 'Catálogo de serviços', 'Gestão de equipes'],
+    features: ['Ordens de serviço e fotos', 'Agenda e recorrência', 'Catálogo de produtos e serviços', 'Controle de estoque', 'Gestão de equipes'],
   },
   {
     icon: Wallet,
@@ -36,11 +36,11 @@ export function MarketingFeatures() {
             id="marketing-features-title"
             className="mt-4 font-heading text-3xl leading-tight font-semibold tracking-tight text-balance sm:text-4xl"
           >
-            Tudo o que seu negócio precisa.
+            Do atendimento à gestão do seu negócio.
           </h2>
 
           <p className="mt-4 leading-relaxed text-muted-foreground">
-            Mais organização, produtividade e controle em cada etapa do atendimento.
+            Para profissionais autônomos, técnicos, prestadores de manutenção e pequenas equipes de serviços.
           </p>
         </div>
 
@@ -56,7 +56,7 @@ export function MarketingFeatures() {
 
               <h3 className="mt-5 text-xl font-semibold tracking-tight">{title}</h3>
 
-              <p className="mt-2 leading-relaxed text-muted-foreground lg:min-h-12">{description}</p>
+              <p className="mt-2 leading-relaxed text-muted-foreground lg:min-h-16">{description}</p>
 
               <ul className="mt-5 space-y-3">
                 {features.map((feature) => (

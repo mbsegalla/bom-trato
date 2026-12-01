@@ -45,7 +45,7 @@ export function ProductPreview() {
           <span aria-hidden="true" className="size-2 rounded-full bg-muted-foreground/35" />
           <span aria-hidden="true" className="size-2 rounded-full bg-muted-foreground/20" />
 
-          <span className="ml-3 truncate text-xs text-muted-foreground">app.bomtrato.com.br</span>
+          <span className="ml-3 truncate text-xs text-muted-foreground">Bom Trato · Demonstração</span>
         </div>
 
         <div className="grid sm:grid-cols-[9.75rem_1fr]">
@@ -77,24 +77,24 @@ export function ProductPreview() {
 
           <div className="min-w-0 p-4 sm:p-5">
             <div>
-              <p className="text-xs text-muted-foreground">Marco Serviços</p>
+              <p className="text-xs text-muted-foreground">Oficina Exemplo</p>
 
               <h2 className="mt-1 font-heading text-lg font-semibold tracking-tight">Visão geral</h2>
             </div>
 
             <div className="mt-5 grid grid-cols-3 border-y border-border">
               <div className="py-3 pr-2">
-                <p className="text-[10px] leading-tight text-muted-foreground sm:text-xs">Recebido no mês</p>
+                <p className="text-[11px] leading-tight text-muted-foreground sm:text-xs">Recebido no mês</p>
                 <p className="mt-1 text-sm font-semibold tracking-tight text-primary sm:text-base">R$ 3.450</p>
               </div>
 
               <div className="border-l border-border px-2 py-3 sm:px-3">
-                <p className="text-[10px] leading-tight text-muted-foreground sm:text-xs">A receber</p>
+                <p className="text-[11px] leading-tight text-muted-foreground sm:text-xs">A receber</p>
                 <p className="mt-1 text-sm font-semibold tracking-tight text-primary sm:text-base">R$ 1.200</p>
               </div>
 
               <div className="border-l border-border py-3 pl-2 sm:pl-3">
-                <p className="text-[10px] leading-tight text-muted-foreground sm:text-xs">Em andamento</p>
+                <p className="text-[11px] leading-tight text-muted-foreground sm:text-xs">Em andamento</p>
                 <p className="mt-1 text-sm font-semibold tracking-tight sm:text-base">2</p>
               </div>
             </div>
@@ -110,24 +110,24 @@ export function ProductPreview() {
                 <div className="grid grid-cols-[3rem_1fr] gap-3 py-3">
                   <div>
                     <p className="text-xs font-semibold">09:00</p>
-                    <p className="mt-1 text-[10px] text-muted-foreground">Amanhã</p>
+                    <p className="mt-1 text-[11px] text-muted-foreground">Amanhã</p>
                   </div>
 
                   <div className="min-w-0">
                     <p className="truncate text-xs font-medium">Instalação elétrica</p>
-                    <p className="mt-1 truncate text-[10px] text-muted-foreground">Cliente Almeida</p>
+                    <p className="mt-1 truncate text-[11px] text-muted-foreground">Cliente Almeida</p>
                   </div>
                 </div>
 
                 <div className="grid grid-cols-[3rem_1fr] gap-3 border-t border-border py-3">
                   <div>
                     <p className="text-xs font-semibold">14:30</p>
-                    <p className="mt-1 text-[10px] text-muted-foreground">Amanhã</p>
+                    <p className="mt-1 text-[11px] text-muted-foreground">Amanhã</p>
                   </div>
 
                   <div className="min-w-0">
                     <p className="truncate text-xs font-medium">Manutenção preventiva</p>
-                    <p className="mt-1 truncate text-[10px] text-muted-foreground">Comercial Silva</p>
+                    <p className="mt-1 truncate text-[11px] text-muted-foreground">Comercial Silva</p>
                   </div>
                 </div>
               </section>
@@ -142,14 +142,14 @@ export function ProductPreview() {
                 <div className="py-3">
                   <p className="text-xs font-medium">2 orçamentos aguardam resposta</p>
 
-                  <p className="mt-1 text-[10px] leading-relaxed text-muted-foreground">
+                  <p className="mt-1 text-[11px] leading-relaxed text-muted-foreground">
                     R$ 1.850,00 em propostas enviadas.
                   </p>
                 </div>
 
                 <div className="border-t border-border py-3">
                   <p className="text-xs font-medium">1 recebível em atraso</p>
-                  <p className="mt-1 text-[10px] leading-relaxed text-muted-foreground">R$ 650,00 ainda pendente.</p>
+                  <p className="mt-1 text-[11px] leading-relaxed text-muted-foreground">R$ 650,00 ainda pendente.</p>
                 </div>
               </section>
             </div>
@@ -163,7 +163,7 @@ export function ProductPreview() {
                 </p>
               </div>
 
-              <span className="hidden shrink-0 text-[10px] font-medium text-primary sm:block">Atualizado agora</span>
+              <span className="hidden shrink-0 text-[11px] font-medium text-primary sm:block">Dados ilustrativos</span>
             </div>
           </div>
         </div>
@@ -175,13 +175,13 @@ export function ProductPreview() {
         </span>
 
         <div>
-          <p className="text-sm font-semibold">Lembrete enviado automaticamente.</p>
-          <p className="mt-1 text-xs text-muted-foreground">Maria foi lembrada do serviço agendado para amanhã.</p>
+          <p className="text-sm font-semibold">Exemplo de lembrete automático.</p>
+          <p className="mt-1 text-xs text-muted-foreground">Um lembrete de atendimento agendado para amanhã.</p>
         </div>
       </div>
 
       <figcaption className="relative mt-4 text-center text-xs text-muted-foreground">
-        Prévia ilustrativa baseada na interface do Bom Trato.
+        Demonstração com dados fictícios baseada na interface do Bom Trato.
       </figcaption>
     </figure>
   );

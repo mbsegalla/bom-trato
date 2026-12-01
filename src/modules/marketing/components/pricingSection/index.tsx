@@ -89,8 +89,8 @@ export function PricingSection({ result }: { result: PlanListResult }) {
         </div>
 
         <p className="mx-auto mt-7 max-w-2xl text-center text-xs leading-relaxed text-muted-foreground">
-          A avaliação gratuita é individual e independente do plano escolhido. Os limites de usuários e os recursos de
-          gestão de equipe do plano são disponibilizados após a confirmação da assinatura.
+          Compare o limite de usuários e a disponibilidade de gestão de equipe em cada plano. A avaliação gratuita é
+          individual e não exige cartão; a assinatura só começa após a contratação.
         </p>
       </>
     );
