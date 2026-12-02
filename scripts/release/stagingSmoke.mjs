@@ -1,5 +1,7 @@
 import { pathToFileURL } from 'node:url';
 
+import { buildPublicationChecks } from './publicReleaseChecks.mjs';
+
 /**
  * @param {string} value
  * @returns {string}
@@ -29,8 +31,9 @@ function verifyHeaders(response, expected) {
  * @param {string} frontendUrl
  * @param {string} apiUrl
  * @param {typeof fetch} transport
+ * @param {string} publicationMode
  */
-export async function runReleaseSmoke(frontendUrl, apiUrl, transport = fetch) {
+export async function runReleaseSmoke(frontendUrl, apiUrl, transport = fetch, publicationMode = 'preview') {
   const frontend = parseHttpsOrigin(frontendUrl);
   const api = parseHttpsOrigin(apiUrl);
   const common = {
@@ -47,12 +50,7 @@ export async function runReleaseSmoke(frontendUrl, apiUrl, transport = fetch) {
     'referrer-policy': 'no-referrer',
   };
   const checks = [
-    {
-      name: 'Public website',
-      url: frontend + '/',
-      status: 200,
-      headers: { ...common, 'referrer-policy': 'strict-origin-when-cross-origin' },
-    },
+    ...buildPublicationChecks(frontend, api, publicationMode),
     {
       name: 'Password reset page',
       url: frontend + '/reset-password',
@@ -132,6 +130,10 @@ export async function runReleaseSmoke(frontendUrl, apiUrl, transport = fetch) {
           );
         }
 
+        if (check.validate && response.status === check.status) {
+          issues.push(...(await check.validate(response)));
+        }
+
         if (check.health && response.status === 200) {
           const body = await response.json();
 
@@ -165,11 +167,11 @@ async function main() {
   try {
     const args = process.argv.slice(2);
 
-    if (args.length !== 2) {
-      throw new Error('Expected frontend and API HTTPS origins.');
+    if (args.length < 2 || args.length > 3) {
+      throw new Error('Expected frontend and API HTTPS origins and optional publication mode.');
     }
 
-    const results = await runReleaseSmoke(args[0], args[1]);
+    const results = await runReleaseSmoke(args[0], args[1], fetch, args[2] ?? 'preview');
 
     for (const result of results) {
       console.info((result.ok ? 'PASS ' : 'FAIL ') + result.check);
@@ -181,7 +183,7 @@ async function main() {
 
     process.exitCode = results.every((result) => result.ok) ? 0 : 1;
   } catch {
-    console.error('Usage: pnpm release:smoke <frontend HTTPS origin> <API HTTPS origin>');
+    console.error('Usage: pnpm release:smoke <frontend HTTPS origin> <API HTTPS origin> [preview|live]');
     process.exitCode = 1;
   }
 }

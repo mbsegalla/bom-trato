@@ -1,39 +1,72 @@
 # Current release candidate review — 2026-12-02
 
-## Current merged application baseline
+## Verified merged application candidate
 
 | Repository | Merged revision | Tested head | Evidence |
 | --- | --- | --- | --- |
-| Frontend | `46ad6abdb9c72584b09228bd104a3bbbd9058d59` | `c8e5ff6598e8a0a7f9de8095e8f1014f4624acc7` | [CI](https://github.com/mbsegalla/bom-trato/actions/runs/46872274577), [browser](https://github.com/mbsegalla/bom-trato/actions/runs/46872274643) |
+| Frontend | `fa807424bb34ec2f0fe8de93e27ba49f75ce941b` | `4b394b60432323adeb9e12ebd967eef4aea51f40` | [CI](https://github.com/mbsegalla/bom-trato/actions/runs/46891638239), [browser](https://github.com/mbsegalla/bom-trato/actions/runs/46891638365) |
 | Backend | `1e33919b9b29b1e36e1f9ee83636f2149b7203d3` | `aac287dcbcbfdd707db55a4796a25b499d3fb9ee` | [CI](https://github.com/mbsegalla/bom-trato-api/actions/runs/46725469846) |
 
 Verified exact Git tree equality between the merged application revisions and
-the tested heads. The backend CI passed Prisma validation, disposable database
-migrations, typecheck, 2,622 tests and build. The frontend CI passed typecheck,
-617 executed tests and build; the browser suite passed 254 tests.
+their respective tested heads. Frontend PR 160 was merged after all checks
+passed. The backend CI passed Prisma validation, disposable database migrations,
+typecheck, 2,622 tests and build. Frontend CI passed typecheck, 617 tests and
+build; browser regression passed 254 tests.
 
-Coverage from these runs (lines / branches / functions): backend
-86.61% / 78.88% / 84.34%; frontend 96.57% / 91.11% / 96.81% of observed files,
-excluding browser coverage. These are diagnostics, not release approval.
+The [full-stack workflow](https://github.com/mbsegalla/bom-trato/actions/runs/46891627446)
+tested frontend `4b394b60432323adeb9e12ebd967eef4aea51f40` against backend
+`1e33919b9b29b1e36e1f9ee83636f2149b7203d3`. All 13 desktop and 13 mobile
+executions passed. The new showcase and anonymous lead journey passed in both
+projects, as did the PostgreSQL backup/restore comparison. The restored
+synthetic datasets contained 16 organizations, 6 customers, 3 quotes, 2 work
+orders, 2 receivables, 2 products, 6 inventory movements, 1 reversal, 1 public
+profile and 1 lead in each isolated database. This is not a row-by-row restore
+audit or a production recovery exercise.
 
-## New integrated candidate
+Coverage from the verified individual CI runs (lines / branches / functions):
+backend 86.61% / 78.88% / 84.34%; frontend 96.63% / 91.28% / 96.81% of observed
+files, excluding browser coverage. These figures are diagnostic. The isolated
+read regression is not representative load or a production capacity estimate.
 
-The latest full-stack evidence in the historical acceptance record below is
-older than the recent UI and SEO changes. This change pins the current merged
-backend revision in `.github/full-stack-check.json`, adds a real public
-showcase and lead journey, and extends synthetic backup checks. Its push
-requests the existing isolated Full-stack E2E workflow. Record the actual
-workflow results and exact tested frontend SHA before marking the new
-candidate accepted. Required frontend PR checks and visual review remain open.
+## Deployment preflight
 
-**Decision: not approved for production.** Staging URLs, owner review,
-provider acceptance, restored real backup, representative load, monitoring,
-and final legal publication remain unresolved. Do not activate live billing
-or live Pix based on automated CI alone.
+Run the expanded read-only smoke command against the intended, authorized
+HTTPS origins:
+
+```bash
+pnpm release:smoke https://staging.example.invalid https://api-staging.example.invalid preview
+```
+
+The default mode is `preview`. For the explicitly approved live publication
+environment, select `live` instead. This argument only checks the expected
+publication behavior; it never changes server configuration or activates
+billing.
+
+The command checks 20 HTTP contracts: canonical URLs and effective indexing
+directives for public pages (including all four solutions), the filtered
+professional directory, robots.txt, sitemap membership and origin, published
+BRL prices, legal registry fields, directory pagination, sensitive-page
+headers, API health, CORS and anonymous session rejection. It uses unauthenticated
+GET requests, does not follow redirects, and never logs response bodies or
+credentials. A nonzero exit code blocks acceptance until the finding is
+investigated. The HTML and XML checks target the application's generated
+markup, not arbitrary HTML/XML or browser rendering.
+
+The new smoke-tool regression suite passed six focused tests locally with
+synthetic HTTP responses. Its PR checks are still required. The actual deployed
+origins have not been supplied or contacted. The smoke command does not compare
+the legal text or approved versions against legal advice, validate provider
+accounts, or prove that no sensitive data is present in all responses.
+
+**Decision: automated application acceptance passed; production is not yet
+approved.** Staging URLs, operator review, provider acceptance, restored real
+backup, representative load, monitoring, and final legal publication remain
+unresolved. Do not activate live billing or live Pix based on automated CI
+alone.
 
 ---
 
-# Bom Trato release candidate acceptance
+# Historical release candidate acceptance — 2026-12-01
 
 Use this record for a single explicitly identified candidate. Do not interpret a passing CI run as approval to deploy or activate real payments.
 
