@@ -67,6 +67,28 @@ Backend tested head: `cf5ec3f0192665bddb7689c7a925ad85f86220bd` (merged `6cd720a
 
 See [release candidate acceptance](release-candidate.md) for the staged handoff, remaining external gates and read-only smoke command.
 
+## Verified UI, showcase and SEO candidate — 2026-12-02
+
+| Suite | Run | Result |
+| --- | --- | --- |
+| Backend CI | [46725469846](https://github.com/mbsegalla/bom-trato-api/actions/runs/46725469846) | 2,622 tests passed |
+| Frontend CI | [46891638239](https://github.com/mbsegalla/bom-trato/actions/runs/46891638239) | 617 tests passed |
+| Browser | [46891638365](https://github.com/mbsegalla/bom-trato/actions/runs/46891638365) | 254 passed |
+| Full stack and synthetic restore | [46891627446](https://github.com/mbsegalla/bom-trato/actions/runs/46891627446) | 13 desktop and 13 mobile passed; both restorations passed |
+
+Frontend tested head: `4b394b60432323adeb9e12ebd967eef4aea51f40` (PR 160,
+merged `fa807424bb34ec2f0fe8de93e27ba49f75ce941b`). Backend tested CI head:
+`aac287dcbcbfdd707db55a4796a25b499d3fb9ee` (merged and pinned for integrated
+tests: `1e33919b9b29b1e36e1f9ee83636f2149b7203d3`). Both merged Git trees
+match their respective tested heads. This supersedes the older automated
+candidate measurements, not the open external release gates.
+
+The verified full-stack journey includes public profile publication, location
+search, anonymous quote request, idempotent replay, private owner access,
+unpublication and restored profile/lead counts. No actual payment provider or
+production database was used. See [current release candidate](release-candidate.md)
+for the deployment preflight and outstanding acceptance gates.
+
 ## Release gates still requiring evidence
 
 - Deployment: verify HTTPS, production environment and secrets, migration history, health checks and rollback in the intended environment.
