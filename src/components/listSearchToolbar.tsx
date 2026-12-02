@@ -10,6 +10,7 @@ interface ListSearchToolbarProps<T extends string> {
   searchLabel: string;
   statusLabel: string;
   placeholder: string;
+  maxSearchLength?: number | null;
   searchDraft: string;
   search: string;
   status: T;
@@ -24,6 +25,7 @@ export function ListSearchToolbar<T extends string>({
   searchLabel,
   statusLabel,
   placeholder,
+  maxSearchLength = 100,
   searchDraft,
   search,
   status,
@@ -49,7 +51,7 @@ export function ListSearchToolbar<T extends string>({
               value={searchDraft}
               onChange={(event) => onSearchDraftChange(event.target.value)}
               placeholder={placeholder}
-              maxLength={100}
+              maxLength={maxSearchLength ?? undefined}
               className="h-11 pl-9"
             />
           </div>

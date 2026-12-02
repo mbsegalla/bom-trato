@@ -234,7 +234,7 @@ export function ProductInventorySection({
   }
 
   return (
-    <section className="mt-8 rounded-2xl border border-border bg-card p-6">
+    <section className="mt-8 min-w-0 rounded-xl border border-border bg-card p-4 sm:p-6">
       <h2 className="font-heading text-xl font-semibold">Estoque</h2>
       <p className="mt-1 text-sm text-muted-foreground">Controle de saldo e histórico de movimentações.</p>
 
@@ -257,14 +257,14 @@ export function ProductInventorySection({
 
       {current && inventory && (
         <>
-          <dl className="mt-5 grid gap-4 sm:grid-cols-3">
+          <dl className="mt-5 grid grid-cols-2 gap-4 sm:grid-cols-3">
             <div>
               <dt className="text-sm text-muted-foreground">Saldo atual</dt>
-              <dd className="text-xl font-semibold">{formatQuantity(inventory.balanceInThousandths)}</dd>
+              <dd className="text-xl font-semibold tabular-nums">{formatQuantity(inventory.balanceInThousandths)}</dd>
             </div>
             <div>
               <dt className="text-sm text-muted-foreground">Estoque mínimo</dt>
-              <dd className="text-xl font-semibold">{formatQuantity(inventory.minimumInThousandths)}</dd>
+              <dd className="text-xl font-semibold tabular-nums">{formatQuantity(inventory.minimumInThousandths)}</dd>
             </div>
             <div>
               <dt className="text-sm text-muted-foreground">Situação</dt>
@@ -375,13 +375,13 @@ export function ProductInventorySection({
             {current.items.length === 0 && <p className="mt-3 text-sm text-muted-foreground">Nenhuma movimentação.</p>}
             <ul className="mt-3 divide-y divide-border">
               {current.items.map((item) => (
-                <li key={item.id} className="flex flex-wrap justify-between gap-3 py-3 text-sm">
+                <li key={item.id} className="flex min-w-0 flex-wrap justify-between gap-3 py-3 text-sm">
                   <div>
                     <p className="font-medium">
                       {item.deltaInThousandths > 0 ? 'Entrada' : 'Saída'} ·{' '}
                       {formatQuantity(Math.abs(item.deltaInThousandths))}
                     </p>
-                    <p className="text-muted-foreground">{item.reason}</p>
+                    <p className="wrap-anywhere text-muted-foreground">{item.reason}</p>
                     {item.workOrderId && (
                       <Link href={`/work-orders/${item.workOrderId}`} className="text-primary hover:underline">
                         Ordem de serviço
@@ -415,7 +415,7 @@ export function ProductInventorySection({
             </ul>
             {reversing && (
               <form
-                className="mt-4 space-y-3 rounded-xl border border-border p-4"
+                className="mt-4 min-w-0 space-y-3 rounded-xl border border-border p-4"
                 onSubmit={(event) => {
                   event.preventDefault();
                   saveReversal();
