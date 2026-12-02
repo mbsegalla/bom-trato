@@ -24,7 +24,9 @@ publication displays the legal identity and contacts in public HTML; the
 variables are not a mechanism to conceal legally required information.
 Validation checks presence and document format, not ownership or registration.
 
-Preview is not a payment or access-control feature. Keep staging isolated,
+Preview publishes noindex/nofollow metadata on public pages, omits the sitemap
+from robots.txt and returns an empty sitemap. This is a crawler directive, not
+an access-control or guaranteed de-indexing mechanism. Keep staging isolated,
 with test-mode providers and no real customers. Do not activate live billing
 until legal, fiscal and operational requirements are confirmed.
 

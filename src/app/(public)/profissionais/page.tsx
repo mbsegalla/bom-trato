@@ -2,8 +2,10 @@ import { ArrowLeft, ArrowRight, MapPin, Search } from 'lucide-react';
 import type { Metadata } from 'next';
 import Link from 'next/link';
 
+import { legalIdentity } from '@/modules/legal/data/legal.data';
 import { MarketingFooter } from '@/modules/marketing/components/marketingFooter';
 import { MarketingHeader } from '@/modules/marketing/components/marketingHeader';
+import { publicRobots } from '@/modules/marketing/helpers/publicSeo.helper';
 import { ProfessionalCard } from '@/modules/publicProfiles/components/professionalCard';
 import {
   canAdvanceDirectoryPage,
@@ -29,7 +31,7 @@ export async function generateMetadata({ searchParams }: ProfessionalsPageProps)
     title: 'Profissionais',
     description,
     alternates: { canonical: '/profissionais' },
-    robots: { index: !filtered, follow: true },
+    robots: publicRobots(legalIdentity.isPreview, filtered),
     openGraph: {
       type: 'website',
       locale: 'pt_BR',

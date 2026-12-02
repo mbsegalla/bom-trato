@@ -81,11 +81,13 @@ export default async function SegmentPage({ params }: SegmentPageProps) {
               <span aria-current="page">{segment.label}</span>
             </nav>
 
-            <h1 className="mt-6 font-heading text-sm font-semibold tracking-widest text-primary uppercase">{segment.title}</h1>
+            <p className="mt-6 text-xs font-semibold tracking-widest text-primary uppercase">{segment.label}</p>
 
-            <p className="mt-4 max-w-4xl font-heading text-3xl leading-tight font-semibold tracking-tight sm:text-4xl lg:text-5xl">
-              {segment.headline}
-            </p>
+            <h1 className="mt-3 max-w-4xl font-heading text-3xl leading-tight font-semibold tracking-tight sm:text-4xl lg:text-5xl">
+              {segment.title}
+            </h1>
+
+            <p className="mt-4 max-w-3xl text-lg leading-relaxed font-medium text-primary sm:text-xl">{segment.headline}</p>
 
             <p className="mt-5 max-w-2xl leading-relaxed text-muted-foreground">{segment.description}</p>
 

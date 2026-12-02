@@ -5,6 +5,8 @@ import { Geist_Mono, Montserrat } from 'next/font/google';
 
 import { AppToaster } from '@/components/appToaster';
 import { siteConfig } from '@/config/site.config';
+import { legalIdentity } from '@/modules/legal/data/legal.data';
+import { publicRobots } from '@/modules/marketing/helpers/publicSeo.helper';
 import { ThemeProvider } from '@/modules/theme/components/themeProvider';
 import { ThemeScript } from '@/modules/theme/components/themeScript';
 
@@ -30,10 +32,7 @@ export const metadata: Metadata = {
     template: `%s | ${siteConfig.name}`,
   },
   description: siteConfig.description,
-  robots: {
-    index: true,
-    follow: true,
-  },
+  robots: publicRobots(legalIdentity.isPreview),
   verification: googleSiteVerification
     ? {
         google: googleSiteVerification,
