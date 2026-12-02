@@ -38,7 +38,7 @@ test('keeps the product tour stable while every area is explored', async ({ page
     await expect(screen.getByRole('heading', { level: 3 })).toHaveCount(1);
 
     await expect
-      .poll(() => panel.evaluate((element) => Math.abs(element.getBoundingClientRect().height - initialHeight)))
+      .poll(async () => Math.abs((await panel.evaluate((element) => element.getBoundingClientRect().height)) - initialHeight))
       .toBeLessThanOrEqual(1);
 
     expect(await screen.evaluate((element) => element.scrollWidth - element.clientWidth)).toBeLessThanOrEqual(1);
@@ -92,7 +92,7 @@ test('synchronizes the demo sidebar and keyboard navigation without scrolling th
     await expect.poll(() => tabs.evaluate((element) => element.scrollLeft)).toBeGreaterThan(0);
   }
 
-  expect(await page.evaluate(() => Math.abs(window.scrollY - scrollY))).toBeLessThanOrEqual(1);
+  expect(Math.abs((await page.evaluate(() => window.scrollY)) - scrollY)).toBeLessThanOrEqual(1);
 
   await last.press('ArrowRight');
   await expect(first).toBeFocused();
