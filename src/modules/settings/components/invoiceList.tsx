@@ -47,10 +47,10 @@ export function InvoiceList({ organizationId, initialPage }: InvoiceListProps) {
   }
 
   return (
-    <section className="overflow-hidden rounded-2xl border border-border bg-card shadow-sm">
-      <header className="border-b border-border p-6">
+    <section className="min-w-0 rounded-xl border border-border bg-card">
+      <header className="border-b border-border p-4 sm:p-6">
         <div className="flex items-center gap-3">
-          <div className="flex size-10 items-center justify-center rounded-xl bg-brand-muted text-primary">
+          <div className="flex size-10 shrink-0 items-center justify-center rounded-xl bg-brand-muted text-primary">
             <Receipt className="size-5" />
           </div>
 
@@ -63,7 +63,7 @@ export function InvoiceList({ organizationId, initialPage }: InvoiceListProps) {
       </header>
 
       {error && (
-        <p className="m-5 rounded-xl border border-destructive/20 bg-destructive/5 p-3 text-sm text-destructive">
+        <p role="alert" className="m-5 rounded-xl border border-destructive/20 bg-destructive/5 p-3 text-sm text-destructive">
           {error}
         </p>
       )}
@@ -77,10 +77,10 @@ export function InvoiceList({ organizationId, initialPage }: InvoiceListProps) {
       ) : (
         <div className="divide-y divide-border">
           {items.map((invoice) => (
-            <div key={invoice.id} className="flex flex-col gap-4 p-5 lg:flex-row lg:items-center lg:justify-between">
-              <div>
+            <div key={invoice.id} className="flex flex-col gap-3 p-4 sm:p-5 lg:flex-row lg:items-center lg:justify-between">
+              <div className="min-w-0">
                 <div className="flex flex-wrap items-center gap-3">
-                  <p className="font-medium">{invoice.number ? `Fatura ${invoice.number}` : 'Fatura'}</p>
+                  <p className="font-medium wrap-anywhere">{invoice.number ? `Fatura ${invoice.number}` : 'Fatura'}</p>
 
                   <span
                     className={
@@ -106,7 +106,7 @@ export function InvoiceList({ organizationId, initialPage }: InvoiceListProps) {
                     href={invoice.hostedInvoiceUrl}
                     target="_blank"
                     rel="noopener noreferrer"
-                    className="inline-flex h-8 items-center gap-1.5 rounded-lg border border-border px-3 text-sm font-medium hover:bg-muted"
+                    className="inline-flex min-h-11 items-center gap-1.5 rounded-lg border border-border px-3 text-sm font-medium hover:bg-muted"
                   >
                     <ExternalLink className="size-4" />
                     Abrir
@@ -118,7 +118,7 @@ export function InvoiceList({ organizationId, initialPage }: InvoiceListProps) {
                     href={invoice.invoicePdf}
                     target="_blank"
                     rel="noopener noreferrer"
-                    className="inline-flex h-8 items-center gap-1.5 rounded-lg border border-border px-3 text-sm font-medium hover:bg-muted"
+                    className="inline-flex min-h-11 items-center gap-1.5 rounded-lg border border-border px-3 text-sm font-medium hover:bg-muted"
                   >
                     <Download className="size-4" />
                     PDF
@@ -137,7 +137,7 @@ export function InvoiceList({ organizationId, initialPage }: InvoiceListProps) {
             variant="outline"
             disabled={loading}
             onClick={() => void loadMore()}
-            className="cursor-pointer"
+            className="min-h-11 cursor-pointer"
           >
             {loading && <LoaderCircle className="size-4 animate-spin" />}
             Carregar mais

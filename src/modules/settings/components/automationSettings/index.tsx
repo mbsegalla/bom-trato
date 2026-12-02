@@ -182,7 +182,7 @@ export function AutomationSettings() {
 
   return (
     <div className="space-y-6">
-      <section className="rounded-2xl border border-border bg-card p-6 shadow-sm">
+      <section className="min-w-0 rounded-xl border border-border bg-card p-4 sm:p-6">
         <div className="flex items-start gap-3">
           <div className="flex size-11 shrink-0 items-center justify-center rounded-xl bg-brand-muted text-primary">
             <Bot aria-hidden="true" className="size-5" />
@@ -203,14 +203,14 @@ export function AutomationSettings() {
             const enabled = profile[automation.key];
 
             return (
-              <div key={automation.key} className="flex items-start justify-between gap-5 py-5">
-                <div className="flex items-start gap-3">
-                  <div className="mt-0.5 flex size-9 shrink-0 items-center justify-center rounded-xl bg-muted text-primary">
+              <div key={automation.key} className="flex items-start justify-between gap-3 py-4 sm:gap-5">
+                <div className="flex min-w-0 flex-1 items-start gap-2 sm:gap-3">
+                  <div className="mt-0.5 hidden size-9 shrink-0 items-center justify-center rounded-xl bg-muted text-primary sm:flex">
                     <Icon aria-hidden="true" className="size-4" />
                   </div>
 
-                  <div>
-                    <p className="font-medium">{automation.title}</p>
+                  <div className="min-w-0">
+                    <p className="font-medium wrap-anywhere">{automation.title}</p>
 
                     <p className="mt-1 max-w-2xl text-sm leading-relaxed text-muted-foreground">
                       {automation.description}
@@ -225,17 +225,22 @@ export function AutomationSettings() {
                   aria-checked={enabled}
                   disabled={!owner}
                   onClick={() => toggle(automation.key)}
-                  className={cn(
-                    'relative mt-1 h-6 w-11 shrink-0 cursor-pointer rounded-full transition-colors disabled:cursor-not-allowed disabled:opacity-50',
-                    enabled ? 'bg-primary' : 'bg-muted',
-                  )}
+                  className="flex size-11 shrink-0 cursor-pointer items-center rounded-lg focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring disabled:cursor-not-allowed disabled:opacity-50"
                 >
                   <span
+                    aria-hidden="true"
                     className={cn(
-                      'absolute top-0.5 left-0.5 size-5 rounded-full bg-background shadow-sm transition-transform',
-                      enabled && 'translate-x-5',
+                      'relative block h-6 w-11 rounded-full transition-colors',
+                      enabled ? 'bg-primary' : 'bg-muted',
                     )}
-                  />
+                  >
+                    <span
+                      className={cn(
+                        'absolute top-0.5 left-0.5 size-5 rounded-full bg-background shadow-sm motion-safe:transition-transform',
+                        enabled && 'translate-x-5',
+                      )}
+                    />
+                  </span>
                 </button>
               </div>
             );
@@ -263,7 +268,7 @@ export function AutomationSettings() {
         )}
       </section>
 
-      <section className="rounded-2xl border border-border bg-card p-6 shadow-sm">
+      <section className="min-w-0 rounded-xl border border-border bg-card p-4 sm:p-6">
         <div className="flex items-center gap-2">
           <Clock3 aria-hidden="true" className="size-5 text-primary" />
 
@@ -282,7 +287,7 @@ export function AutomationSettings() {
               <Link
                 key={event.id}
                 href={event.href}
-                className="flex items-start gap-4 py-4 transition-colors hover:text-primary"
+                className="flex items-start gap-3 rounded-sm py-4 transition-colors hover:text-primary focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring"
               >
                 <div
                   className={cn(
@@ -296,7 +301,7 @@ export function AutomationSettings() {
 
                 <div className="min-w-0 flex-1">
                   <div className="flex flex-wrap items-center justify-between gap-2">
-                    <p className="text-sm font-medium">{event.description}</p>
+                    <p className="min-w-0 text-sm font-medium wrap-anywhere">{event.description}</p>
 
                     <span className="text-xs text-muted-foreground">{getStatusLabel(event.status)}</span>
                   </div>

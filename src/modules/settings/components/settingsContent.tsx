@@ -113,7 +113,7 @@ export function SettingsContent({ initialTab }: SettingsContentProps) {
   }
 
   return (
-    <div className="mx-auto max-w-6xl">
+    <div className="mx-auto min-w-0 max-w-6xl">
       <div>
         <h1 className="font-heading text-3xl font-semibold tracking-tight sm:text-4xl">Configurações</h1>
 
@@ -122,7 +122,7 @@ export function SettingsContent({ initialTab }: SettingsContentProps) {
         </p>
       </div>
 
-      <nav aria-label="Configurações" className="mt-8 flex flex-wrap gap-x-6 gap-y-2 border-b border-border">
+      <nav aria-label="Configurações" className="mt-6 grid grid-cols-2 gap-x-3 gap-y-1 border-b border-border sm:grid-cols-4 xl:flex xl:flex-wrap">
         {tabs.map((item) => {
           const Icon = item.icon;
 
@@ -133,7 +133,7 @@ export function SettingsContent({ initialTab }: SettingsContentProps) {
               active={tab === item.value}
               aria-current={tab === item.value ? 'page' : undefined}
               onClick={() => changeTab(item.value)}
-              className="pb-3"
+              className="min-h-11 justify-start px-2 text-left whitespace-normal xl:justify-center"
             >
               <Icon aria-hidden="true" className="size-4" />
               {item.label}
@@ -142,7 +142,7 @@ export function SettingsContent({ initialTab }: SettingsContentProps) {
         })}
       </nav>
 
-      <div className="mt-8">
+      <div className="mt-6 min-w-0">
         {tab === 'business' && <BusinessSettings />}
         {tab === 'showcase' && <PublicProfileSettings />}
         {tab === 'team' && <TeamSettings />}
@@ -174,9 +174,9 @@ function BillingSettings() {
 
 function TrialSubscriptionSettings({ trial, organizationId, owner }: TrialSubscriptionSettingsProps) {
   return (
-    <section className="rounded-2xl border border-border bg-card p-6 shadow-sm">
+    <section className="min-w-0 rounded-xl border border-border bg-card p-4 sm:p-6">
       <div className="flex flex-col gap-5 xl:flex-row xl:items-start xl:justify-between">
-        <div className="flex items-start gap-4">
+        <div className="flex min-w-0 items-start gap-3">
           <div className="flex size-12 shrink-0 items-center justify-center rounded-xl bg-success-surface text-success">
             <Gift aria-hidden="true" className="size-6" />
           </div>
@@ -229,7 +229,7 @@ function TrialInformation({ label, value }: TrialInformationProps) {
     <div className="rounded-xl bg-muted/30 p-4">
       <p className="text-sm text-muted-foreground">{label}</p>
 
-      <p className="mt-2 font-semibold">{value}</p>
+      <p className="mt-2 font-semibold wrap-anywhere">{value}</p>
     </div>
   );
 }
