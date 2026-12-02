@@ -34,6 +34,7 @@ test('saves only automation flags and renders the status of each historical deli
 
   await expect(followUp).toHaveAttribute('aria-checked', 'false');
   await expect(reminder).toHaveAttribute('aria-checked', 'true');
+  expect(await reminder.evaluate((element) => element.getBoundingClientRect().height)).toBeGreaterThanOrEqual(44);
   await followUp.click();
   await reminder.click();
 

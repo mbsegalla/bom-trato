@@ -63,6 +63,13 @@ test('paginates opportunities and combines a trimmed search with the selected st
   const main = page.getByRole('main');
 
   await expect(main.getByRole('heading', { name: 'Oportunidades', exact: true })).toBeVisible();
+  await expect(main.getByRole('searchbox', { name: 'Buscar oportunidades' })).toBeVisible();
+
+  const table = main.getByRole('region', { name: 'Tabela de oportunidades' }).getByRole('table', {
+    name: 'Oportunidades',
+  });
+
+  await expect(table.getByRole('columnheader', { name: 'Contato' })).toHaveAttribute('scope', 'col');
   await expect(main.getByRole('link', { name: 'First opportunity', exact: true })).toHaveAttribute(
     'href',
     '/leads/' + leadId,

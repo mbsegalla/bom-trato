@@ -19,7 +19,7 @@ export function ScheduleCalendar({ month, items }: ScheduleCalendarProps) {
 
   return (
     <>
-      <div className="hidden overflow-hidden rounded-2xl border border-border xl:block">
+      <div role="region" aria-label="Agenda mensal" className="hidden overflow-hidden rounded-2xl border border-border xl:block">
         <div className="grid grid-cols-7 border-b border-border bg-muted/40">
           {weekdays.map((weekday) => (
             <div key={weekday} className="px-1 py-3 text-center text-xs font-medium text-muted-foreground">
@@ -62,7 +62,7 @@ export function ScheduleCalendar({ month, items }: ScheduleCalendarProps) {
         </div>
       </div>
 
-      <div className="xl:hidden">
+      <div role="region" aria-label="Agenda por dia" className="xl:hidden">
         {activeDays.length === 0 ? (
           <div className="rounded-xl border border-border bg-card px-4 py-10 text-center sm:px-6">
             <div className="mx-auto flex size-12 items-center justify-center rounded-xl bg-brand-muted text-primary">

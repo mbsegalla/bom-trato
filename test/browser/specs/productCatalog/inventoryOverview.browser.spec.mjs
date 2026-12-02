@@ -62,6 +62,10 @@ test('shows global inventory and historical material results and filters repleni
   await expect(main.getByText('49,92%', { exact: true })).toBeVisible();
   await expect(main.getByRole('cell', { name: 'Reposição necessária' })).toBeVisible();
 
+  const table = main.getByRole('region', { name: 'Tabela de estoque' }).getByRole('table', { name: 'Estoque' });
+
+  await expect(table.getByRole('columnheader', { name: 'Saldo' })).toHaveAttribute('scope', 'col');
+
   const filters = main.getByRole('group', { name: 'Filtros de estoque' });
 
   await filters.getByRole('button', { name: 'Reposição necessária' }).click();

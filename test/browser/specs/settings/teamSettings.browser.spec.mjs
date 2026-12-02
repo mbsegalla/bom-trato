@@ -39,7 +39,12 @@ test('invites a member, handles duplicate invitations and refreshes the list aft
   await expect(main.getByText('Nenhum convite foi enviado ainda.', { exact: true })).toBeVisible();
   await main.getByRole('button', { name: 'Convidar membro', exact: true }).click();
 
-  const form = main.locator('form').filter({ has: page.locator('#invite-member-email') });
+  const dialog = main.getByRole('dialog', { name: 'Convidar membro' });
+
+  await expect(dialog).toHaveAccessibleDescription('Enviaremos um convite para o e-mail informado.');
+  await expect(dialog.getByRole('button', { name: 'Enviar convite', exact: true })).toBeInViewport();
+
+  const form = dialog.locator('form').filter({ has: page.locator('#invite-member-email') });
   const email = form.getByLabel('E-mail *', { exact: true });
   const send = form.getByRole('button', { name: 'Enviar convite', exact: true });
 
@@ -151,6 +156,8 @@ test('disables invitations at capacity, protects the owner and refreshes members
     'aria-valuenow',
     '2',
   );
+  await expect(main.getByText(/^Administrador · desde /)).toHaveCount(1);
+  await expect(main.getByText(/^Membro · desde /)).toHaveCount(1);
   await expect(main.getByRole('button', { name: 'Remover', exact: true })).toHaveCount(1);
   await main.getByRole('button', { name: 'Remover', exact: true }).click();
 
@@ -182,6 +189,8 @@ test('does not request invitations or offer membership mutations to ordinary mem
   const main = page.getByRole('main');
 
   await expect(main.getByRole('heading', { name: 'Membros', exact: true })).toBeVisible();
+  await expect(main.getByText(/^Administrador · desde /)).toHaveCount(1);
+  await expect(main.getByText(/^Membro · desde /)).toHaveCount(1);
   await expect(
     main.getByText('Somente o administrador do negócio pode convidar ou remover membros.', { exact: true }),
   ).toBeVisible();
