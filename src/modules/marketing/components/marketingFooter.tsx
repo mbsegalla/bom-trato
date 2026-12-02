@@ -35,6 +35,10 @@ export function MarketingFooter() {
               Planos
             </Link>
 
+            <Link href="/solucoes" className="text-muted-foreground hover:text-foreground">
+              Soluções por segmento
+            </Link>
+
             <Link href="/profissionais" className="text-muted-foreground hover:text-foreground">
               Vitrine profissional
             </Link>

@@ -10,6 +10,7 @@ import { MarketingFeatures } from '@/modules/marketing/components/marketingFeatu
 import { MarketingFooter } from '@/modules/marketing/components/marketingFooter';
 import { MarketingHeader } from '@/modules/marketing/components/marketingHeader';
 import { MarketingHero } from '@/modules/marketing/components/marketingHero';
+import { MarketingSegments } from '@/modules/marketing/components/marketingSegments';
 import { MarketingTrust } from '@/modules/marketing/components/marketingTrust';
 import { MarketingWorkflow } from '@/modules/marketing/components/marketingWorkflow';
 import { PricingSectionSkeleton } from '@/modules/marketing/components/pricingSectionSkeleton';
@@ -93,6 +94,8 @@ export default function Home() {
         <Suspense fallback={<PricingSectionSkeleton />}>
           <PublicPricingSection />
         </Suspense>
+
+        <MarketingSegments />
 
         <MarketingTrust />
 
