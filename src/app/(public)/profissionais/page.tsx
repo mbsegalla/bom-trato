@@ -76,7 +76,7 @@ export default async function ProfessionalsPage({ searchParams }: ProfessionalsP
               <label className="block min-w-0 space-y-2">
                 <span className="text-sm font-medium">Serviço ou profissional</span>
 
-                <div className="relative">
+                <span className="relative block">
                   <Search
                     aria-hidden="true"
                     className="pointer-events-none absolute top-1/2 left-3 size-4 -translate-y-1/2 text-muted-foreground"
@@ -90,13 +90,13 @@ export default async function ProfessionalsPage({ searchParams }: ProfessionalsP
                     placeholder="Eletricista, pintura, limpeza..."
                     className="h-12 w-full min-w-0 rounded-xl border border-input bg-background pr-3 pl-10 text-sm outline-none focus-visible:border-ring focus-visible:ring-3 focus-visible:ring-ring/50"
                   />
-                </div>
+                </span>
               </label>
 
               <label className="block min-w-0 space-y-2">
                 <span className="text-sm font-medium">Cidade</span>
 
-                <div className="relative">
+                <span className="relative block">
                   <MapPin
                     aria-hidden="true"
                     className="pointer-events-none absolute top-1/2 left-3 size-4 -translate-y-1/2 text-muted-foreground"
@@ -109,7 +109,7 @@ export default async function ProfessionalsPage({ searchParams }: ProfessionalsP
                     placeholder="Digite uma cidade"
                     className="h-12 w-full min-w-0 rounded-xl border border-input bg-background pr-3 pl-10 text-sm outline-none focus-visible:border-ring focus-visible:ring-3 focus-visible:ring-ring/50"
                   />
-                </div>
+                </span>
               </label>
 
               <label className="block min-w-0 space-y-2">

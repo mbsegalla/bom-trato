@@ -96,7 +96,7 @@ export function PublicLeadRequest({ slug, professionalName, services }: PublicLe
         className="min-h-12 cursor-pointer rounded-xl px-4"
       >
         <Send aria-hidden="true" className="size-4" />
-        Solicitar orçamento
+        {submitted ? 'Ver solicitação enviada' : 'Solicitar orçamento'}
       </Button>
     );
   }
@@ -108,7 +108,6 @@ export function PublicLeadRequest({ slug, professionalName, services }: PublicLe
       submitting={submitting}
       onClose={() => setOpen(false)}
     >
-
       {submitted ? (
         <div role="status" className="flex min-h-0 flex-1 items-center justify-center overflow-y-auto p-5 text-center sm:p-8">
           <div className="min-w-0 max-w-sm">
@@ -203,7 +202,15 @@ export function PublicLeadRequest({ slug, professionalName, services }: PublicLe
               <p className="text-xs leading-relaxed text-muted-foreground">
                 Seus dados serão compartilhados com {professionalName} exclusivamente para atendimento desta
                 solicitação. O profissional poderá entrar em contato pelo WhatsApp. Consulte o nosso{' '}
-                  <a href="/privacidade" target="_blank" rel="noopener noreferrer" className="font-medium text-primary underline underline-offset-2">Aviso de Privacidade</a>.
+                <a
+                  href="/privacidade"
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="font-medium text-primary underline underline-offset-2"
+                >
+                  Aviso de Privacidade
+                </a>
+                .
               </p>
             </FormPanelBody>
 
