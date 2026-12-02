@@ -1,10 +1,11 @@
 'use client';
 
-import { LoaderCircle, X } from 'lucide-react';
+import { LoaderCircle } from 'lucide-react';
 import type { ComponentProps } from 'react';
 import { useRef, useState } from 'react';
 import { toast } from 'sonner';
 
+import { FormPanel, FormPanelBody, FormPanelFooter } from '@/components/formPanel';
 import { Button } from '@/components/ui/button';
 import { DatePicker } from '@/components/ui/datePicker';
 import { Label } from '@/components/ui/label';
@@ -77,56 +78,48 @@ export function ReceivableCreatePanel({
   };
 
   return (
-    <div className="fixed inset-0 z-60 flex justify-end bg-foreground/20 backdrop-blur-sm">
-      <section className="flex h-full w-full max-w-xl flex-col border-l border-border bg-background shadow-xl">
-        <header className="flex justify-between gap-4 border-b border-border px-6 py-5">
-          <div>
-            <h2 className="font-heading text-2xl font-semibold">Criar recebível</h2>
+    <FormPanel
+      title="Criar recebível"
+      description={title}
+      submitting={submitting}
+      onClose={onClose}
+    >
 
-            <p className="mt-1 text-sm text-muted-foreground">{title}</p>
-          </div>
+      <form onSubmit={handleSubmit} className="flex min-h-0 min-w-0 flex-1 flex-col">
+        <fieldset disabled={submitting} className="flex min-h-0 min-w-0 flex-1 flex-col">
+          <FormPanelBody>
+            <div className="space-y-2">
+              <Label htmlFor="create-receivable-due">Vencimento *</Label>
 
-          <Button variant="ghost" size="icon" onClick={onClose}>
-            <X className="size-5" />
-          </Button>
-        </header>
-
-        <form onSubmit={handleSubmit} className="flex flex-1 flex-col">
-          <fieldset disabled={submitting} className="flex flex-1 flex-col">
-            <div className="flex-1 space-y-5 px-6 py-6">
-              <div className="space-y-2">
-                <Label htmlFor="create-receivable-due">Vencimento *</Label>
-
-                <DatePicker
-                  id="create-receivable-due"
-                  name="dueAt"
-                  defaultValue={defaultDueAt}
-                  placeholder="Selecione o vencimento"
-                />
-              </div>
-
-              <div className="space-y-2">
-                <Label htmlFor="create-receivable-notes">Observações</Label>
-
-                <Textarea id="create-receivable-notes" name="notes" maxLength={2000} className="min-h-32 rounded-xl" />
-              </div>
-
-              {error && <p className="text-sm text-destructive">{error}</p>}
+              <DatePicker
+                id="create-receivable-due"
+                name="dueAt"
+                defaultValue={defaultDueAt}
+                placeholder="Selecione o vencimento"
+              />
             </div>
 
-            <footer className="flex justify-end gap-3 border-t border-border px-6 py-5">
-              <Button type="button" variant="outline" onClick={onClose}>
-                Cancelar
-              </Button>
+            <div className="space-y-2">
+              <Label htmlFor="create-receivable-notes">Observações</Label>
 
-              <Button type="submit" disabled={submitting} className="cursor-pointer">
-                {submitting && <LoaderCircle className="size-4 animate-spin" />}
-                Criar recebível
-              </Button>
-            </footer>
-          </fieldset>
-        </form>
-      </section>
-    </div>
+              <Textarea id="create-receivable-notes" name="notes" maxLength={2000} className="min-h-32 rounded-xl" />
+            </div>
+
+            {error && <p role="alert" className="text-sm text-destructive">{error}</p>}
+          </FormPanelBody>
+
+          <FormPanelFooter>
+            <Button type="button" variant="outline" disabled={submitting} onClick={onClose}>
+              Cancelar
+            </Button>
+
+            <Button type="submit" disabled={submitting} className="cursor-pointer">
+              {submitting && <LoaderCircle aria-hidden="true" className="size-4 animate-spin" />}
+              Criar recebível
+            </Button>
+          </FormPanelFooter>
+        </fieldset>
+      </form>
+    </FormPanel>
   );
 }

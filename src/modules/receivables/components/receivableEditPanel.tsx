@@ -1,10 +1,11 @@
 'use client';
 
-import { LoaderCircle, X } from 'lucide-react';
+import { LoaderCircle } from 'lucide-react';
 import type { ComponentProps } from 'react';
 import { useRef, useState } from 'react';
 import { toast } from 'sonner';
 
+import { FormPanel, FormPanelBody, FormPanelFooter } from '@/components/formPanel';
 import { Button } from '@/components/ui/button';
 import { DatePicker } from '@/components/ui/datePicker';
 import { Label } from '@/components/ui/label';
@@ -69,61 +70,54 @@ export function ReceivableEditPanel({ receivable, onClose, onSaved }: Receivable
   };
 
   return (
-    <div className="fixed inset-0 z-60 flex justify-end bg-foreground/20 backdrop-blur-sm">
-      <section className="flex h-full w-full max-w-xl flex-col border-l border-border bg-background shadow-xl">
-        <header className="flex items-start justify-between border-b border-border px-6 py-5">
-          <div>
-            <h2 className="font-heading text-2xl font-semibold">Editar recebível</h2>
-            <p className="mt-1 text-sm text-muted-foreground">Atualize o vencimento ou as observações.</p>
-          </div>
+    <FormPanel
+      title="Editar recebível"
+      description="Atualize o vencimento ou as observações."
+      submitting={submitting}
+      onClose={onClose}
+    >
 
-          <Button variant="ghost" size="icon" onClick={onClose} disabled={submitting}>
-            <X className="size-5" />
-          </Button>
-        </header>
+      <form onSubmit={handleSubmit} className="flex min-h-0 min-w-0 flex-1 flex-col">
+        <fieldset disabled={submitting} className="flex min-h-0 min-w-0 flex-1 flex-col">
+          <FormPanelBody>
+            <div className="space-y-2">
+              <Label htmlFor="receivable-due-at">Vencimento *</Label>
 
-        <form onSubmit={handleSubmit} className="flex flex-1 flex-col">
-          <fieldset disabled={submitting} className="flex flex-1 flex-col">
-            <div className="flex-1 space-y-5 px-6 py-6">
-              <div className="space-y-2">
-                <Label htmlFor="receivable-due-at">Vencimento *</Label>
-
-                <DatePicker
-                  id="receivable-due-at"
-                  name="dueAt"
-                  defaultValue={formatDateInput(receivable.dueAt)}
-                  placeholder="Selecione o vencimento"
-                />
-              </div>
-
-              <div className="space-y-2">
-                <Label htmlFor="receivable-notes">Observações</Label>
-
-                <Textarea
-                  id="receivable-notes"
-                  name="notes"
-                  maxLength={2000}
-                  defaultValue={receivable.notes ?? ''}
-                  className="min-h-36 rounded-xl"
-                />
-              </div>
-
-              {error && <p className="text-sm text-destructive">{error}</p>}
+              <DatePicker
+                id="receivable-due-at"
+                name="dueAt"
+                defaultValue={formatDateInput(receivable.dueAt)}
+                placeholder="Selecione o vencimento"
+              />
             </div>
 
-            <footer className="flex justify-end gap-3 border-t border-border px-6 py-5">
-              <Button type="button" variant="outline" onClick={onClose}>
-                Cancelar
-              </Button>
+            <div className="space-y-2">
+              <Label htmlFor="receivable-notes">Observações</Label>
 
-              <Button type="submit" disabled={submitting}>
-                {submitting && <LoaderCircle className="size-4 animate-spin" />}
-                Salvar alterações
-              </Button>
-            </footer>
-          </fieldset>
-        </form>
-      </section>
-    </div>
+              <Textarea
+                id="receivable-notes"
+                name="notes"
+                maxLength={2000}
+                defaultValue={receivable.notes ?? ''}
+                className="min-h-36 rounded-xl"
+              />
+            </div>
+
+            {error && <p role="alert" className="text-sm text-destructive">{error}</p>}
+          </FormPanelBody>
+
+          <FormPanelFooter>
+            <Button type="button" variant="outline" disabled={submitting} onClick={onClose}>
+              Cancelar
+            </Button>
+
+            <Button type="submit" disabled={submitting}>
+              {submitting && <LoaderCircle aria-hidden="true" className="size-4 animate-spin" />}
+              Salvar alterações
+            </Button>
+          </FormPanelFooter>
+        </fieldset>
+      </form>
+    </FormPanel>
   );
 }

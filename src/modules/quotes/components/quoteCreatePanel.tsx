@@ -1,6 +1,6 @@
 'use client';
 
-import { FileText, LoaderCircle, Search, StickyNote, UserRound, X } from 'lucide-react';
+import { FileText, LoaderCircle, Search, StickyNote, UserRound } from 'lucide-react';
 import Link from 'next/link';
 import { useRouter } from 'next/navigation';
 import type { ComponentProps } from 'react';
@@ -8,6 +8,7 @@ import { useEffect, useRef, useState } from 'react';
 import { toast } from 'sonner';
 
 import { InlineOptionsSkeleton } from '@/components/skeletons/dataLoadingSkeletons';
+import { FormPanel, FormPanelBody, FormPanelFooter } from '@/components/formPanel';
 import { Button } from '@/components/ui/button';
 import { DateTimePicker } from '@/components/ui/datePicker';
 import { Input } from '@/components/ui/input';
@@ -165,250 +166,234 @@ export function QuoteCreatePanel({ organizationId, onClose, onCreated }: QuoteCr
   };
 
   return (
-    <div className="fixed inset-0 z-60 flex justify-end bg-foreground/20 backdrop-blur-sm">
-      <section className="flex h-full w-full max-w-xl flex-col border-l border-border bg-background shadow-xl">
-        <header className="flex items-start justify-between gap-4 border-b border-border px-6 py-5">
-          <div>
-            <h2 className="font-heading text-2xl font-semibold">Novo orçamento</h2>
+    <FormPanel
+      title="Novo orçamento"
+      description="Comece pelo cliente e pelas informações principais."
+      submitting={submitting}
+      onClose={onClose}
+    >
 
-            <p className="mt-1 text-sm text-muted-foreground">Comece pelo cliente e pelas informações principais.</p>
-          </div>
+      <form onSubmit={handleSubmit} className="flex min-h-0 min-w-0 flex-1 flex-col">
+        <fieldset disabled={submitting} className="flex min-h-0 min-w-0 flex-1 flex-col">
+          <FormPanelBody>
+            <div className="space-y-2">
+              <Label htmlFor="quote-customer-search">Cliente *</Label>
 
-          <Button
-            type="button"
-            variant="ghost"
-            size="icon"
-            disabled={submitting}
-            onClick={onClose}
-            aria-label="Fechar"
-            className="cursor-pointer"
-          >
-            <X aria-hidden="true" className="size-5" />
-          </Button>
-        </header>
-
-        <form onSubmit={handleSubmit} className="flex min-h-0 flex-1 flex-col">
-          <fieldset disabled={submitting} className="flex min-h-0 flex-1 flex-col">
-            <div className="flex-1 space-y-5 overflow-y-auto px-6 py-6">
-              <div className="space-y-2">
-                <Label htmlFor="quote-customer-search">Cliente *</Label>
-
-                <div className="flex gap-2">
-                  <div className="relative flex-1">
-                    <Search
-                      aria-hidden="true"
-                      className="pointer-events-none absolute top-1/2 left-3.5 size-4 -translate-y-1/2 text-muted-foreground"
-                    />
-
-                    <Input
-                      id="quote-customer-search"
-                      type="search"
-                      value={customerSearchDraft}
-                      onChange={(event) => setCustomerSearchDraft(event.target.value)}
-                      placeholder="Buscar cliente..."
-                      className="h-11 rounded-xl pl-10"
-                    />
-                  </div>
-
-                  <Button
-                    type="button"
-                    variant="outline"
-                    onClick={() => setCustomerSearch(customerSearchDraft.trim())}
-                    className="min-h-11 cursor-pointer rounded-xl"
-                  >
-                    Buscar
-                  </Button>
-                </div>
-
-                {customerError && <p className="text-sm text-destructive">{customerError}</p>}
-
-                {!customers ? (
-                  <InlineOptionsSkeleton />
-                ) : customers.length === 0 ? (
-                  <div className="rounded-xl border border-border bg-muted/30 p-4 text-sm text-muted-foreground">
-                    Nenhum cliente ativo encontrado.{' '}
-                    <Link href="/customers" className="font-medium text-primary underline">
-                      Cadastrar cliente
-                    </Link>
-                  </div>
-                ) : (
-                  <div className="relative">
-                    <UserRound
-                      aria-hidden="true"
-                      className="pointer-events-none absolute top-1/2 left-3.5 size-4 -translate-y-1/2 text-muted-foreground"
-                    />
-
-                    <select
-                      name="customerId"
-                      defaultValue=""
-                      className="h-12 w-full cursor-pointer rounded-xl border border-input bg-background pr-3 pl-11 text-sm outline-none focus-visible:border-ring focus-visible:ring-3 focus-visible:ring-ring/50"
-                    >
-                      <option value="" disabled>
-                        Selecione um cliente
-                      </option>
-
-                      {customers.map((customer) => (
-                        <option key={customer.id} value={customer.id}>
-                          {customer.name}
-                        </option>
-                      ))}
-                    </select>
-                  </div>
-                )}
-
-                {fieldErrors.customerId && <p className="text-sm text-destructive">{fieldErrors.customerId}</p>}
-              </div>
-
-              <div className="space-y-2">
-                <Label htmlFor="quote-title">Título *</Label>
-
-                <div className="relative">
-                  <FileText
+              <div className="flex gap-2">
+                <div className="relative flex-1">
+                  <Search
                     aria-hidden="true"
                     className="pointer-events-none absolute top-1/2 left-3.5 size-4 -translate-y-1/2 text-muted-foreground"
                   />
 
                   <Input
-                    id="quote-title"
-                    name="title"
-                    maxLength={150}
-                    placeholder="Ex.: Instalação elétrica"
-                    className="h-12 rounded-xl pl-11"
+                    id="quote-customer-search"
+                    type="search"
+                    value={customerSearchDraft}
+                    onChange={(event) => setCustomerSearchDraft(event.target.value)}
+                    placeholder="Buscar cliente..."
+                    className="h-11 rounded-xl pl-10"
                   />
                 </div>
 
-                {fieldErrors.title && <p className="text-sm text-destructive">{fieldErrors.title}</p>}
+                <Button
+                  type="button"
+                  variant="outline"
+                  onClick={() => setCustomerSearch(customerSearchDraft.trim())}
+                  className="min-h-11 cursor-pointer rounded-xl"
+                >
+                  Buscar
+                </Button>
               </div>
 
-              <div className="space-y-2">
-                <Label htmlFor="quote-valid-until">Validade</Label>
+              {customerError && <p className="text-sm text-destructive">{customerError}</p>}
 
-                <DateTimePicker
-                  id="quote-valid-until"
-                  name="validUntil"
-                  defaultValue={defaultValidity}
-                  minuteStep={15}
-                  clearable
-                  ariaInvalid={Boolean(fieldErrors.validUntil)}
-                  placeholder="Selecione a validade"
-                />
-
-                {fieldErrors.validUntil && (
-                  <p role="alert" className="text-sm text-destructive">
-                    {fieldErrors.validUntil}
-                  </p>
-                )}
-              </div>
-
-              <div className="space-y-3 rounded-xl border border-border bg-muted/20 p-4">
-                <div className="space-y-2">
-                  <Label htmlFor="quote-payment-condition">Condição de pagamento</Label>
+              {!customers ? (
+                <InlineOptionsSkeleton />
+              ) : customers.length === 0 ? (
+                <div className="rounded-xl border border-border bg-muted/30 p-4 text-sm text-muted-foreground">
+                  Nenhum cliente ativo encontrado.{' '}
+                  <Link href="/customers" className="font-medium text-primary underline">
+                    Cadastrar cliente
+                  </Link>
+                </div>
+              ) : (
+                <div className="relative">
+                  <UserRound
+                    aria-hidden="true"
+                    className="pointer-events-none absolute top-1/2 left-3.5 size-4 -translate-y-1/2 text-muted-foreground"
+                  />
 
                   <select
-                    id="quote-payment-condition"
-                    name="paymentCondition"
-                    value={paymentCondition}
-                    onChange={(event) => setPaymentCondition(event.currentTarget.value as QuotePaymentCondition)}
-                    className="h-12 w-full cursor-pointer rounded-xl border border-input bg-background px-3 text-sm outline-none focus-visible:border-ring focus-visible:ring-3 focus-visible:ring-ring/50"
+                    name="customerId"
+                    defaultValue=""
+                    className="h-12 w-full cursor-pointer rounded-xl border border-input bg-background pr-3 pl-11 text-sm outline-none focus-visible:border-ring focus-visible:ring-3 focus-visible:ring-ring/50"
                   >
-                    {quotePaymentConditionOptions.map((option) => (
-                      <option key={option.value} value={option.value}>
-                        {option.label}
+                    <option value="" disabled>
+                      Selecione um cliente
+                    </option>
+
+                    {customers.map((customer) => (
+                      <option key={customer.id} value={customer.id}>
+                        {customer.name}
                       </option>
                     ))}
                   </select>
-
-                  {fieldErrors.paymentCondition && (
-                    <p className="text-sm text-destructive">{fieldErrors.paymentCondition}</p>
-                  )}
                 </div>
+              )}
 
-                {paymentCondition === 'DOWN_PAYMENT_AND_BALANCE' && (
-                  <div className="space-y-2">
-                    <Label htmlFor="quote-down-payment-percentage">Entrada</Label>
+              {fieldErrors.customerId && <p className="text-sm text-destructive">{fieldErrors.customerId}</p>}
+            </div>
 
-                    <div className="relative">
-                      <Input
-                        id="quote-down-payment-percentage"
-                        name="downPaymentPercentage"
-                        type="number"
-                        inputMode="numeric"
-                        min={1}
-                        max={99}
-                        value={downPaymentPercentage}
-                        onChange={(event) => setDownPaymentPercentage(event.currentTarget.value)}
-                        className="h-12 rounded-xl pr-12"
-                      />
+            <div className="space-y-2">
+              <Label htmlFor="quote-title">Título *</Label>
 
-                      <span
-                        aria-hidden="true"
-                        className="pointer-events-none absolute top-1/2 right-4 -translate-y-1/2 text-sm text-muted-foreground"
-                      >
-                        %
-                      </span>
-                    </div>
+              <div className="relative">
+                <FileText
+                  aria-hidden="true"
+                  className="pointer-events-none absolute top-1/2 left-3.5 size-4 -translate-y-1/2 text-muted-foreground"
+                />
 
-                    {fieldErrors.downPaymentPercentage && (
-                      <p className="text-sm text-destructive">{fieldErrors.downPaymentPercentage}</p>
-                    )}
-                  </div>
-                )}
-
-                <p className="text-sm leading-relaxed text-muted-foreground">
-                  {getQuotePaymentConditionDescription(
-                    paymentCondition,
-                    paymentCondition === 'DOWN_PAYMENT_AND_BALANCE' ? downPaymentPercentagePreview : null,
-                  )}
-                </p>
+                <Input
+                  id="quote-title"
+                  name="title"
+                  maxLength={150}
+                  placeholder="Ex.: Instalação elétrica"
+                  className="h-12 rounded-xl pl-11"
+                />
               </div>
 
-              <div className="space-y-2">
-                <Label htmlFor="quote-notes">Observações</Label>
+              {fieldErrors.title && <p className="text-sm text-destructive">{fieldErrors.title}</p>}
+            </div>
 
-                <div className="relative">
-                  <StickyNote
-                    aria-hidden="true"
-                    className="pointer-events-none absolute top-3.5 left-3.5 size-4 text-muted-foreground"
-                  />
+            <div className="space-y-2">
+              <Label htmlFor="quote-valid-until">Validade</Label>
 
-                  <Textarea
-                    id="quote-notes"
-                    name="notes"
-                    maxLength={5000}
-                    placeholder="Condições, detalhes do serviço ou informações importantes."
-                    className="min-h-32 rounded-xl pl-11"
-                  />
-                </div>
+              <DateTimePicker
+                id="quote-valid-until"
+                name="validUntil"
+                defaultValue={defaultValidity}
+                minuteStep={15}
+                clearable
+                ariaInvalid={Boolean(fieldErrors.validUntil)}
+                placeholder="Selecione a validade"
+              />
 
-                {fieldErrors.notes && <p className="text-sm text-destructive">{fieldErrors.notes}</p>}
-              </div>
-
-              {error && (
-                <p className="rounded-xl border border-destructive/30 bg-destructive/5 p-4 text-sm text-destructive">
-                  {error}
+              {fieldErrors.validUntil && (
+                <p role="alert" className="text-sm text-destructive">
+                  {fieldErrors.validUntil}
                 </p>
               )}
             </div>
 
-            <footer className="flex justify-end gap-3 border-t border-border px-6 py-5">
-              <Button
-                type="button"
-                variant="outline"
-                disabled={submitting}
-                onClick={onClose}
-                className="cursor-pointer"
-              >
-                Cancelar
-              </Button>
+            <div className="space-y-3 rounded-xl border border-border bg-muted/20 p-4">
+              <div className="space-y-2">
+                <Label htmlFor="quote-payment-condition">Condição de pagamento</Label>
 
-              <Button type="submit" disabled={submitting || customers?.length === 0} className="cursor-pointer">
-                {submitting && <LoaderCircle aria-hidden="true" className="size-4 animate-spin" />}
-                Criar orçamento
-              </Button>
-            </footer>
-          </fieldset>
-        </form>
-      </section>
-    </div>
+                <select
+                  id="quote-payment-condition"
+                  name="paymentCondition"
+                  value={paymentCondition}
+                  onChange={(event) => setPaymentCondition(event.currentTarget.value as QuotePaymentCondition)}
+                  className="h-12 w-full cursor-pointer rounded-xl border border-input bg-background px-3 text-sm outline-none focus-visible:border-ring focus-visible:ring-3 focus-visible:ring-ring/50"
+                >
+                  {quotePaymentConditionOptions.map((option) => (
+                    <option key={option.value} value={option.value}>
+                      {option.label}
+                    </option>
+                  ))}
+                </select>
+
+                {fieldErrors.paymentCondition && (
+                  <p className="text-sm text-destructive">{fieldErrors.paymentCondition}</p>
+                )}
+              </div>
+
+              {paymentCondition === 'DOWN_PAYMENT_AND_BALANCE' && (
+                <div className="space-y-2">
+                  <Label htmlFor="quote-down-payment-percentage">Entrada</Label>
+
+                  <div className="relative">
+                    <Input
+                      id="quote-down-payment-percentage"
+                      name="downPaymentPercentage"
+                      type="number"
+                      inputMode="numeric"
+                      min={1}
+                      max={99}
+                      value={downPaymentPercentage}
+                      onChange={(event) => setDownPaymentPercentage(event.currentTarget.value)}
+                      className="h-12 rounded-xl pr-12"
+                    />
+
+                    <span
+                      aria-hidden="true"
+                      className="pointer-events-none absolute top-1/2 right-4 -translate-y-1/2 text-sm text-muted-foreground"
+                    >
+                      %
+                    </span>
+                  </div>
+
+                  {fieldErrors.downPaymentPercentage && (
+                    <p className="text-sm text-destructive">{fieldErrors.downPaymentPercentage}</p>
+                  )}
+                </div>
+              )}
+
+              <p className="text-sm leading-relaxed text-muted-foreground">
+                {getQuotePaymentConditionDescription(
+                  paymentCondition,
+                  paymentCondition === 'DOWN_PAYMENT_AND_BALANCE' ? downPaymentPercentagePreview : null,
+                )}
+              </p>
+            </div>
+
+            <div className="space-y-2">
+              <Label htmlFor="quote-notes">Observações</Label>
+
+              <div className="relative">
+                <StickyNote
+                  aria-hidden="true"
+                  className="pointer-events-none absolute top-3.5 left-3.5 size-4 text-muted-foreground"
+                />
+
+                <Textarea
+                  id="quote-notes"
+                  name="notes"
+                  maxLength={5000}
+                  placeholder="Condições, detalhes do serviço ou informações importantes."
+                  className="min-h-32 rounded-xl pl-11"
+                />
+              </div>
+
+              {fieldErrors.notes && <p className="text-sm text-destructive">{fieldErrors.notes}</p>}
+            </div>
+
+            {error && (
+              <p className="rounded-xl border border-destructive/30 bg-destructive/5 p-4 text-sm text-destructive">
+                {error}
+              </p>
+            )}
+          </FormPanelBody>
+
+          <FormPanelFooter>
+            <Button
+              type="button"
+              variant="outline"
+              disabled={submitting}
+              onClick={onClose}
+              className="cursor-pointer"
+            >
+              Cancelar
+            </Button>
+
+            <Button type="submit" disabled={submitting || customers?.length === 0} className="cursor-pointer">
+              {submitting && <LoaderCircle aria-hidden="true" className="size-4 animate-spin" />}
+              Criar orçamento
+            </Button>
+          </FormPanelFooter>
+        </fieldset>
+      </form>
+    </FormPanel>
   );
 }
