@@ -218,14 +218,29 @@ test('keeps wide customer tables contained and exposes the search and scroll aff
   if (overflowing) {
     await expect(region).toHaveAttribute('tabindex', '0');
     await expect(page.getByText('Deslize a tabela ou use as setas do teclado para ver mais colunas.')).toBeVisible();
+
+    await region.evaluate((element) => {
+      element.scrollLeft = element.scrollWidth;
+    });
+
+    await expect.poll(() => region.evaluate((element) => element.scrollLeft)).toBeGreaterThan(0);
   } else {
     await expect(region).not.toHaveAttribute('tabindex', '0');
   }
 
-  const viewport = await page.evaluate(() => ({
-    width: document.documentElement.clientWidth,
-    contentWidth: document.documentElement.scrollWidth,
-  }));
+  await expect
+    .poll(() =>
+      page.evaluate(() => document.documentElement.scrollWidth - document.documentElement.clientWidth),
+    )
+    .toBeLessThanOrEqual(1);
 
-  expect(viewport.contentWidth).toBeLessThanOrEqual(viewport.width + 1);
+  await region.evaluate((element) => {
+    element.scrollLeft = 0;
+  });
+
+  await expect
+    .poll(() =>
+      page.evaluate(() => document.documentElement.scrollWidth - document.documentElement.clientWidth),
+    )
+    .toBeLessThanOrEqual(1);
 });
