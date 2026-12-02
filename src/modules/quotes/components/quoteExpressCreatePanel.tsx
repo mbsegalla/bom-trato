@@ -1,12 +1,13 @@
 'use client';
 
-import { ArrowRight, FileText, LoaderCircle, Search, X } from 'lucide-react';
+import { ArrowRight, FileText, LoaderCircle, Search } from 'lucide-react';
 import { useRouter } from 'next/navigation';
 import type { ComponentProps } from 'react';
 import { useEffect, useRef, useState } from 'react';
 import { toast } from 'sonner';
 
 import { InlineOptionsSkeleton } from '@/components/skeletons/dataLoadingSkeletons';
+import { FormPanel, FormPanelBody, FormPanelFooter } from '@/components/formPanel';
 import { Button } from '@/components/ui/button';
 import { DateTimePicker } from '@/components/ui/datePicker';
 import { Input } from '@/components/ui/input';
@@ -264,436 +265,415 @@ export function QuoteExpressCreatePanel({
   };
 
   return (
-    <div className="fixed inset-0 z-60 flex justify-end bg-foreground/20 backdrop-blur-sm">
-      <section
-        role="dialog"
-        aria-modal="true"
-        aria-labelledby="express-quote-title"
-        className="flex h-full w-full max-w-2xl flex-col overflow-hidden border-l border-border bg-background shadow-xl"
-      >
-        <header className="flex items-start justify-between gap-4 border border-b px-6 py-5">
-          <div>
-            <h2 id="express-quote-title" className="font-heading text-2xl font-semibold">
-              Orçamento expresso
-            </h2>
+    <FormPanel
+      title="Orçamento expresso"
+      description="Cliente, serviço e valor em uma única etapa."
+      submitting={submitting}
+      onClose={onClose}
+      wide
+    >
+      <form onSubmit={handleSubmit} className="flex min-h-0 min-w-0 flex-1 flex-col">
+        <fieldset disabled={submitting} className="flex min-h-0 min-w-0 flex-1 flex-col">
+          <FormPanelBody spacious>
+            <section className="space-y-4">
+              <div className="flex flex-wrap items-center justify-between gap-3">
+                <h3 className="font-heading text-lg font-semibold">1. Cliente</h3>
 
-            <p className="mt-1 text-sm text-muted-foreground">Cliente, serviço e valor em uma única etapa.</p>
-          </div>
+                <div role="group" aria-label="Tipo de cliente" className="flex flex-wrap gap-1 rounded-xl bg-muted p-1">
+                  <Button
+                    type="button"
+                    variant={customerMode === 'EXISTING' ? 'default' : 'ghost'}
+                    aria-pressed={customerMode === 'EXISTING'}
+                    onClick={() => handleCustomerModeChange('EXISTING')}
+                    className="min-h-11 cursor-pointer"
+                  >
+                    Existente
+                  </Button>
 
-          <Button
-            type="button"
-            variant="ghost"
-            size="icon"
-            disabled={submitting}
-            onClick={onClose}
-            aria-label="Fechar"
-            className="cursor-pointer"
-          >
-            <X aria-hidden="true" className="size-5" />
-          </Button>
-        </header>
-
-        <form onSubmit={handleSubmit} className="flex min-h-0 flex-1 flex-col">
-          <fieldset disabled={submitting} className="flex min-h-0 flex-1 flex-col">
-            <div className="flex-1 space-y-6 overflow-y-auto px-6 py-6">
-              <section className="space-y-4">
-                <div className="flex items-center justify-between gap-3">
-                  <h3 className="font-heading text-lg font-semibold">1. Cliente</h3>
-
-                  <div className="flex gap-1 rounded-xl bg-muted p-1">
-                    <Button
-                      type="button"
-                      variant={customerMode === 'EXISTING' ? 'default' : 'ghost'}
-                      onClick={() => handleCustomerModeChange('EXISTING')}
-                      className="cursor-pointer"
-                    >
-                      Existente
-                    </Button>
-
-                    <Button
-                      type="button"
-                      variant={customerMode === 'NEW' ? 'default' : 'ghost'}
-                      onClick={() => handleCustomerModeChange('NEW')}
-                      className="cursor-pointer"
-                    >
-                      Novo
-                    </Button>
-                  </div>
+                  <Button
+                    type="button"
+                    variant={customerMode === 'NEW' ? 'default' : 'ghost'}
+                    aria-pressed={customerMode === 'NEW'}
+                    onClick={() => handleCustomerModeChange('NEW')}
+                    className="min-h-11 cursor-pointer"
+                  >
+                    Novo
+                  </Button>
                 </div>
+              </div>
 
-                {customerMode === 'EXISTING' ? (
-                  <>
-                    <div className="space-y-2">
-                      <Label htmlFor="express-customer-search">Buscar cliente</Label>
+              {customerMode === 'EXISTING' ? (
+                <>
+                  <div className="space-y-2">
+                    <Label htmlFor="express-customer-search">Buscar cliente</Label>
 
-                      <div className="flex gap-2">
-                        <div className="relative flex-1">
-                          <Search
-                            aria-hidden="true"
-                            className="pointer-events-none absolute top-1/2 left-3.5 size-4 -translate-y-1/2 text-muted-foreground"
-                          />
+                    <div className="flex gap-2">
+                      <div className="relative flex-1">
+                        <Search
+                          aria-hidden="true"
+                          className="pointer-events-none absolute top-1/2 left-3.5 size-4 -translate-y-1/2 text-muted-foreground"
+                        />
 
-                          <Input
-                            id="express-customer-search"
-                            type="search"
-                            value={customerSearchDraft}
-                            onChange={(event) => setCustomerSearchDraft(event.currentTarget.value)}
-                            placeholder="Nome, e-mail ou telefone"
-                            className="h-11 rounded-xl pl-10"
-                          />
-                        </div>
+                        <Input
+                          id="express-customer-search"
+                          type="search"
+                          value={customerSearchDraft}
+                          onChange={(event) => setCustomerSearchDraft(event.currentTarget.value)}
+                          placeholder="Nome, e-mail ou telefone"
+                          className="h-11 rounded-xl pl-10"
+                        />
+                      </div>
 
+                      <Button
+                        type="button"
+                        variant="outline"
+                        onClick={handleCustomerSearch}
+                        className="cursor-pointer"
+                      >
+                        Buscar
+                      </Button>
+                    </div>
+                  </div>
+
+                  <div className="space-y-2">
+                    <Label>Cliente *</Label>
+
+                    {customerError && (
+                      <p role="alert" className="text-sm text-destructive">
+                        {customerError}
+                      </p>
+                    )}
+
+                    {!customers ? (
+                      <InlineOptionsSkeleton />
+                    ) : customers.length === 0 ? (
+                      <div className="rounded-xl border border-border bg-muted/30 p-4 text-sm text-muted-foreground">
+                        Nenhum cliente encontrado. Você pode cadastrar um agora.
                         <Button
                           type="button"
-                          variant="outline"
-                          onClick={handleCustomerSearch}
-                          className="cursor-pointer"
+                          variant="link"
+                          onClick={() => handleCustomerModeChange('NEW')}
+                          className="mt-2 cursor-pointer px-0"
                         >
-                          Buscar
+                          Cadastrar cliente
                         </Button>
                       </div>
-                    </div>
+                    ) : (
+                      <Select
+                        items={customers.map((customer) => ({
+                          value: customer.id,
+                          label: customer.name,
+                        }))}
+                        value={customerId || null}
+                        onValueChange={(value) => setCustomerId(value ?? '')}
+                      >
+                        <SelectTrigger aria-label="Cliente" className="h-12 rounded-xl">
+                          <SelectValue placeholder="Selecione o cliente" />
+                        </SelectTrigger>
 
-                    <div className="space-y-2">
-                      <Label>Cliente *</Label>
+                        <SelectContent>
+                          {customers.map((customer) => (
+                            <SelectItem key={customer.id} value={customer.id}>
+                              {customer.name}
+                            </SelectItem>
+                          ))}
+                        </SelectContent>
+                      </Select>
+                    )}
 
-                      {customerError && (
-                        <p role="alert" className="text-sm text-destructive">
-                          {customerError}
-                        </p>
-                      )}
+                    {customerState?.requestKey === requestKey && customerState.data.hasMore && (
+                      <p className="text-xs text-muted-foreground">Refine a busca para encontrar outros clientes.</p>
+                    )}
 
-                      {!customers ? (
-                        <InlineOptionsSkeleton />
-                      ) : customers.length === 0 ? (
-                        <div className="rounded-xl border border-border bg-muted/30 p-4 text-sm text-muted-foreground">
-                          Nenhum cliente encontrado. Você pode cadastrar um agora.
-                          <Button
-                            type="button"
-                            variant="link"
-                            onClick={() => handleCustomerModeChange('NEW')}
-                            className="mt-2 cursor-pointer px-0"
-                          >
-                            Cadastrar cliente
-                          </Button>
-                        </div>
-                      ) : (
-                        <Select
-                          items={customers.map((customer) => ({
-                            value: customer.id,
-                            label: customer.name,
-                          }))}
-                          value={customerId || null}
-                          onValueChange={(value) => setCustomerId(value ?? '')}
-                        >
-                          <SelectTrigger aria-label="Cliente" className="h-12 rounded-xl">
-                            <SelectValue placeholder="Selecione o cliente" />
-                          </SelectTrigger>
-
-                          <SelectContent>
-                            {customers.map((customer) => (
-                              <SelectItem key={customer.id} value={customer.id}>
-                                {customer.name}
-                              </SelectItem>
-                            ))}
-                          </SelectContent>
-                        </Select>
-                      )}
-
-                      {customerState?.requestKey === requestKey && customerState.data.hasMore && (
-                        <p className="text-xs text-muted-foreground">Refine a busca para encontrar outros clientes.</p>
-                      )}
-
-                      {fieldErrors.customerId && (
-                        <p role="alert" className="text-sm text-destructive">
-                          {fieldErrors.customerId}
-                        </p>
-                      )}
-                    </div>
-                  </>
-                ) : (
-                  <div className="grid gap-4 sm:grid-cols-2">
-                    <div className="space-y-2 sm:col-span-2">
-                      <Label htmlFor="express-customer-name">Nome *</Label>
-
-                      <Input
-                        id="express-customer-name"
-                        name="customerName"
-                        maxLength={100}
-                        placeholder="Nome do cliente"
-                        className="h-12 rounded-xl"
-                      />
-
-                      {fieldErrors.customerName && (
-                        <p role="alert" className="text-sm text-destructive">
-                          {fieldErrors.customerName}
-                        </p>
-                      )}
-                    </div>
-
-                    <div className="space-y-2">
-                      <Label htmlFor="express-customer-phone">Telefone *</Label>
-
-                      <Input
-                        id="express-customer-phone"
-                        name="customerPhone"
-                        type="tel"
-                        inputMode="tel"
-                        value={customerPhone}
-                        onChange={(event) => handlePhoneChange(event.currentTarget.value)}
-                        maxLength={15}
-                        placeholder="(34) 99999-9999"
-                        className="h-12 rounded-xl"
-                      />
-
-                      {fieldErrors.customerPhone && (
-                        <p role="alert" className="text-sm text-destructive">
-                          {fieldErrors.customerPhone}
-                        </p>
-                      )}
-                    </div>
-
-                    <div className="space-y-2">
-                      <Label htmlFor="express-customer-email">E-mail (opcional)</Label>
-
-                      <Input
-                        id="express-customer-email"
-                        name="customerEmail"
-                        type="email"
-                        maxLength={254}
-                        className="h-12 rounded-xl"
-                      />
-
-                      {fieldErrors.customerEmail && (
-                        <p role="alert" className="text-sm text-destructive">
-                          {fieldErrors.customerEmail}
-                        </p>
-                      )}
-                    </div>
+                    {fieldErrors.customerId && (
+                      <p role="alert" className="text-sm text-destructive">
+                        {fieldErrors.customerId}
+                      </p>
+                    )}
                   </div>
-                )}
-              </section>
-
-              <section className="space-y-4 border-t border-border pt-6">
-                <h3 className="font-heading text-lg font-semibold">2. Serviço e valor</h3>
-
-                <div className="space-y-2">
-                  <Label htmlFor="express-quote-title">Título do orçamento *</Label>
-
-                  <Input
-                    id="express-quote-title"
-                    name="title"
-                    maxLength={150}
-                    placeholder="Ex.: Limpeza de estofados"
-                    className="h-12 rounded-xl"
-                  />
-
-                  {fieldErrors.title && (
-                    <p role="alert" className="text-sm text-destructive">
-                      {fieldErrors.title}
-                    </p>
-                  )}
-                </div>
-
-                <div className="space-y-2">
-                  <Label htmlFor="express-service-name">Serviço *</Label>
-
-                  <Input
-                    id="express-service-name"
-                    name="name"
-                    maxLength={100}
-                    placeholder="Ex.: Limpeza de sofá de 3 lugares"
-                    className="h-12 rounded-xl"
-                  />
-
-                  {fieldErrors.name && (
-                    <p role="alert" className="text-sm text-destructive">
-                      {fieldErrors.name}
-                    </p>
-                  )}
-                </div>
-
+                </>
+              ) : (
                 <div className="grid gap-4 sm:grid-cols-2">
-                  <div className="space-y-2">
-                    <Label htmlFor="express-quantity">Quantidade *</Label>
+                  <div className="space-y-2 sm:col-span-2">
+                    <Label htmlFor="express-customer-name">Nome *</Label>
 
                     <Input
-                      id="express-quantity"
-                      value={quantity}
-                      onChange={(event) => setQuantity(event.currentTarget.value)}
-                      inputMode="decimal"
-                      placeholder="1"
+                      id="express-customer-name"
+                      name="customerName"
+                      maxLength={100}
+                      placeholder="Nome do cliente"
                       className="h-12 rounded-xl"
                     />
 
-                    {fieldErrors.quantity && (
+                    {fieldErrors.customerName && (
                       <p role="alert" className="text-sm text-destructive">
-                        {fieldErrors.quantity}
+                        {fieldErrors.customerName}
                       </p>
                     )}
                   </div>
 
                   <div className="space-y-2">
-                    <Label htmlFor="express-amount">Valor unitário (R$) *</Label>
+                    <Label htmlFor="express-customer-phone">Telefone *</Label>
 
                     <Input
-                      id="express-amount"
-                      value={unitAmount}
-                      onChange={(event) => setUnitAmount(event.currentTarget.value)}
-                      inputMode="decimal"
-                      placeholder="0,00"
+                      id="express-customer-phone"
+                      name="customerPhone"
+                      type="tel"
+                      inputMode="tel"
+                      value={customerPhone}
+                      onChange={(event) => handlePhoneChange(event.currentTarget.value)}
+                      maxLength={15}
+                      placeholder="(34) 99999-9999"
                       className="h-12 rounded-xl"
                     />
 
-                    {fieldErrors.unitAmountInCents && (
+                    {fieldErrors.customerPhone && (
                       <p role="alert" className="text-sm text-destructive">
-                        {fieldErrors.unitAmountInCents}
+                        {fieldErrors.customerPhone}
+                      </p>
+                    )}
+                  </div>
+
+                  <div className="space-y-2">
+                    <Label htmlFor="express-customer-email">E-mail (opcional)</Label>
+
+                    <Input
+                      id="express-customer-email"
+                      name="customerEmail"
+                      type="email"
+                      maxLength={254}
+                      className="h-12 rounded-xl"
+                    />
+
+                    {fieldErrors.customerEmail && (
+                      <p role="alert" className="text-sm text-destructive">
+                        {fieldErrors.customerEmail}
                       </p>
                     )}
                   </div>
                 </div>
+              )}
+            </section>
 
-                <div className="rounded-xl border border-border bg-muted/30 p-4">
-                  <p className="text-xs text-muted-foreground">Total estimado</p>
-                  <p className="mt-1 text-2xl font-semibold">
-                    {totalInCents === null ? '—' : formatBrlCurrency(totalInCents)}
+            <section className="space-y-4 border-t border-border pt-6">
+              <h3 className="font-heading text-lg font-semibold">2. Serviço e valor</h3>
+
+              <div className="space-y-2">
+                <Label htmlFor="express-quote-title">Título do orçamento *</Label>
+
+                <Input
+                  id="express-quote-title"
+                  name="title"
+                  maxLength={150}
+                  placeholder="Ex.: Limpeza de estofados"
+                  className="h-12 rounded-xl"
+                />
+
+                {fieldErrors.title && (
+                  <p role="alert" className="text-sm text-destructive">
+                    {fieldErrors.title}
                   </p>
-                </div>
-              </section>
+                )}
+              </div>
 
-              <section className="space-y-4 border-t border-border pt-6">
-                <h3 className="font-heading text-lg font-semibold">3. Detalhes</h3>
+              <div className="space-y-2">
+                <Label htmlFor="express-service-name">Serviço *</Label>
 
+                <Input
+                  id="express-service-name"
+                  name="name"
+                  maxLength={100}
+                  placeholder="Ex.: Limpeza de sofá de 3 lugares"
+                  className="h-12 rounded-xl"
+                />
+
+                {fieldErrors.name && (
+                  <p role="alert" className="text-sm text-destructive">
+                    {fieldErrors.name}
+                  </p>
+                )}
+              </div>
+
+              <div className="grid gap-4 sm:grid-cols-2">
                 <div className="space-y-2">
-                  <Label htmlFor="express-valid-until">Validade</Label>
+                  <Label htmlFor="express-quantity">Quantidade *</Label>
 
-                  <DateTimePicker
-                    id="express-valid-until"
-                    name="validUntil"
-                    defaultValue={defaultValidity}
-                    minuteStep={15}
-                    clearable
-                    ariaInvalid={Boolean(fieldErrors.validUntil)}
-                    placeholder="Selecione a validade"
+                  <Input
+                    id="express-quantity"
+                    value={quantity}
+                    onChange={(event) => setQuantity(event.currentTarget.value)}
+                    inputMode="decimal"
+                    placeholder="1"
+                    className="h-12 rounded-xl"
                   />
 
-                  {fieldErrors.validUntil && (
+                  {fieldErrors.quantity && (
                     <p role="alert" className="text-sm text-destructive">
-                      {fieldErrors.validUntil}
+                      {fieldErrors.quantity}
                     </p>
                   )}
                 </div>
 
                 <div className="space-y-2">
-                  <Label>Condição de pagamento</Label>
+                  <Label htmlFor="express-amount">Valor unitário (R$) *</Label>
 
-                  <Select<QuotePaymentCondition>
-                    items={quotePaymentConditionOptions}
-                    value={paymentCondition}
-                    onValueChange={(value) => value && setPaymentCondition(value)}
-                  >
-                    <SelectTrigger aria-label="Condição de pagamento" className="h-12 rounded-xl">
-                      <SelectValue />
-                    </SelectTrigger>
+                  <Input
+                    id="express-amount"
+                    value={unitAmount}
+                    onChange={(event) => setUnitAmount(event.currentTarget.value)}
+                    inputMode="decimal"
+                    placeholder="0,00"
+                    className="h-12 rounded-xl"
+                  />
 
-                    <SelectContent>
-                      {quotePaymentConditionOptions.map((option) => (
-                        <SelectItem key={option.value} value={option.value}>
-                          {option.label}
-                        </SelectItem>
-                      ))}
-                    </SelectContent>
-                  </Select>
-
-                  {fieldErrors.paymentCondition && (
+                  {fieldErrors.unitAmountInCents && (
                     <p role="alert" className="text-sm text-destructive">
-                      {fieldErrors.paymentCondition}
+                      {fieldErrors.unitAmountInCents}
                     </p>
                   )}
-
-                  <p className="text-xs text-muted-foreground">
-                    {getQuotePaymentConditionDescription(
-                      paymentCondition,
-                      paymentCondition === 'DOWN_PAYMENT_AND_BALANCE' ? Number(downPaymentPercentage) : null,
-                    )}
-                  </p>
                 </div>
+              </div>
 
-                {paymentCondition === 'DOWN_PAYMENT_AND_BALANCE' && (
-                  <div className="space-y-2">
-                    <Label htmlFor="express-down-payment">Percentual da entrada (%) *</Label>
+              <div className="rounded-xl border border-border bg-muted/30 p-4">
+                <p className="text-xs text-muted-foreground">Total estimado</p>
+                <p className="mt-1 text-2xl font-semibold">
+                  {totalInCents === null ? '—' : formatBrlCurrency(totalInCents)}
+                </p>
+              </div>
+            </section>
 
-                    <Input
-                      id="express-down-payment"
-                      type="number"
-                      min={1}
-                      max={99}
-                      step={1}
-                      value={downPaymentPercentage}
-                      onChange={(event) => setDownPaymentPercentage(event.currentTarget.value)}
-                      className="h-12 rounded-xl"
-                    />
+            <section className="space-y-4 border-t border-border pt-6">
+              <h3 className="font-heading text-lg font-semibold">3. Detalhes</h3>
 
-                    {fieldErrors.downPaymentPercentage && (
-                      <p role="alert" className="text-sm text-destructive">
-                        {fieldErrors.downPaymentPercentage}
-                      </p>
-                    )}
-                  </div>
+              <div className="space-y-2">
+                <Label htmlFor="express-valid-until">Validade</Label>
+
+                <DateTimePicker
+                  id="express-valid-until"
+                  name="validUntil"
+                  defaultValue={defaultValidity}
+                  minuteStep={15}
+                  clearable
+                  ariaInvalid={Boolean(fieldErrors.validUntil)}
+                  placeholder="Selecione a validade"
+                />
+
+                {fieldErrors.validUntil && (
+                  <p role="alert" className="text-sm text-destructive">
+                    {fieldErrors.validUntil}
+                  </p>
+                )}
+              </div>
+
+              <div className="space-y-2">
+                <Label>Condição de pagamento</Label>
+
+                <Select<QuotePaymentCondition>
+                  items={quotePaymentConditionOptions}
+                  value={paymentCondition}
+                  onValueChange={(value) => value && setPaymentCondition(value)}
+                >
+                  <SelectTrigger aria-label="Condição de pagamento" className="h-12 rounded-xl">
+                    <SelectValue />
+                  </SelectTrigger>
+
+                  <SelectContent>
+                    {quotePaymentConditionOptions.map((option) => (
+                      <SelectItem key={option.value} value={option.value}>
+                        {option.label}
+                      </SelectItem>
+                    ))}
+                  </SelectContent>
+                </Select>
+
+                {fieldErrors.paymentCondition && (
+                  <p role="alert" className="text-sm text-destructive">
+                    {fieldErrors.paymentCondition}
+                  </p>
                 )}
 
-                <div className="space-y-2">
-                  <Label htmlFor="express-notes">Observações</Label>
-
-                  <Textarea
-                    id="express-notes"
-                    name="notes"
-                    maxLength={5000}
-                    placeholder="Informações importantes para a proposta"
-                    className="min-h-24 rounded-xl"
-                  />
-                </div>
-              </section>
-
-              {error && (
-                <p
-                  role="alert"
-                  className="rounded-xl border border-destructive/30 bg-destructive/5 p-4 text-sm text-destructive"
-                >
-                  {error}
+                <p className="text-xs text-muted-foreground">
+                  {getQuotePaymentConditionDescription(
+                    paymentCondition,
+                    paymentCondition === 'DOWN_PAYMENT_AND_BALANCE' ? Number(downPaymentPercentage) : null,
+                  )}
                 </p>
+              </div>
+
+              {paymentCondition === 'DOWN_PAYMENT_AND_BALANCE' && (
+                <div className="space-y-2">
+                  <Label htmlFor="express-down-payment">Percentual da entrada (%) *</Label>
+
+                  <Input
+                    id="express-down-payment"
+                    type="number"
+                    min={1}
+                    max={99}
+                    step={1}
+                    value={downPaymentPercentage}
+                    onChange={(event) => setDownPaymentPercentage(event.currentTarget.value)}
+                    className="h-12 rounded-xl"
+                  />
+
+                  {fieldErrors.downPaymentPercentage && (
+                    <p role="alert" className="text-sm text-destructive">
+                      {fieldErrors.downPaymentPercentage}
+                    </p>
+                  )}
+                </div>
               )}
 
-              <p className="text-xs text-muted-foreground">
-                A proposta será salva como rascunho. Você poderá adicionar outros itens e compartilhar na tela seguinte.
-              </p>
-            </div>
+              <div className="space-y-2">
+                <Label htmlFor="express-notes">Observações</Label>
 
-            <footer className="flex flex-col-reverse gap-3 border-t border-border px-6 py-5 sm:flex-row sm:items-center sm:justify-between">
-              <Button
-                type="button"
-                variant="ghost"
-                disabled={submitting}
-                onClick={onStandard}
-                className="cursor-pointer"
+                <Textarea
+                  id="express-notes"
+                  name="notes"
+                  maxLength={5000}
+                  placeholder="Informações importantes para a proposta"
+                  className="min-h-24 rounded-xl"
+                />
+              </div>
+            </section>
+
+            {error && (
+              <p
+                role="alert"
+                className="rounded-xl border border-destructive/30 bg-destructive/5 p-4 text-sm text-destructive"
               >
-                <FileText aria-hidden="true" className="size-4" />
-                Modo detalhado
-              </Button>
+                {error}
+              </p>
+            )}
 
-              <Button type="submit" disabled={submitting} className="min-h-11 cursor-pointer rounded-xl px-5">
-                {submitting ? (
-                  <LoaderCircle aria-hidden="true" className="size-4 animate-spin" />
-                ) : (
-                  <ArrowRight aria-hidden="true" className="size-4" />
-                )}
+            <p className="text-xs text-muted-foreground">
+              A proposta será salva como rascunho. Você poderá adicionar outros itens e compartilhar na tela seguinte.
+            </p>
+          </FormPanelBody>
 
-                {submitting ? 'Salvando...' : 'Criar orçamento'}
-              </Button>
-            </footer>
-          </fieldset>
-        </form>
-      </section>
-    </div>
+          <FormPanelFooter spread>
+            <Button
+              type="button"
+              variant="ghost"
+              disabled={submitting}
+              onClick={onStandard}
+              className="cursor-pointer"
+            >
+              <FileText aria-hidden="true" className="size-4" />
+              Modo detalhado
+            </Button>
+
+            <Button type="submit" disabled={submitting} className="min-h-11 cursor-pointer rounded-xl px-5">
+              {submitting ? (
+                <LoaderCircle aria-hidden="true" className="size-4 animate-spin" />
+              ) : (
+                <ArrowRight aria-hidden="true" className="size-4" />
+              )}
+
+              {submitting ? 'Salvando...' : 'Criar orçamento'}
+            </Button>
+          </FormPanelFooter>
+        </fieldset>
+      </form>
+    </FormPanel>
   );
 }

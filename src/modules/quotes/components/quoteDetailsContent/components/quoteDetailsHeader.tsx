@@ -1,5 +1,6 @@
 import { Check, Download, LoaderCircle, Pencil, Send, X } from 'lucide-react';
 
+import { DetailHeading } from '@/components/detailHeading';
 import { Button } from '@/components/ui/button';
 import { QuoteStatusBadge } from '@/modules/quotes/components/quoteStatusBadge';
 import type { Quote } from '@/modules/quotes/types/quote.types';
@@ -43,16 +44,12 @@ export function QuoteDetailsHeader({
   return (
     <header className="mt-6">
       <div className="flex flex-col gap-5 xl:flex-row xl:items-start xl:justify-between">
-        <div className="min-w-0">
-          <div className="flex flex-wrap items-center gap-3">
-            <h1 className="font-heading text-3xl font-semibold tracking-tight sm:text-4xl">{quote.title}</h1>
-            <QuoteStatusBadge status={quote.status} validUntil={quote.validUntil} />
-          </div>
-
-          <p className="mt-2 text-sm text-muted-foreground">
-            {quote.customerName} · versão {quote.version}
-          </p>
-        </div>
+        <DetailHeading
+          title={quote.title}
+          status={<QuoteStatusBadge status={quote.status} validUntil={quote.validUntil} />}
+        >
+          {quote.customerName} · versão {quote.version}
+        </DetailHeading>
 
         <div className="flex flex-wrap items-center gap-2">
           {approved && <QuoteWorkOrderAction organizationId={organizationId} quoteId={quote.id} />}
@@ -62,7 +59,7 @@ export function QuoteDetailsHeader({
               type="button"
               disabled={quote.items.length === 0 || sending}
               onClick={onSend}
-              className="cursor-pointer"
+              className="min-h-11 cursor-pointer"
             >
               {sending ? (
                 <LoaderCircle aria-hidden="true" className="size-4 animate-spin" />
@@ -75,7 +72,7 @@ export function QuoteDetailsHeader({
           )}
 
           {sent && !expired && (
-            <Button type="button" onClick={onApprove} className="cursor-pointer">
+            <Button type="button" onClick={onApprove} className="min-h-11 cursor-pointer">
               <Check aria-hidden="true" className="size-4" />
               Registrar aprovação
             </Button>
@@ -83,8 +80,8 @@ export function QuoteDetailsHeader({
         </div>
       </div>
 
-      <div className="mt-5 flex flex-wrap items-center gap-1 border-y border-border py-2">
-        <Button type="button" variant="ghost" disabled={downloadingPdf} onClick={onPdf} className="cursor-pointer">
+      <div className="mt-5 flex flex-wrap items-center gap-2 border-y border-border py-2">
+        <Button type="button" variant="ghost" disabled={downloadingPdf} onClick={onPdf} className="min-h-11 cursor-pointer">
           {downloadingPdf ? (
             <LoaderCircle aria-hidden="true" className="size-4 animate-spin" />
           ) : (
@@ -94,14 +91,14 @@ export function QuoteDetailsHeader({
         </Button>
 
         {draft && (
-          <Button type="button" variant="ghost" onClick={onEdit} className="cursor-pointer">
+          <Button type="button" variant="ghost" onClick={onEdit} className="min-h-11 cursor-pointer">
             <Pencil aria-hidden="true" className="size-4" />
             Editar
           </Button>
         )}
 
         {sent && !expired && (
-          <Button type="button" variant="ghost" onClick={onDecline} className="cursor-pointer">
+          <Button type="button" variant="ghost" onClick={onDecline} className="min-h-11 cursor-pointer">
             <X aria-hidden="true" className="size-4" />
             Registrar recusa
           </Button>
@@ -112,7 +109,7 @@ export function QuoteDetailsHeader({
             type="button"
             variant="ghost"
             onClick={onCancel}
-            className="ml-auto cursor-pointer text-destructive hover:bg-destructive/10 hover:text-destructive"
+            className="min-h-11 cursor-pointer text-destructive hover:bg-destructive/10 hover:text-destructive sm:ml-auto"
           >
             Cancelar orçamento
           </Button>

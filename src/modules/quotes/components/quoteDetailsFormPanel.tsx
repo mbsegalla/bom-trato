@@ -1,10 +1,11 @@
 'use client';
 
-import { LoaderCircle, X } from 'lucide-react';
+import { LoaderCircle } from 'lucide-react';
 import type { ComponentProps } from 'react';
 import { useRef, useState } from 'react';
 import { toast } from 'sonner';
 
+import { FormPanel, FormPanelBody, FormPanelFooter } from '@/components/formPanel';
 import { Button } from '@/components/ui/button';
 import { DateTimePicker } from '@/components/ui/datePicker';
 import { Input } from '@/components/ui/input';
@@ -122,180 +123,165 @@ export function QuoteDetailsFormPanel({ quote, onClose, onSaved }: QuoteDetailsF
   };
 
   return (
-    <div className="fixed inset-0 z-60 flex justify-end bg-foreground/20 backdrop-blur-sm">
-      <section className="flex h-full w-full max-w-xl flex-col border-l border-border bg-background shadow-xl">
-        <header className="flex items-start justify-between gap-4 border-b border-border px-6 py-5">
-          <div>
-            <h2 className="font-heading text-2xl font-semibold">Editar orçamento</h2>
+    <FormPanel
+      title="Editar orçamento"
+      description="Atualize as informações do rascunho."
+      submitting={submitting}
+      onClose={onClose}
+    >
 
-            <p className="mt-1 text-sm text-muted-foreground">Atualize as informações do rascunho.</p>
-          </div>
+      <form onSubmit={handleSubmit} className="flex min-h-0 min-w-0 flex-1 flex-col">
+        <fieldset disabled={submitting} className="flex min-h-0 min-w-0 flex-1 flex-col">
+          <FormPanelBody>
+            <div className="space-y-2">
+              <Label htmlFor="edit-quote-title">Título *</Label>
 
-          <Button
-            type="button"
-            variant="ghost"
-            size="icon"
-            disabled={submitting}
-            onClick={onClose}
-            className="cursor-pointer"
-          >
-            <X aria-hidden="true" className="size-5" />
-          </Button>
-        </header>
+              <Input
+                id="edit-quote-title"
+                name="title"
+                defaultValue={quote.title}
+                maxLength={150}
+                className="h-12 rounded-xl"
+              />
 
-        <form onSubmit={handleSubmit} className="flex min-h-0 flex-1 flex-col">
-          <fieldset disabled={submitting} className="flex min-h-0 flex-1 flex-col">
-            <div className="flex-1 space-y-5 overflow-y-auto px-6 py-6">
-              <div className="space-y-2">
-                <Label htmlFor="edit-quote-title">Título *</Label>
+              {fieldErrors.title && <p className="text-sm text-destructive">{fieldErrors.title}</p>}
+            </div>
+
+            <div className="space-y-2">
+              <Label htmlFor="edit-quote-valid-until">Validade</Label>
+
+              <DateTimePicker
+                id="edit-quote-valid-until"
+                name="validUntil"
+                defaultValue={formatDateTimeLocalInput(quote.validUntil)}
+                minuteStep={15}
+                clearable
+                ariaInvalid={Boolean(fieldErrors.validUntil)}
+                placeholder="Selecione a validade"
+              />
+
+              {fieldErrors.validUntil && <p className="text-sm text-destructive">{fieldErrors.validUntil}</p>}
+            </div>
+
+            <div className="space-y-2">
+              <Label htmlFor="edit-quote-discount">Desconto</Label>
+
+              <div className="relative">
+                <span className="pointer-events-none absolute top-1/2 left-3.5 -translate-y-1/2 text-sm text-muted-foreground">
+                  R$
+                </span>
 
                 <Input
-                  id="edit-quote-title"
-                  name="title"
-                  defaultValue={quote.title}
-                  maxLength={150}
-                  className="h-12 rounded-xl"
+                  id="edit-quote-discount"
+                  name="discountInCents"
+                  inputMode="decimal"
+                  defaultValue={formatBrlCurrencyInput(quote.discountInCents)}
+                  className="h-12 rounded-xl pl-11"
                 />
-
-                {fieldErrors.title && <p className="text-sm text-destructive">{fieldErrors.title}</p>}
               </div>
 
-              <div className="space-y-2">
-                <Label htmlFor="edit-quote-valid-until">Validade</Label>
-
-                <DateTimePicker
-                  id="edit-quote-valid-until"
-                  name="validUntil"
-                  defaultValue={formatDateTimeLocalInput(quote.validUntil)}
-                  minuteStep={15}
-                  clearable
-                  ariaInvalid={Boolean(fieldErrors.validUntil)}
-                  placeholder="Selecione a validade"
-                />
-
-                {fieldErrors.validUntil && <p className="text-sm text-destructive">{fieldErrors.validUntil}</p>}
-              </div>
-
-              <div className="space-y-2">
-                <Label htmlFor="edit-quote-discount">Desconto</Label>
-
-                <div className="relative">
-                  <span className="pointer-events-none absolute top-1/2 left-3.5 -translate-y-1/2 text-sm text-muted-foreground">
-                    R$
-                  </span>
-
-                  <Input
-                    id="edit-quote-discount"
-                    name="discountInCents"
-                    inputMode="decimal"
-                    defaultValue={formatBrlCurrencyInput(quote.discountInCents)}
-                    className="h-12 rounded-xl pl-11"
-                  />
-                </div>
-
-                {fieldErrors.discountInCents && (
-                  <p className="text-sm text-destructive">{fieldErrors.discountInCents}</p>
-                )}
-              </div>
-
-              <div className="space-y-3 rounded-xl border border-border bg-muted/20 p-4">
-                <div className="space-y-2">
-                  <Label htmlFor="edit-quote-payment-condition">Condição de pagamento</Label>
-
-                  <select
-                    id="edit-quote-payment-condition"
-                    name="paymentCondition"
-                    value={paymentCondition}
-                    onChange={(event) =>
-                      handlePaymentConditionChange(event.currentTarget.value as QuotePaymentCondition)
-                    }
-                    className="h-12 w-full cursor-pointer rounded-xl border border-input bg-background px-3 text-sm outline-none focus-visible:border-ring focus-visible:ring-3 focus-visible:ring-ring/50"
-                  >
-                    {quotePaymentConditionOptions.map((option) => (
-                      <option key={option.value} value={option.value}>
-                        {option.label}
-                      </option>
-                    ))}
-                  </select>
-
-                  {fieldErrors.paymentCondition && (
-                    <p className="text-sm text-destructive">{fieldErrors.paymentCondition}</p>
-                  )}
-                </div>
-
-                {paymentCondition === 'DOWN_PAYMENT_AND_BALANCE' && (
-                  <div className="space-y-2">
-                    <Label htmlFor="edit-quote-down-payment-percentage">Entrada</Label>
-
-                    <div className="relative">
-                      <Input
-                        id="edit-quote-down-payment-percentage"
-                        name="downPaymentPercentage"
-                        type="number"
-                        inputMode="numeric"
-                        min={1}
-                        max={99}
-                        value={downPaymentPercentage}
-                        onChange={(event) => setDownPaymentPercentage(event.currentTarget.value)}
-                        className="h-12 rounded-xl pr-12"
-                      />
-
-                      <span
-                        aria-hidden="true"
-                        className="pointer-events-none absolute top-1/2 right-4 -translate-y-1/2 text-sm text-muted-foreground"
-                      >
-                        %
-                      </span>
-                    </div>
-
-                    {fieldErrors.downPaymentPercentage && (
-                      <p className="text-sm text-destructive">{fieldErrors.downPaymentPercentage}</p>
-                    )}
-                  </div>
-                )}
-
-                <p className="text-sm leading-relaxed text-muted-foreground">
-                  {getQuotePaymentConditionDescription(
-                    paymentCondition,
-                    paymentCondition === 'DOWN_PAYMENT_AND_BALANCE' ? downPaymentPercentagePreview : null,
-                  )}
-                </p>
-              </div>
-
-              <div className="space-y-2">
-                <Label htmlFor="edit-quote-notes">Observações</Label>
-
-                <Textarea
-                  id="edit-quote-notes"
-                  name="notes"
-                  defaultValue={quote.notes ?? ''}
-                  maxLength={5000}
-                  className="min-h-36 rounded-xl"
-                />
-
-                {fieldErrors.notes && <p className="text-sm text-destructive">{fieldErrors.notes}</p>}
-              </div>
-
-              {error && (
-                <p className="rounded-xl border border-destructive/30 bg-destructive/5 p-4 text-sm text-destructive">
-                  {error}
-                </p>
+              {fieldErrors.discountInCents && (
+                <p className="text-sm text-destructive">{fieldErrors.discountInCents}</p>
               )}
             </div>
 
-            <footer className="flex justify-end gap-3 border-t border-border px-6 py-5">
-              <Button type="button" variant="outline" onClick={onClose} className="cursor-pointer">
-                Cancelar
-              </Button>
+            <div className="space-y-3 rounded-xl border border-border bg-muted/20 p-4">
+              <div className="space-y-2">
+                <Label htmlFor="edit-quote-payment-condition">Condição de pagamento</Label>
 
-              <Button type="submit" disabled={submitting} className="cursor-pointer">
-                {submitting && <LoaderCircle aria-hidden="true" className="size-4 animate-spin" />}
-                Salvar alterações
-              </Button>
-            </footer>
-          </fieldset>
-        </form>
-      </section>
-    </div>
+                <select
+                  id="edit-quote-payment-condition"
+                  name="paymentCondition"
+                  value={paymentCondition}
+                  onChange={(event) =>
+                    handlePaymentConditionChange(event.currentTarget.value as QuotePaymentCondition)
+                  }
+                  className="h-12 w-full cursor-pointer rounded-xl border border-input bg-background px-3 text-sm outline-none focus-visible:border-ring focus-visible:ring-3 focus-visible:ring-ring/50"
+                >
+                  {quotePaymentConditionOptions.map((option) => (
+                    <option key={option.value} value={option.value}>
+                      {option.label}
+                    </option>
+                  ))}
+                </select>
+
+                {fieldErrors.paymentCondition && (
+                  <p className="text-sm text-destructive">{fieldErrors.paymentCondition}</p>
+                )}
+              </div>
+
+              {paymentCondition === 'DOWN_PAYMENT_AND_BALANCE' && (
+                <div className="space-y-2">
+                  <Label htmlFor="edit-quote-down-payment-percentage">Entrada</Label>
+
+                  <div className="relative">
+                    <Input
+                      id="edit-quote-down-payment-percentage"
+                      name="downPaymentPercentage"
+                      type="number"
+                      inputMode="numeric"
+                      min={1}
+                      max={99}
+                      value={downPaymentPercentage}
+                      onChange={(event) => setDownPaymentPercentage(event.currentTarget.value)}
+                      className="h-12 rounded-xl pr-12"
+                    />
+
+                    <span
+                      aria-hidden="true"
+                      className="pointer-events-none absolute top-1/2 right-4 -translate-y-1/2 text-sm text-muted-foreground"
+                    >
+                      %
+                    </span>
+                  </div>
+
+                  {fieldErrors.downPaymentPercentage && (
+                    <p className="text-sm text-destructive">{fieldErrors.downPaymentPercentage}</p>
+                  )}
+                </div>
+              )}
+
+              <p className="text-sm leading-relaxed text-muted-foreground">
+                {getQuotePaymentConditionDescription(
+                  paymentCondition,
+                  paymentCondition === 'DOWN_PAYMENT_AND_BALANCE' ? downPaymentPercentagePreview : null,
+                )}
+              </p>
+            </div>
+
+            <div className="space-y-2">
+              <Label htmlFor="edit-quote-notes">Observações</Label>
+
+              <Textarea
+                id="edit-quote-notes"
+                name="notes"
+                defaultValue={quote.notes ?? ''}
+                maxLength={5000}
+                className="min-h-36 rounded-xl"
+              />
+
+              {fieldErrors.notes && <p className="text-sm text-destructive">{fieldErrors.notes}</p>}
+            </div>
+
+            {error && (
+              <p className="rounded-xl border border-destructive/30 bg-destructive/5 p-4 text-sm text-destructive">
+                {error}
+              </p>
+            )}
+          </FormPanelBody>
+
+          <FormPanelFooter>
+            <Button type="button" variant="outline" disabled={submitting} onClick={onClose} className="cursor-pointer">
+              Cancelar
+            </Button>
+
+            <Button type="submit" disabled={submitting} className="cursor-pointer">
+              {submitting && <LoaderCircle aria-hidden="true" className="size-4 animate-spin" />}
+              Salvar alterações
+            </Button>
+          </FormPanelFooter>
+        </fieldset>
+      </form>
+    </FormPanel>
   );
 }
