@@ -1,31 +1,34 @@
 import type { ScheduleData } from '../../../types/schedule.types';
 
 export function ScheduleSummary({ data }: { data: ScheduleData }) {
-  const scheduledCount = data.items.filter((item) => item.status === 'SCHEDULED').length;
-  const inProgressCount = data.items.filter((item) => item.status === 'IN_PROGRESS').length;
-  const lateCount = data.items.filter((item) => item.late).length;
+  const metrics = [
+    { label: 'No período', value: data.items.length, color: '' },
+    {
+      label: 'Agendados',
+      value: data.items.filter((item) => item.status === 'SCHEDULED').length,
+      color: 'text-primary',
+    },
+    {
+      label: 'Em andamento',
+      value: data.items.filter((item) => item.status === 'IN_PROGRESS').length,
+      color: 'text-success',
+    },
+    { label: 'Atrasados', value: data.items.filter((item) => item.late).length, color: 'text-warning' },
+  ];
 
   return (
-    <section className="grid border-y border-border sm:grid-cols-2 xl:grid-cols-4">
-      <div className="py-5 sm:pr-5">
-        <p className="text-sm text-muted-foreground">No período</p>
-        <p className="mt-1 text-2xl font-semibold">{data.items.length}</p>
-      </div>
+    <section aria-label="Resumo da agenda" className="overflow-hidden rounded-xl border border-border bg-border">
+      <dl className="grid grid-cols-2 gap-px xl:grid-cols-4">
+        {metrics.map((metric) => (
+          <div key={metric.label} className="min-w-0 bg-card p-4 sm:p-5">
+            <dt className="text-sm text-muted-foreground">{metric.label}</dt>
 
-      <div className="border-t border-border py-5 sm:border-t-0 sm:border-l sm:pl-5 xl:px-5">
-        <p className="text-sm text-muted-foreground">Agendados</p>
-        <p className="mt-1 text-2xl font-semibold text-primary">{scheduledCount}</p>
-      </div>
-
-      <div className="border-t border-border py-5 xl:border-t-0 xl:border-l xl:px-5">
-        <p className="text-sm text-muted-foreground">Em andamento</p>
-        <p className="mt-1 text-2xl font-semibold text-success">{inProgressCount}</p>
-      </div>
-
-      <div className="border-t border-border py-5 xl:border-t-0 xl:border-l xl:pl-5">
-        <p className="text-sm text-muted-foreground">Atrasados</p>
-        <p className="mt-1 text-2xl font-semibold text-warning">{lateCount}</p>
-      </div>
+            <dd className={`mt-2 text-xl font-semibold tabular-nums sm:text-2xl ${metric.color}`}>
+              {metric.value}
+            </dd>
+          </div>
+        ))}
+      </dl>
     </section>
   );
 }

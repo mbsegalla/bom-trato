@@ -31,8 +31,8 @@ export function ScheduleFilters({
   const filtered = assignedToId !== 'ALL' || status !== 'ALL' || late !== 'ALL';
 
   return (
-    <div className="flex flex-col gap-3 lg:flex-row lg:items-end">
-      <div className="flex-1">
+    <div className="grid gap-3 sm:grid-cols-2 xl:grid-cols-[repeat(3,minmax(0,1fr))_auto] xl:items-end">
+      <div className="min-w-0">
         <label htmlFor="schedule-assignee" className="mb-2 block text-xs font-medium text-muted-foreground">
           Responsável
         </label>
@@ -40,7 +40,7 @@ export function ScheduleFilters({
           id="schedule-assignee"
           value={assignedToId}
           onChange={(event) => onAssignedToChange(event.target.value)}
-          className="h-10 w-full cursor-pointer rounded-lg border border-input bg-background px-3 text-sm outline-none focus-visible:border-ring focus-visible:ring-3 focus-visible:ring-ring/50"
+          className="h-11 w-full min-w-0 cursor-pointer rounded-lg border border-input bg-background px-3 text-sm outline-none focus-visible:border-ring focus-visible:ring-3 focus-visible:ring-ring/50"
         >
           <option value="ALL">Todos os responsáveis</option>
           {members.map((member) => (
@@ -51,7 +51,7 @@ export function ScheduleFilters({
         </select>
       </div>
 
-      <div className="flex-1">
+      <div className="min-w-0">
         <label htmlFor="schedule-status" className="mb-2 block text-xs font-medium text-muted-foreground">
           Status
         </label>
@@ -59,7 +59,7 @@ export function ScheduleFilters({
           id="schedule-status"
           value={status}
           onChange={(event) => onStatusChange(event.target.value as ScheduleStatusFilter)}
-          className="h-10 w-full cursor-pointer rounded-lg border border-input bg-background px-3 text-sm outline-none focus-visible:border-ring focus-visible:ring-3 focus-visible:ring-ring/50"
+          className="h-11 w-full min-w-0 cursor-pointer rounded-lg border border-input bg-background px-3 text-sm outline-none focus-visible:border-ring focus-visible:ring-3 focus-visible:ring-ring/50"
         >
           <option value="ALL">Todos os status</option>
           <option value="SCHEDULED">Agendados</option>
@@ -67,7 +67,7 @@ export function ScheduleFilters({
         </select>
       </div>
 
-      <div className="flex-1">
+      <div className="min-w-0">
         <label htmlFor="schedule-late" className="mb-2 block text-xs font-medium text-muted-foreground">
           Situação
         </label>
@@ -75,7 +75,7 @@ export function ScheduleFilters({
           id="schedule-late"
           value={late}
           onChange={(event) => onLateChange(event.target.value as ScheduleLateFilter)}
-          className="h-10 w-full cursor-pointer rounded-lg border border-input bg-background px-3 text-sm outline-none focus-visible:border-ring focus-visible:ring-3 focus-visible:ring-ring/50"
+          className="h-11 w-full min-w-0 cursor-pointer rounded-lg border border-input bg-background px-3 text-sm outline-none focus-visible:border-ring focus-visible:ring-3 focus-visible:ring-ring/50"
         >
           <option value="ALL">Todos</option>
           <option value="LATE">Somente atrasados</option>
@@ -83,7 +83,7 @@ export function ScheduleFilters({
         </select>
       </div>
 
-      <Button type="button" variant="ghost" disabled={!filtered} onClick={onClear} className="h-10 cursor-pointer">
+      <Button type="button" variant="ghost" disabled={!filtered} onClick={onClear} className="min-h-11 cursor-pointer">
         <FilterX aria-hidden="true" className="size-4" />
         Limpar
       </Button>

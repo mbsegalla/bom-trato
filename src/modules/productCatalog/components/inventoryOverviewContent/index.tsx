@@ -6,6 +6,7 @@ import { useRouter } from 'next/navigation';
 import { useEffect, useState } from 'react';
 
 import { ListPagination } from '@/components/listPagination';
+import { ResponsiveTable } from '@/components/responsiveTable';
 import { Button } from '@/components/ui/button';
 import { useApp } from '@/modules/app/components/appProvider';
 import { SessionError } from '@/modules/auth/services/session.service';
@@ -105,7 +106,7 @@ function OrganizationInventoryOverview({ organizationId }: { organizationId: str
 
       {data && (
         <>
-          <section className="mt-8 rounded-2xl border border-border bg-card p-5">
+          <section className="mt-8 min-w-0 rounded-xl border border-border bg-card p-4 sm:p-5">
             <h2 className="font-heading text-xl font-semibold">Posição de estoque</h2>
             <dl className="mt-5 grid gap-6 sm:grid-cols-2 xl:grid-cols-3">
               <div>
@@ -130,7 +131,7 @@ function OrganizationInventoryOverview({ organizationId }: { organizationId: str
               </div>
               <div>
                 <dt className="text-sm text-muted-foreground">Valor estimado em estoque</dt>
-                <dd className="mt-1 text-xl font-semibold break-words">
+                <dd className="mt-1 text-xl font-semibold wrap-anywhere tabular-nums">
                   {formatInventoryCents(data.summary.currentCostInCents)}
                 </dd>
               </div>
@@ -141,7 +142,7 @@ function OrganizationInventoryOverview({ organizationId }: { organizationId: str
             </p>
           </section>
 
-          <section className="mt-6 rounded-2xl border border-border bg-card p-5">
+          <section className="mt-6 min-w-0 rounded-xl border border-border bg-card p-4 sm:p-5">
             <h2 className="font-heading text-xl font-semibold">Resultado parcial dos materiais</h2>
             <p className="mt-1 text-sm text-muted-foreground">
               Últimos 30 dias · {data.profitability.completedOrders} ordens de serviço concluídas.
@@ -167,7 +168,7 @@ function OrganizationInventoryOverview({ organizationId }: { organizationId: str
               ].map((metric) => (
                 <div key={metric.label}>
                   <dt className="text-sm text-muted-foreground">{metric.label}</dt>
-                  <dd className="mt-1 text-xl font-semibold break-words">{metric.value}</dd>
+                  <dd className="mt-1 text-xl font-semibold wrap-anywhere tabular-nums">{metric.value}</dd>
                 </div>
               ))}
             </dl>
@@ -183,7 +184,7 @@ function OrganizationInventoryOverview({ organizationId }: { organizationId: str
       <section className="mt-8">
         <div className="flex flex-wrap items-center justify-between gap-3">
           <h2 className="font-heading text-xl font-semibold">Produtos e reposição</h2>
-          <Button type="button" variant="outline" onClick={() => setRevision((value) => value + 1)}>
+          <Button type="button" variant="outline" className="min-h-11" onClick={() => setRevision((value) => value + 1)}>
             Atualizar
           </Button>
         </div>
@@ -194,6 +195,7 @@ function OrganizationInventoryOverview({ organizationId }: { organizationId: str
               type="button"
               variant={filter === option.value ? 'default' : 'outline'}
               aria-pressed={filter === option.value}
+              className="min-h-11"
               onClick={() => {
                 setFilter(option.value);
                 setPage(1);
@@ -210,38 +212,41 @@ function OrganizationInventoryOverview({ organizationId }: { organizationId: str
                 Nenhum produto encontrado para este filtro.
               </p>
             ) : (
-              <div className="mt-4 overflow-x-auto">
-                <table className="w-full min-w-180 border-collapse text-sm">
-                  <thead>
-                    <tr className="border-b border-border bg-muted/30 text-xs text-muted-foreground">
-                      <th className="px-4 py-3 text-left">Produto</th>
-                      <th className="px-4 py-3 text-left">Unidade</th>
-                      <th className="px-4 py-3 text-right">Saldo</th>
-                      <th className="px-4 py-3 text-right">Mínimo</th>
-                      <th className="px-4 py-3 text-left">Situação</th>
-                    </tr>
-                  </thead>
-                  <tbody className="divide-y divide-border">
-                    {data.items.map((item) => (
-                      <tr key={item.productId}>
-                        <td className="px-4 py-3">
-                          <Link href={`/products-catalog/${item.productId}`} className="font-medium hover:underline">
-                            {item.name}
-                          </Link>
-                          {item.sku && <p className="text-xs text-muted-foreground">SKU: {item.sku}</p>}
-                        </td>
-                        <td className="px-4 py-3">{getProductUnitLabel(item.unit)}</td>
-                        <td className="px-4 py-3 text-right">
-                          {item.enabled ? formatQuantity(item.balanceInThousandths) : '—'}
-                        </td>
-                        <td className="px-4 py-3 text-right">
-                          {item.enabled ? formatQuantity(item.minimumInThousandths) : '—'}
-                        </td>
-                        <td className="px-4 py-3">{getInventoryOverviewStatus(item)}</td>
+              <div className="mt-4 min-w-0">
+                <ResponsiveTable label="Estoque">
+                  <table className="w-full min-w-180 border-collapse text-sm">
+                    <caption className="sr-only">Estoque</caption>
+                    <thead>
+                      <tr className="border-b border-border bg-muted/30 text-xs text-muted-foreground">
+                        <th scope="col" className="px-4 py-3 text-left">Produto</th>
+                        <th scope="col" className="px-4 py-3 text-left">Unidade</th>
+                        <th scope="col" className="px-4 py-3 text-right tabular-nums">Saldo</th>
+                        <th scope="col" className="px-4 py-3 text-right tabular-nums">Mínimo</th>
+                        <th scope="col" className="px-4 py-3 text-left">Situação</th>
                       </tr>
-                    ))}
-                  </tbody>
-                </table>
+                    </thead>
+                    <tbody className="divide-y divide-border">
+                      {data.items.map((item) => (
+                        <tr key={item.productId}>
+                          <td className="px-4 py-3">
+                            <Link href={`/products-catalog/${item.productId}`} className="font-medium hover:underline">
+                              {item.name}
+                            </Link>
+                            {item.sku && <p className="text-xs text-muted-foreground">SKU: {item.sku}</p>}
+                          </td>
+                          <td className="px-4 py-3">{getProductUnitLabel(item.unit)}</td>
+                          <td className="px-4 py-3 text-right tabular-nums">
+                            {item.enabled ? formatQuantity(item.balanceInThousandths) : '—'}
+                          </td>
+                          <td className="px-4 py-3 text-right tabular-nums">
+                            {item.enabled ? formatQuantity(item.minimumInThousandths) : '—'}
+                          </td>
+                          <td className="px-4 py-3">{getInventoryOverviewStatus(item)}</td>
+                        </tr>
+                      ))}
+                    </tbody>
+                  </table>
+                </ResponsiveTable>
               </div>
             )}
             <ListPagination

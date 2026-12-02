@@ -7,7 +7,7 @@ export function AutomationSettingsSkeleton() {
         Carregando automações...
       </span>
 
-      <section aria-hidden="true" className="rounded-2xl border border-border bg-card p-6 shadow-sm">
+      <section aria-hidden="true" className="min-w-0 rounded-xl border border-border bg-card p-4 sm:p-6">
         <div className="flex items-start gap-3">
           <Skeleton className="size-11 shrink-0 rounded-xl motion-reduce:animate-none" />
 
@@ -19,9 +19,9 @@ export function AutomationSettingsSkeleton() {
 
         <div className="mt-6 divide-y divide-border">
           {Array.from({ length: 4 }, (_, index) => (
-            <div key={index} className="flex items-start justify-between gap-5 py-5">
+            <div key={index} className="flex items-start justify-between gap-3 py-4 sm:gap-5">
               <div className="flex min-w-0 flex-1 items-start gap-3">
-                <Skeleton className="mt-0.5 size-9 shrink-0 rounded-xl motion-reduce:animate-none" />
+                <Skeleton className="mt-0.5 hidden size-9 shrink-0 rounded-xl sm:block motion-reduce:animate-none" />
 
                 <div className="min-w-0 flex-1">
                   <Skeleton className="h-4 w-64 max-w-full motion-reduce:animate-none" />
@@ -30,7 +30,7 @@ export function AutomationSettingsSkeleton() {
                 </div>
               </div>
 
-              <Skeleton className="mt-1 h-6 w-11 shrink-0 rounded-full motion-reduce:animate-none" />
+              <Skeleton className="mt-2 h-6 w-11 shrink-0 rounded-full motion-reduce:animate-none" />
             </div>
           ))}
         </div>
@@ -38,7 +38,7 @@ export function AutomationSettingsSkeleton() {
         <Skeleton className="mt-6 ml-auto h-11 w-40 rounded-xl motion-reduce:animate-none" />
       </section>
 
-      <section aria-hidden="true" className="rounded-2xl border border-border bg-card p-6 shadow-sm">
+      <section aria-hidden="true" className="min-w-0 rounded-xl border border-border bg-card p-4 sm:p-6">
         <div className="flex items-center gap-2">
           <Skeleton className="size-5 rounded-md motion-reduce:animate-none" />
           <Skeleton className="h-6 w-52 motion-reduce:animate-none" />

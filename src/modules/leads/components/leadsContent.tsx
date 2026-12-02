@@ -1,16 +1,15 @@
 'use client';
 
-import { ArrowRight, Search } from 'lucide-react';
+import { ArrowRight } from 'lucide-react';
 import Link from 'next/link';
 import { useRouter } from 'next/navigation';
 import type { ComponentProps } from 'react';
 import { useEffect, useState } from 'react';
 
 import { ListPagination } from '@/components/listPagination';
+import { ListSearchToolbar } from '@/components/listSearchToolbar';
+import { ResponsiveTable } from '@/components/responsiveTable';
 import { ListContentSkeleton } from '@/components/skeletons/dataLoadingSkeletons';
-import { Button } from '@/components/ui/button';
-import { Input } from '@/components/ui/input';
-import { TabButton } from '@/components/ui/tabButton';
 import { cn } from '@/lib/utils';
 import { useApp } from '@/modules/app/components/appProvider';
 import { SessionError } from '@/modules/auth/services/session.service';
@@ -129,55 +128,20 @@ function OrganizationLeadsContent({ organizationId }: { organizationId: string }
       </div>
 
       <section className="mt-8">
-        <div className="flex flex-col gap-5 border-y border-border py-4 xl:flex-row xl:items-center xl:justify-between">
-          <form onSubmit={handleSearch} className="flex w-full max-w-xl gap-2">
-            <div className="relative flex-1">
-              <Search
-                aria-hidden="true"
-                className="pointer-events-none absolute top-1/2 left-3 size-4 -translate-y-1/2 text-muted-foreground"
-              />
-
-              <Input
-                type="search"
-                value={searchDraft}
-                onChange={(event) => setSearchDraft(event.currentTarget.value)}
-                placeholder="Buscar por nome, contato ou serviço..."
-                className="h-10 pl-9"
-              />
-            </div>
-
-            <Button type="submit" variant="outline" className="h-10 cursor-pointer">
-              Buscar
-            </Button>
-          </form>
-
-          <div role="group" aria-label="Status das oportunidades" className="flex flex-wrap gap-x-5 gap-y-2">
-            {statuses.map((item) => (
-              <TabButton
-                key={item.value}
-                type="button"
-                size="sm"
-                active={status === item.value}
-                aria-pressed={status === item.value}
-                onClick={() => handleStatusChange(item.value)}
-              >
-                {item.label}
-              </TabButton>
-            ))}
-          </div>
-        </div>
-
-        {search && (
-          <div className="flex items-center gap-2 border-b border-border py-3 text-sm text-muted-foreground">
-            <span>
-              Resultados para <strong className="font-medium text-foreground">“{search}”</strong>
-            </span>
-
-            <Button type="button" variant="link" size="sm" onClick={clearSearch} className="h-auto cursor-pointer p-0">
-              Limpar busca
-            </Button>
-          </div>
-        )}
+        <ListSearchToolbar
+          searchLabel="Buscar oportunidades"
+          statusLabel="Status das oportunidades"
+          placeholder="Buscar por nome, contato ou serviço..."
+          maxSearchLength={null}
+          searchDraft={searchDraft}
+          search={search}
+          status={status}
+          statuses={statuses}
+          onSearchDraftChange={setSearchDraft}
+          onSubmitSearch={handleSearch}
+          onClearSearch={clearSearch}
+          onStatusChange={handleStatusChange}
+        />
 
         {error ? (
           <div className="border-b border-border py-10 text-center">
@@ -199,15 +163,16 @@ function OrganizationLeadsContent({ organizationId }: { organizationId: string }
           </div>
         ) : (
           <>
-            <div className="overflow-x-auto">
+            <ResponsiveTable label="Oportunidades">
               <table className="w-full min-w-190 border-collapse">
+                <caption className="sr-only">Oportunidades</caption>
                 <thead>
                   <tr className="border-b border-border bg-muted/30 text-left text-xs font-medium text-muted-foreground">
-                    <th className="px-5 py-3">Contato</th>
-                    <th className="px-5 py-3">Serviço</th>
-                    <th className="px-5 py-3">Status</th>
-                    <th className="px-5 py-3">Recebida em</th>
-                    <th className="w-14 px-5 py-3">
+                    <th scope="col" className="px-3 py-3 sm:px-4">Contato</th>
+                    <th scope="col" className="px-3 py-3 sm:px-4">Serviço</th>
+                    <th scope="col" className="px-3 py-3 sm:px-4">Status</th>
+                    <th scope="col" className="px-3 py-3 sm:px-4">Recebida em</th>
+                    <th scope="col" className="w-14 px-3 py-3 sm:px-4">
                       <span className="sr-only">Abrir</span>
                     </th>
                   </tr>
@@ -216,7 +181,7 @@ function OrganizationLeadsContent({ organizationId }: { organizationId: string }
                 <tbody className="divide-y divide-border">
                   {data.items.map((lead) => (
                     <tr key={lead.id} className="transition-colors hover:bg-muted/30">
-                      <td className="px-5 py-3.5">
+                      <td className="px-3 py-3 sm:px-4">
                         <Link href={`/leads/${lead.id}`} className="font-medium hover:text-primary hover:underline">
                           {lead.name}
                         </Link>
@@ -224,11 +189,11 @@ function OrganizationLeadsContent({ organizationId }: { organizationId: string }
                         <p className="mt-1 text-xs text-muted-foreground">{lead.email ?? lead.phone}</p>
                       </td>
 
-                      <td className="px-5 py-3.5 text-sm text-muted-foreground">
+                      <td className="px-3 py-3 sm:px-4 text-sm text-muted-foreground">
                         {lead.requestedServiceName ?? 'Não informado'}
                       </td>
 
-                      <td className="px-5 py-3.5">
+                      <td className="px-3 py-3 sm:px-4">
                         <span
                           className={cn(
                             'inline-flex rounded-full px-3 py-1 text-xs font-medium',
@@ -239,13 +204,13 @@ function OrganizationLeadsContent({ organizationId }: { organizationId: string }
                         </span>
                       </td>
 
-                      <td className="px-5 py-3.5 text-sm text-muted-foreground">{formatDate(lead.createdAt)}</td>
+                      <td className="px-3 py-3 sm:px-4 text-sm text-muted-foreground">{formatDate(lead.createdAt)}</td>
 
-                      <td className="px-5 py-3.5 text-right">
+                      <td className="px-3 py-3 sm:px-4 text-right">
                         <Link
                           href={`/leads/${lead.id}`}
                           aria-label={`Abrir oportunidade de ${lead.name}`}
-                          className="inline-flex size-8 items-center justify-center rounded-lg text-muted-foreground transition-colors hover:bg-muted hover:text-foreground"
+                          className="inline-flex size-11 items-center justify-center rounded-lg text-muted-foreground transition-colors hover:bg-muted hover:text-foreground"
                         >
                           <ArrowRight aria-hidden="true" className="size-4" />
                         </Link>
@@ -254,7 +219,7 @@ function OrganizationLeadsContent({ organizationId }: { organizationId: string }
                   ))}
                 </tbody>
               </table>
-            </div>
+            </ResponsiveTable>
 
             <ListPagination
               page={data.page}

@@ -47,8 +47,8 @@ export function MemberList({ organizationId, currentUserId, members, isOwner, on
   }
 
   return (
-    <section className="overflow-hidden rounded-2xl border border-border bg-card shadow-sm">
-      <header className="border-b border-border p-6">
+    <section className="min-w-0 rounded-xl border border-border bg-card">
+      <header className="border-b border-border p-4 sm:p-6">
         <h2 className="font-heading text-xl font-semibold">Membros</h2>
         <p className="mt-1 text-sm text-muted-foreground">Pessoas que atualmente têm acesso a este negócio.</p>
       </header>
@@ -65,38 +65,38 @@ export function MemberList({ organizationId, currentUserId, members, isOwner, on
       <div className="divide-y divide-border">
         {members.map((member) => {
           const current = member.userId === currentUserId;
-          const isMemberOWner = member.role === 'OWNER';
+          const isMemberOwner = member.role === 'OWNER';
 
           return (
-            <div key={member.id} className="flex flex-col gap-4 p-5 sm:flex-row sm:items-center sm:justify-between">
-              <div className="flex items-center gap-3">
+            <div key={member.id} className="flex flex-col gap-3 p-4 sm:flex-row sm:p-5 sm:items-center sm:justify-between">
+              <div className="flex min-w-0 items-center gap-3">
                 <div className="flex size-11 shrink-0 items-center justify-center rounded-full bg-brand-muted text-primary">
-                  {isMemberOWner ? (
+                  {isMemberOwner ? (
                     <ShieldCheck aria-hidden="true" className="size-5" />
                   ) : (
                     <UserRound aria-hidden="true" className="size-5" />
                   )}
                 </div>
 
-                <div>
+                <div className="min-w-0">
                   <div className="flex flex-wrap items-center gap-2">
-                    <p className="font-medium">{member.user.name}</p>
+                    <p className="font-medium wrap-anywhere">{member.user.name}</p>
                     {current && <span className="text-xs text-muted-foreground">Você</span>}
                   </div>
 
                   <p className="mt-1 text-sm text-muted-foreground">
-                    {isOwner ? 'Administrador' : 'Membro'} · desde {formatDate(member.createdAt)}
+                    {isMemberOwner ? 'Administrador' : 'Membro'} · desde {formatDate(member.createdAt)}
                   </p>
                 </div>
               </div>
 
-              {isOwner && !isMemberOWner && (
+              {isOwner && !isMemberOwner && (
                 <Button
                   type="button"
                   variant="ghost"
                   size="sm"
                   onClick={() => openRemoveConfirmation(member)}
-                  className="cursor-pointer text-destructive hover:text-destructive"
+                  className="min-h-11 cursor-pointer self-start text-destructive hover:text-destructive sm:self-center"
                 >
                   <Trash2 aria-hidden="true" className="size-4" />
                   Remover

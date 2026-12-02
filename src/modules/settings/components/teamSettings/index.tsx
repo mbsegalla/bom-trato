@@ -157,11 +157,11 @@ function OrganizationTeamSettings({ organizationId, isOwner, currentUserId }: Or
         </p>
       )}
 
-      <section className="rounded-2xl border border-border bg-card p-6 shadow-sm">
+      <section className="min-w-0 rounded-xl border border-border bg-card p-4 sm:p-6">
         <div className="flex flex-col gap-5 sm:flex-row sm:items-start sm:justify-between">
           <div>
             <div className="flex items-center gap-3">
-              <div className="flex size-10 items-center justify-center rounded-xl bg-brand-muted text-primary">
+              <div className="flex size-10 shrink-0 items-center justify-center rounded-xl bg-brand-muted text-primary">
                 <Users aria-hidden="true" className="size-5" />
               </div>
 
@@ -176,7 +176,7 @@ function OrganizationTeamSettings({ organizationId, isOwner, currentUserId }: Or
           </div>
 
           {isOwner && (
-            <Button type="button" disabled={!entitlements.canAddMember} onClick={openInvite} className="cursor-pointer">
+            <Button type="button" disabled={!entitlements.canAddMember} onClick={openInvite} className="min-h-11 cursor-pointer">
               <Plus aria-hidden="true" className="size-4" />
               Convidar membro
             </Button>
@@ -194,7 +194,7 @@ function OrganizationTeamSettings({ organizationId, isOwner, currentUserId }: Or
               className="h-2 overflow-hidden rounded-full bg-muted"
             >
               <div
-                className="h-full rounded-full bg-primary transition-[width]"
+                className="h-full rounded-full bg-primary motion-safe:transition-[width]"
                 style={{ width: `${usagePercentage}%` }}
               />
             </div>

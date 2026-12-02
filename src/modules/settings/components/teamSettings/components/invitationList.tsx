@@ -67,8 +67,8 @@ export function InvitationList({ organizationId, invitations, onChanged }: Invit
   }
 
   return (
-    <section className="overflow-hidden rounded-2xl border border-border bg-card shadow-sm">
-      <header className="border-b border-border p-6">
+    <section className="min-w-0 rounded-xl border border-border bg-card">
+      <header className="border-b border-border p-4 sm:p-6">
         <h2 className="font-heading text-xl font-semibold">Convites</h2>
         <p className="mt-1 text-sm text-muted-foreground">Acompanhe quem foi convidado para fazer parte da equipe.</p>
       </header>
@@ -99,11 +99,11 @@ export function InvitationList({ organizationId, invitations, onChanged }: Invit
             return (
               <div
                 key={invitation.id}
-                className="flex flex-col gap-4 p-5 lg:flex-row lg:items-center lg:justify-between"
+                className="flex flex-col gap-3 p-4 sm:p-5 lg:flex-row lg:items-center lg:justify-between"
               >
                 <div className="min-w-0">
                   <div className="flex flex-wrap items-center gap-3">
-                    <p className="truncate font-medium">{invitation.email}</p>
+                    <p className="min-w-0 font-medium wrap-anywhere">{invitation.email}</p>
                     <InvitationStatusBadge status={invitation.status} />
                   </div>
                   <p className="mt-2 text-xs text-muted-foreground">
@@ -129,7 +129,7 @@ export function InvitationList({ organizationId, invitations, onChanged }: Invit
                         size="sm"
                         disabled={loading}
                         onClick={() => void handleResend(invitation)}
-                        className="cursor-pointer"
+                        className="min-h-11 cursor-pointer"
                       >
                         {loading ? (
                           <LoaderCircle aria-hidden="true" className="size-4 animate-spin" />
@@ -146,7 +146,7 @@ export function InvitationList({ organizationId, invitations, onChanged }: Invit
                         size="sm"
                         disabled={loading}
                         onClick={() => setAction({ kind: 'REVOKE', invitation })}
-                        className="cursor-pointer text-destructive hover:text-destructive"
+                        className="min-h-11 cursor-pointer text-destructive hover:text-destructive"
                       >
                         <Trash2 aria-hidden="true" className="size-4" />
                         Revogar
