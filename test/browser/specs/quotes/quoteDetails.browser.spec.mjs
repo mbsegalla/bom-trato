@@ -88,7 +88,15 @@ test('requires confirmation before approval and stops offering draft or decision
 
   const confirmation = main.getByRole('alertdialog', { name: 'Registrar aprovação?' });
 
+  await expect(confirmation).toHaveAccessibleDescription(/\S/);
+  await expect(confirmation.getByRole('button', { name: 'Cancelar', exact: true })).toBeInViewport();
+  await expect(confirmation.getByRole('button', { name: 'Registrar aprovação', exact: true })).toBeInViewport();
   await confirmation.getByRole('button', { name: 'Cancelar', exact: true }).click();
+  await expect(confirmation).toBeHidden();
+  expect(api.calls.filter((call) => call.path === quoteRoute + '/approve')).toHaveLength(0);
+
+  await approve.click();
+  await confirmation.getByRole('button', { name: 'Fechar', exact: true }).click();
   await expect(confirmation).toBeHidden();
   expect(api.calls.filter((call) => call.path === quoteRoute + '/approve')).toHaveLength(0);
 

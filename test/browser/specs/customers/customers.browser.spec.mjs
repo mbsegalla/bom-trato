@@ -74,6 +74,14 @@ test('validates a customer before submitting, saves normalized fields and refres
 
   const dialog = page.getByRole('dialog', { name: 'Novo cliente' });
 
+  await expect(dialog).toHaveAccessibleDescription('Cadastre as informações principais para começar.');
+  await expect(dialog.getByRole('button', { name: 'Fechar', exact: true })).toBeInViewport();
+  await expect(dialog.getByRole('button', { name: 'Cadastrar cliente', exact: true })).toBeInViewport();
+
+  await dialog.getByLabel('Observações', { exact: true }).scrollIntoViewIfNeeded();
+  await expect(dialog.getByRole('button', { name: 'Cancelar', exact: true })).toBeInViewport();
+  await expect(dialog.getByRole('button', { name: 'Cadastrar cliente', exact: true })).toBeInViewport();
+
   await dialog.getByLabel('Nome *', { exact: true }).fill('A');
   await dialog.getByLabel('Telefone *', { exact: true }).fill('34999991234');
   await dialog.getByRole('button', { name: 'Cadastrar cliente' }).click();
