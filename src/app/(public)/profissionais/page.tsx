@@ -1,33 +1,35 @@
-import { ArrowLeft, ArrowRight, Search } from 'lucide-react';
+import { ArrowLeft, ArrowRight, MapPin, Search } from 'lucide-react';
 import type { Metadata } from 'next';
 import Link from 'next/link';
 
+import { MarketingFooter } from '@/modules/marketing/components/marketingFooter';
 import { MarketingHeader } from '@/modules/marketing/components/marketingHeader';
 import { ProfessionalCard } from '@/modules/publicProfiles/components/professionalCard';
+import {
+  canAdvanceDirectoryPage,
+  directoryStates,
+  hasDirectoryFilters,
+  parsePublicDirectoryQuery,
+  publicDirectoryHref,
+  type PublicDirectorySearchParams,
+} from '@/modules/publicProfiles/helpers/publicDirectoryQuery.helper';
 import { getPublicProfessionals } from '@/modules/publicProfiles/services/publicDirectory.service';
 
+interface ProfessionalsPageProps {
+  searchParams: Promise<PublicDirectorySearchParams>;
+}
+
 export async function generateMetadata({ searchParams }: ProfessionalsPageProps): Promise<Metadata> {
-  const params = await searchParams;
-
-  const search = single(params.search).trim();
-  const city = single(params.city).trim();
-  const page = Math.max(1, Number(single(params.page)) || 1);
-
-  const filtered = Boolean(search || city || page > 1);
-
+  const query = parsePublicDirectoryQuery(await searchParams);
+  const filtered = hasDirectoryFilters(query) || query.page > 1;
   const description =
     'Encontre profissionais e prestadores de serviços, veja avaliações e solicite orçamento pelo Bom Trato.';
 
   return {
     title: 'Profissionais',
     description,
-    alternates: {
-      canonical: '/profissionais',
-    },
-    robots: {
-      index: !filtered,
-      follow: true,
-    },
+    alternates: { canonical: '/profissionais' },
+    robots: { index: !filtered, follow: true },
     openGraph: {
       type: 'website',
       locale: 'pt_BR',
@@ -38,135 +40,205 @@ export async function generateMetadata({ searchParams }: ProfessionalsPageProps)
   };
 }
 
-interface ProfessionalsPageProps {
-  searchParams: Promise<{
-    search?: string | string[];
-    city?: string | string[];
-    page?: string | string[];
-  }>;
-}
-
-function single(value: string | string[] | undefined): string {
-  return typeof value === 'string' ? value : '';
-}
-
-function href(page: number, search: string, city: string): string {
-  const query = new URLSearchParams();
-
-  if (search) {
-    query.set('search', search);
-  }
-
-  if (city) {
-    query.set('city', city);
-  }
-
-  query.set('page', String(page));
-
-  return `/profissionais?${query.toString()}`;
-}
-
 export default async function ProfessionalsPage({ searchParams }: ProfessionalsPageProps) {
-  const params = await searchParams;
-
-  const search = single(params.search).trim();
-  const city = single(params.city).trim();
-
-  const page = Math.max(1, Number(single(params.page)) || 1);
-
-  const result = await getPublicProfessionals({ page, search, city });
+  const query = parsePublicDirectoryQuery(await searchParams);
+  const { search, city, state, page } = query;
+  const filtered = hasDirectoryFilters(query);
+  const result = await getPublicProfessionals(query).catch(() => null);
 
   return (
     <div className="min-h-dvh bg-background">
       <MarketingHeader />
 
-      <main className="px-6 py-14 lg:px-10">
-        <div className="mx-auto max-w-7xl">
-          <div className="max-w-2xl">
-            <p className="text-xs font-semibold tracking-widest text-primary uppercase">Vitrine Bom Trato</p>
+      <main className="min-w-0">
+        <section className="border-b border-border bg-muted/20 px-4 py-10 sm:px-6 sm:py-14 lg:px-10">
+          <div className="mx-auto max-w-7xl">
+            <div className="max-w-3xl">
+              <p className="text-xs font-semibold tracking-widest text-primary uppercase">Vitrine Bom Trato</p>
 
-            <h1 className="mt-4 font-heading text-4xl font-semibold tracking-tight">Encontre um profissional</h1>
+              <h1 className="mt-3 font-heading text-3xl font-semibold tracking-tight sm:text-4xl lg:text-5xl">
+                Encontre um profissional para o seu próximo serviço.
+              </h1>
 
-            <p className="mt-4 leading-relaxed text-muted-foreground">
-              Busque pelo serviço que precisa ou pela cidade onde deseja atendimento.
-            </p>
-          </div>
+              <p className="mt-4 max-w-2xl leading-relaxed text-muted-foreground">
+                Conheça os serviços oferecidos, veja avaliações de atendimentos realizados e entre em contato
+                diretamente com o prestador.
+              </p>
+            </div>
 
-          <form
-            action="/profissionais"
-            method="get"
-            className="mt-10 grid gap-3 rounded-2xl border border-border bg-card p-4 md:grid-cols-[1fr_0.6fr_auto]"
-          >
-            <label className="relative">
-              <span className="sr-only">Serviço ou profissional</span>
-
-              <Search
-                aria-hidden="true"
-                className="absolute top-1/2 left-4 size-4 -translate-y-1/2 text-muted-foreground"
-              />
-
-              <input
-                name="search"
-                defaultValue={search}
-                placeholder="Eletricista, pintura, limpeza..."
-                className="h-12 w-full rounded-xl border border-input bg-background pr-4 pl-11 outline-none focus-visible:border-ring focus-visible:ring-3 focus-visible:ring-ring/50"
-              />
-            </label>
-
-            <input
-              name="city"
-              defaultValue={city}
-              placeholder="Cidade"
-              className="h-12 rounded-xl border border-input bg-background px-4 outline-none focus-visible:border-ring focus-visible:ring-3 focus-visible:ring-ring/50"
-            />
-
-            <button
-              type="submit"
-              className="h-12 cursor-pointer rounded-xl bg-primary px-6 font-medium text-primary-foreground"
+            <form
+              role="search"
+              aria-label="Buscar profissionais"
+              action="/profissionais"
+              method="get"
+              className="mt-8 grid min-w-0 items-end gap-3 rounded-xl border border-border bg-card p-4 sm:grid-cols-2 sm:p-5 lg:grid-cols-[minmax(0,1.3fr)_minmax(0,1fr)_8rem_auto]"
             >
-              Buscar
-            </button>
-          </form>
+              <label className="block min-w-0 space-y-2">
+                <span className="text-sm font-medium">Serviço ou profissional</span>
 
-          {result.items.length === 0 ? (
-            <div className="mt-12 rounded-2xl border border-border bg-card p-10 text-center">
-              <h2 className="text-lg font-semibold">Nenhum profissional encontrado</h2>
+                <div className="relative">
+                  <Search
+                    aria-hidden="true"
+                    className="pointer-events-none absolute top-1/2 left-3 size-4 -translate-y-1/2 text-muted-foreground"
+                  />
 
-              <p className="mt-2 text-sm text-muted-foreground">Tente outro serviço ou outra cidade.</p>
-            </div>
-          ) : (
-            <div className="mt-10 grid gap-5 md:grid-cols-2 xl:grid-cols-3">
-              {result.items.map((professional) => (
-                <ProfessionalCard key={professional.slug} professional={professional} />
-              ))}
-            </div>
-          )}
+                  <input
+                    type="search"
+                    name="search"
+                    defaultValue={search}
+                    maxLength={100}
+                    placeholder="Eletricista, pintura, limpeza..."
+                    className="h-12 w-full min-w-0 rounded-xl border border-input bg-background pr-3 pl-10 text-sm outline-none focus-visible:border-ring focus-visible:ring-3 focus-visible:ring-ring/50"
+                  />
+                </div>
+              </label>
 
-          <nav className="mt-10 flex items-center justify-between">
-            {page > 1 ? (
-              <Link
-                href={href(page - 1, search, city)}
-                className="inline-flex min-h-11 items-center gap-2 text-sm font-medium text-primary"
+              <label className="block min-w-0 space-y-2">
+                <span className="text-sm font-medium">Cidade</span>
+
+                <div className="relative">
+                  <MapPin
+                    aria-hidden="true"
+                    className="pointer-events-none absolute top-1/2 left-3 size-4 -translate-y-1/2 text-muted-foreground"
+                  />
+
+                  <input
+                    name="city"
+                    defaultValue={city}
+                    maxLength={100}
+                    placeholder="Digite uma cidade"
+                    className="h-12 w-full min-w-0 rounded-xl border border-input bg-background pr-3 pl-10 text-sm outline-none focus-visible:border-ring focus-visible:ring-3 focus-visible:ring-ring/50"
+                  />
+                </div>
+              </label>
+
+              <label className="block min-w-0 space-y-2">
+                <span className="text-sm font-medium">Estado</span>
+
+                <select
+                  name="state"
+                  defaultValue={state}
+                  className="h-12 w-full min-w-0 cursor-pointer rounded-xl border border-input bg-background px-3 text-sm outline-none focus-visible:border-ring focus-visible:ring-3 focus-visible:ring-ring/50"
+                >
+                  <option value="">Todos</option>
+                  {directoryStates.map((code) => (
+                    <option key={code} value={code}>
+                      {code}
+                    </option>
+                  ))}
+                </select>
+              </label>
+
+              <button
+                type="submit"
+                className="inline-flex min-h-12 cursor-pointer items-center justify-center gap-2 rounded-xl bg-primary px-5 text-sm font-semibold text-primary-foreground transition-colors hover:bg-primary/90 focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-ring"
               >
-                <ArrowLeft className="size-4" />
-                Anterior
-              </Link>
+                <Search aria-hidden="true" className="size-4" />
+                Buscar
+              </button>
+            </form>
+          </div>
+        </section>
+
+        <section aria-labelledby="directory-results" className="px-4 py-10 sm:px-6 sm:py-12 lg:px-10">
+          <div className="mx-auto max-w-7xl">
+            <div className="flex flex-wrap items-start justify-between gap-3">
+              <div className="min-w-0">
+                <h2 id="directory-results" className="font-heading text-2xl font-semibold tracking-tight">
+                  {filtered ? 'Resultados da busca' : 'Profissionais na vitrine'}
+                </h2>
+
+                {filtered && (
+                  <p className="mt-2 text-sm leading-relaxed wrap-anywhere text-muted-foreground">
+                    {[
+                      search ? `Serviço ou nome: ${search}` : '',
+                      city ? `Cidade: ${city}` : '',
+                      state ? `Estado: ${state}` : '',
+                    ].filter(Boolean).join(' · ')}
+                  </p>
+                )}
+
+                {result && result.items.length > 0 && (
+                  <p className="mt-2 text-sm text-muted-foreground">
+                    {result.items.length} {result.items.length === 1 ? 'profissional nesta página' : 'profissionais nesta página'}
+                  </p>
+                )}
+              </div>
+
+              {(filtered || page > 1) && (
+                <Link href="/profissionais" className="inline-flex min-h-11 items-center text-sm font-medium text-primary hover:underline">
+                  Limpar filtros
+                </Link>
+              )}
+            </div>
+
+            {!result ? (
+              <div className="mt-6 rounded-xl border border-border bg-card p-6 text-center sm:p-10">
+                <h3 className="font-heading text-lg font-semibold">A vitrine está temporariamente indisponível</h3>
+
+                <p className="mt-2 text-sm text-muted-foreground">
+                  Não foi possível carregar os profissionais. Tente novamente em instantes.
+                </p>
+
+                <a
+                  href={publicDirectoryHref(query)}
+                  className="mt-5 inline-flex min-h-11 items-center rounded-lg border border-border px-4 text-sm font-medium hover:bg-muted"
+                >
+                  Tentar novamente
+                </a>
+              </div>
+            ) : result.items.length === 0 ? (
+              <div className="mt-6 rounded-xl border border-border bg-card p-6 text-center sm:p-10">
+                <Search aria-hidden="true" className="mx-auto size-6 text-muted-foreground" />
+
+                <h3 className="mt-3 font-heading text-lg font-semibold">Nenhum profissional encontrado</h3>
+
+                <p className="mt-2 text-sm text-muted-foreground">
+                  {filtered ? 'Tente outro serviço ou amplie a região da busca.' : 'Ainda não há profissionais nesta página.'}
+                </p>
+              </div>
             ) : (
-              <span />
+              <div className="mt-6 grid gap-4 sm:grid-cols-2 xl:grid-cols-3">
+                {result.items.map((professional) => (
+                  <ProfessionalCard key={professional.slug} professional={professional} />
+                ))}
+              </div>
             )}
 
-            {result.hasMore && (
-              <Link
-                href={href(page + 1, search, city)}
-                className="inline-flex min-h-11 items-center gap-2 text-sm font-medium text-primary"
-              >
-                Próxima
-                <ArrowRight className="size-4" />
-              </Link>
+            {result && (page > 1 || canAdvanceDirectoryPage(query, result.hasMore)) && (
+              <nav aria-label="Paginação de profissionais" className="mt-8 flex flex-wrap items-center justify-between gap-3 border-t border-border pt-4">
+                {page > 1 ? (
+                  <Link
+                    href={publicDirectoryHref({ ...query, page: page - 1 })}
+                    className="inline-flex min-h-11 items-center gap-2 text-sm font-medium text-primary"
+                  >
+                    <ArrowLeft aria-hidden="true" className="size-4" />
+                    Anterior
+                  </Link>
+                ) : (
+                  <span />
+                )}
+
+                <span aria-current="page" className="text-sm text-muted-foreground">Página {page}</span>
+
+                {canAdvanceDirectoryPage(query, result.hasMore) ? (
+                  <Link
+                    href={publicDirectoryHref({ ...query, page: page + 1 })}
+                    className="inline-flex min-h-11 items-center gap-2 text-sm font-medium text-primary"
+                  >
+                    Próxima
+                    <ArrowRight aria-hidden="true" className="size-4" />
+                  </Link>
+                ) : (
+                  <span />
+                )}
+              </nav>
             )}
-          </nav>
-        </div>
+          </div>
+        </section>
       </main>
+
+      <MarketingFooter />
     </div>
   );
 }

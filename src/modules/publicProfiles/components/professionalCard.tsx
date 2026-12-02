@@ -13,15 +13,19 @@ interface ProfessionalCardProps {
 
 export function ProfessionalCard({ professional }: ProfessionalCardProps) {
   return (
-    <article className="flex h-full flex-col rounded-2xl border border-border bg-card p-6 shadow-sm">
-      <div className="flex items-start gap-4">
-        <OrganizationLogo name={professional.name} logoUrl={professional.logoUrl} className="size-14 rounded-2xl" />
+    <article className="flex h-full min-w-0 flex-col rounded-xl border border-border bg-card p-4 sm:p-5">
+      <div className="flex min-w-0 items-start gap-3">
+        <OrganizationLogo name={professional.name} logoUrl={professional.logoUrl} className="size-12 rounded-xl sm:size-14" />
 
         <div className="min-w-0">
-          <h3 className="truncate text-lg font-semibold">{professional.name}</h3>
+          <h3 className="text-lg font-semibold wrap-anywhere">
+            <Link href={`/profissionais/${professional.slug}`} className="rounded-sm hover:text-primary hover:underline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring">
+              {professional.name}
+            </Link>
+          </h3>
 
-          <p className="mt-1 flex items-center gap-1.5 text-sm text-muted-foreground">
-            <MapPin aria-hidden="true" className="size-3.5" />
+          <p className="mt-1 flex items-start gap-1.5 text-sm wrap-anywhere text-muted-foreground">
+            <MapPin aria-hidden="true" className="size-3.5 shrink-0" />
             {professional.city} - {professional.state}
           </p>
         </div>
@@ -31,24 +35,24 @@ export function ProfessionalCard({ professional }: ProfessionalCardProps) {
         <RatingSummary average={professional.ratingAverage} count={professional.ratingCount} compact />
       </div>
 
-      <p className="mt-4 line-clamp-2 min-h-12 text-sm leading-relaxed text-muted-foreground">
+      <p className="mt-3 text-sm leading-relaxed wrap-anywhere text-muted-foreground">
         {professional.headline ?? 'Profissional disponível no Bom Trato.'}
       </p>
 
       {professional.services.length > 0 && (
-        <div className="mt-5 flex flex-wrap gap-2">
+        <div className="mt-4 flex flex-wrap gap-2">
           {professional.services.map((service) => (
-            <span key={service.id} className="rounded-full bg-secondary px-3 py-1.5 text-xs text-secondary-foreground">
+            <span key={service.id} className="max-w-full rounded-full bg-secondary px-3 py-1.5 text-xs wrap-anywhere text-secondary-foreground">
               {service.name}
             </span>
           ))}
         </div>
       )}
 
-      <div className="mt-auto flex flex-wrap gap-2 pt-6">
+      <div className="mt-auto flex flex-wrap gap-2 pt-5">
         <Link
           href={`/profissionais/${professional.slug}`}
-          className="inline-flex min-h-10 flex-1 items-center justify-center gap-2 rounded-xl border border-border px-4 text-sm font-medium transition-colors hover:bg-muted"
+          className="inline-flex min-h-11 flex-1 items-center justify-center gap-2 rounded-lg bg-primary px-4 text-sm font-semibold text-primary-foreground transition-colors hover:bg-primary/90 focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-ring"
         >
           Ver perfil
           <ArrowRight aria-hidden="true" className="size-4" />
@@ -59,7 +63,7 @@ export function ProfessionalCard({ professional }: ProfessionalCardProps) {
             href={getPublicWhatsappUrl(professional.slug)}
             target="_blank"
             rel="noopener noreferrer"
-            className="inline-flex min-h-10 flex-1 items-center justify-center gap-2 rounded-xl bg-primary px-4 text-sm font-medium text-primary-foreground transition-colors hover:bg-primary/90"
+            className="inline-flex min-h-11 flex-1 items-center justify-center gap-2 rounded-lg border border-border px-4 text-sm font-medium transition-colors hover:bg-muted focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-ring"
           >
             <MessageCircle aria-hidden="true" className="size-4" />
             WhatsApp
