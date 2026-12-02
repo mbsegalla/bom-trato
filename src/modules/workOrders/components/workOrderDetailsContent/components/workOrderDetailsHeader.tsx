@@ -1,5 +1,6 @@
 import { CalendarClock, Check, LoaderCircle, Pencil, Play, Star, Users, X } from 'lucide-react';
 
+import { DetailHeading } from '@/components/detailHeading';
 import { Button } from '@/components/ui/button';
 import { WorkOrderReceivableAction } from '@/modules/receivables/components/workOrderReceivableAction';
 import { formatDate } from '@/shared/formatters/date.formatter';
@@ -46,16 +47,12 @@ export function WorkOrderDetailsHeader({
   return (
     <header className="mt-6">
       <div className="flex flex-col gap-5 xl:flex-row xl:items-start xl:justify-between">
-        <div className="min-w-0">
-          <div className="flex flex-wrap items-center gap-3">
-            <h1 className="font-heading text-3xl font-semibold tracking-tight sm:text-4xl">{workOrder.title}</h1>
-            <WorkOrderStatusBadge status={workOrder.status} />
-          </div>
-
-          <p className="mt-2 text-sm text-muted-foreground">
-            {workOrder.customerName} · criada em {formatDate(workOrder.createdAt)}
-          </p>
-        </div>
+        <DetailHeading
+          title={workOrder.title}
+          status={<WorkOrderStatusBadge status={workOrder.status} />}
+        >
+          {workOrder.customerName} · criada em {formatDate(workOrder.createdAt)}
+        </DetailHeading>
 
         <div className="flex flex-wrap items-center gap-2">
           {completed && (
@@ -69,7 +66,7 @@ export function WorkOrderDetailsHeader({
           {completed && <WorkOrderRepeatServiceAction key={workOrder.id} workOrder={workOrder} />}
 
           {completed && (
-            <Button type="button" disabled={sendingReview} onClick={onSendReview} className="cursor-pointer">
+            <Button type="button" disabled={sendingReview} onClick={onSendReview} className="min-h-11 cursor-pointer">
               {sendingReview ? (
                 <LoaderCircle aria-hidden="true" className="size-4 animate-spin" />
               ) : (
@@ -81,14 +78,14 @@ export function WorkOrderDetailsHeader({
           )}
 
           {canStart && (
-            <Button type="button" onClick={onStart} className="cursor-pointer">
+            <Button type="button" onClick={onStart} className="min-h-11 cursor-pointer">
               <Play aria-hidden="true" className="size-4" />
               Iniciar serviço
             </Button>
           )}
 
           {canProgress && (
-            <Button type="button" onClick={onComplete} className="cursor-pointer">
+            <Button type="button" onClick={onComplete} className="min-h-11 cursor-pointer">
               <Check aria-hidden="true" className="size-4" />
               Concluir serviço
             </Button>
@@ -97,15 +94,15 @@ export function WorkOrderDetailsHeader({
       </div>
 
       {(planningEditable || canCancel) && (
-        <div className="mt-5 flex flex-wrap items-center gap-1 border-y border-border py-2">
+        <div className="mt-5 flex flex-wrap items-center gap-2 border-y border-border py-2">
           {planningEditable && (
             <>
-              <Button type="button" variant="ghost" onClick={onOpenPlanning} className="cursor-pointer">
+              <Button type="button" variant="ghost" onClick={onOpenPlanning} className="min-h-11 cursor-pointer">
                 <Pencil aria-hidden="true" className="size-4" />
                 Planejamento
               </Button>
 
-              <Button type="button" variant="ghost" onClick={onOpenAssign} className="cursor-pointer">
+              <Button type="button" variant="ghost" onClick={onOpenAssign} className="min-h-11 cursor-pointer">
                 <Users aria-hidden="true" className="size-4" />
                 Responsável
               </Button>
@@ -116,7 +113,7 @@ export function WorkOrderDetailsHeader({
                 disabled={!ready}
                 title={!ready ? 'Informe endereço e responsável antes de agendar.' : undefined}
                 onClick={onOpenSchedule}
-                className="cursor-pointer"
+                className="min-h-11 cursor-pointer"
               >
                 <CalendarClock aria-hidden="true" className="size-4" />
                 {workOrder.status === 'SCHEDULED' ? 'Reagendar' : 'Agendar'}
@@ -129,7 +126,7 @@ export function WorkOrderDetailsHeader({
               type="button"
               variant="ghost"
               onClick={onCancel}
-              className="ml-auto cursor-pointer text-destructive hover:bg-destructive/10 hover:text-destructive"
+              className="min-h-11 cursor-pointer text-destructive hover:bg-destructive/10 hover:text-destructive sm:ml-auto"
             >
               <X aria-hidden="true" className="size-4" />
               Cancelar

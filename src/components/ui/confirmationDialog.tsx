@@ -1,6 +1,7 @@
 'use client';
 
 import { LoaderCircle, X } from 'lucide-react';
+import { useId } from 'react';
 
 import { Button } from '@/components/ui/button';
 
@@ -23,22 +24,26 @@ export function ConfirmationDialog({
   onCancel,
   onConfirm,
 }: ConfirmationDialogProps) {
+  const titleId = useId();
+  const descriptionId = useId();
+
   return (
-    <div className="fixed inset-0 z-70 flex items-center justify-center bg-foreground/20 px-5 backdrop-blur-sm">
+    <div className="fixed inset-0 z-70 flex items-center justify-center bg-foreground/20 p-4 backdrop-blur-sm">
       <section
         role="alertdialog"
         aria-modal="true"
-        aria-labelledby="confirmation-title"
-        aria-describedby="confirmation-description"
-        className="w-full max-w-md rounded-2xl border border-border bg-background p-6 shadow-xl"
+        aria-labelledby={titleId}
+        aria-describedby={descriptionId}
+        aria-busy={loading || undefined}
+        className="relative max-h-[calc(100dvh-2rem)] w-full min-w-0 max-w-md overflow-y-auto overscroll-y-contain rounded-2xl border border-border bg-background p-4 shadow-xl sm:p-6"
       >
-        <div className="flex items-start justify-between gap-4">
-          <div>
-            <h2 id="confirmation-title" className="font-heading text-xl font-semibold">
+        <div className="flex items-start justify-between gap-3">
+          <div className="min-w-0">
+            <h2 id={titleId} className="font-heading text-xl font-semibold wrap-break-word">
               {title}
             </h2>
 
-            <p id="confirmation-description" className="mt-2 text-sm leading-relaxed text-muted-foreground">
+            <p id={descriptionId} className="mt-2 text-sm leading-relaxed wrap-break-word text-muted-foreground">
               {description}
             </p>
           </div>
@@ -50,14 +55,14 @@ export function ConfirmationDialog({
             disabled={loading}
             onClick={onCancel}
             aria-label="Fechar"
-            className="cursor-pointer"
+            className="size-11 cursor-pointer"
           >
             <X aria-hidden="true" className="size-4" />
           </Button>
         </div>
 
-        <div className="mt-6 flex justify-end gap-2">
-          <Button type="button" variant="outline" disabled={loading} onClick={onCancel} className="cursor-pointer">
+        <div className="mt-6 flex flex-col-reverse gap-2 sm:flex-row sm:flex-wrap sm:justify-end">
+          <Button type="button" variant="outline" disabled={loading} onClick={onCancel} className="min-h-11 cursor-pointer whitespace-normal">
             Cancelar
           </Button>
 
@@ -66,7 +71,7 @@ export function ConfirmationDialog({
             variant={destructive ? 'destructive' : 'default'}
             disabled={loading}
             onClick={onConfirm}
-            className="cursor-pointer"
+            className="min-h-11 cursor-pointer whitespace-normal"
           >
             {loading && <LoaderCircle aria-hidden="true" className="size-4 animate-spin" />}
 

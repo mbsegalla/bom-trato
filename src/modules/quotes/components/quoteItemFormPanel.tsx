@@ -230,7 +230,6 @@ export function QuoteItemFormPanel({ quote, item, onClose, onSaved }: QuoteItemF
       submitting={submitting}
       onClose={onClose}
     >
-
       <form onSubmit={handleSubmit} className="flex min-h-0 min-w-0 flex-1 flex-col">
         <fieldset disabled={submitting} className="flex min-h-0 min-w-0 flex-1 flex-col">
           <FormPanelBody>
@@ -239,9 +238,9 @@ export function QuoteItemFormPanel({ quote, item, onClose, onSaved }: QuoteItemF
                 <Button
                   type="button"
                   variant={mode === 'CATALOG' ? 'default' : 'ghost'}
-                    aria-pressed={mode === 'CATALOG'}
+                  aria-pressed={mode === 'CATALOG'}
                   onClick={() => setMode('CATALOG')}
-                  className="cursor-pointer"
+                  className="min-h-11 cursor-pointer"
                 >
                   Do catálogo
                 </Button>
@@ -249,9 +248,9 @@ export function QuoteItemFormPanel({ quote, item, onClose, onSaved }: QuoteItemF
                 <Button
                   type="button"
                   variant={mode === 'PRODUCT' ? 'default' : 'ghost'}
-                    aria-pressed={mode === 'PRODUCT'}
+                  aria-pressed={mode === 'PRODUCT'}
                   onClick={() => setMode('PRODUCT')}
-                  className="cursor-pointer"
+                  className="min-h-11 cursor-pointer"
                 >
                   Produtos
                 </Button>
@@ -259,9 +258,9 @@ export function QuoteItemFormPanel({ quote, item, onClose, onSaved }: QuoteItemF
                 <Button
                   type="button"
                   variant={mode === 'CUSTOM' ? 'default' : 'ghost'}
-                    aria-pressed={mode === 'CUSTOM'}
+                  aria-pressed={mode === 'CUSTOM'}
                   onClick={() => setMode('CUSTOM')}
-                  className="cursor-pointer"
+                  className="min-h-11 cursor-pointer"
                 >
                   Personalizado
                 </Button>

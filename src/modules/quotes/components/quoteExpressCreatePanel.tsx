@@ -272,20 +272,20 @@ export function QuoteExpressCreatePanel({
       onClose={onClose}
       wide
     >
-
       <form onSubmit={handleSubmit} className="flex min-h-0 min-w-0 flex-1 flex-col">
         <fieldset disabled={submitting} className="flex min-h-0 min-w-0 flex-1 flex-col">
           <FormPanelBody spacious>
             <section className="space-y-4">
-              <div className="flex items-center justify-between gap-3">
+              <div className="flex flex-wrap items-center justify-between gap-3">
                 <h3 className="font-heading text-lg font-semibold">1. Cliente</h3>
 
-                <div className="flex gap-1 rounded-xl bg-muted p-1">
+                <div role="group" aria-label="Tipo de cliente" className="flex flex-wrap gap-1 rounded-xl bg-muted p-1">
                   <Button
                     type="button"
                     variant={customerMode === 'EXISTING' ? 'default' : 'ghost'}
+                    aria-pressed={customerMode === 'EXISTING'}
                     onClick={() => handleCustomerModeChange('EXISTING')}
-                    className="cursor-pointer"
+                    className="min-h-11 cursor-pointer"
                   >
                     Existente
                   </Button>
@@ -293,8 +293,9 @@ export function QuoteExpressCreatePanel({
                   <Button
                     type="button"
                     variant={customerMode === 'NEW' ? 'default' : 'ghost'}
+                    aria-pressed={customerMode === 'NEW'}
                     onClick={() => handleCustomerModeChange('NEW')}
-                    className="cursor-pointer"
+                    className="min-h-11 cursor-pointer"
                   >
                     Novo
                   </Button>
