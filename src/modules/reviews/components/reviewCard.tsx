@@ -11,18 +11,18 @@ interface ReviewCardProps {
 
 export function ReviewCard({ reviewerDisplayName, rating, comment, createdAt }: ReviewCardProps) {
   return (
-    <article className="rounded-2xl border border-border p-5">
-      <div className="flex items-start justify-between gap-4">
-        <div>
-          <p className="font-semibold">{reviewerDisplayName}</p>
+    <article className="min-w-0 rounded-xl border border-border bg-card p-4 sm:p-5">
+      <div className="flex flex-wrap items-start justify-between gap-3">
+        <div className="min-w-0">
+          <p className="font-semibold wrap-anywhere">{reviewerDisplayName}</p>
 
           <p className="mt-1 flex items-center gap-1.5 text-xs text-muted-foreground">
-            <BadgeCheck className="size-3.5 text-primary" />
+            <BadgeCheck aria-hidden="true" className="size-3.5 shrink-0 text-primary" />
             Serviço verificado
           </p>
         </div>
 
-        <div className="flex" aria-label={`${rating} de 5 estrelas`}>
+        <div role="img" className="flex shrink-0" aria-label={`${rating} de 5 estrelas`}>
           {Array.from({ length: 5 }, (_, index) => (
             <Star
               key={index}
@@ -34,7 +34,7 @@ export function ReviewCard({ reviewerDisplayName, rating, comment, createdAt }: 
         </div>
       </div>
 
-      {comment && <p className="mt-4 text-sm leading-relaxed text-muted-foreground">{comment}</p>}
+      {comment && <p className="mt-4 text-sm leading-relaxed wrap-anywhere whitespace-pre-line text-muted-foreground">{comment}</p>}
 
       <p className="mt-4 text-xs text-muted-foreground">{formatDate(createdAt)}</p>
     </article>

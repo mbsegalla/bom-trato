@@ -6,6 +6,7 @@ import { notFound } from 'next/navigation';
 import { JsonLd } from '@/components/jsonLd';
 import { siteConfig } from '@/config/site.config';
 import { PublicLeadRequest } from '@/modules/leads/components/publicLeadRequest';
+import { MarketingFooter } from '@/modules/marketing/components/marketingFooter';
 import { MarketingHeader } from '@/modules/marketing/components/marketingHeader';
 import { OrganizationLogo } from '@/modules/organizations/components/organizationLogo';
 import { ProfessionalPortfolio } from '@/modules/publicProfiles/components/professionalPortfolio';
@@ -165,40 +166,48 @@ export default async function ProfessionalPage({ params }: ProfessionalPageProps
 
       <JsonLd data={[professionalJsonLd, breadcrumbJsonLd]} />
 
-      <main className="px-6 py-12 lg:px-10">
+      <main className="px-4 py-8 sm:px-6 sm:py-12 lg:px-10">
         <div className="mx-auto max-w-5xl">
           <Link
             href="/profissionais"
-            className="inline-flex min-h-11 items-center gap-2 text-sm font-medium text-primary"
+            className="inline-flex min-h-11 items-center gap-2 rounded-sm text-sm font-medium text-primary hover:underline focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-ring"
           >
-            <ArrowLeft className="size-4" />
+            <ArrowLeft aria-hidden="true" className="size-4" />
             Voltar para profissionais
           </Link>
 
-          <section className="mt-5 rounded-3xl border border-border bg-card p-6 shadow-sm sm:p-9">
-            <div className="flex flex-col gap-6 sm:flex-row sm:items-start">
-              <OrganizationLogo
-                name={professional.name}
-                logoUrl={professional.logoUrl}
-                className="size-24 rounded-3xl"
-              />
+          <section aria-labelledby="professional-name" className="mt-4 rounded-2xl border border-border bg-card p-4 sm:p-8">
+            <div className="flex flex-col gap-6 lg:flex-row lg:items-start lg:justify-between">
+              <div className="flex min-w-0 flex-1 flex-col gap-4 sm:flex-row sm:items-start">
+                <OrganizationLogo
+                  name={professional.name}
+                  logoUrl={professional.logoUrl}
+                  className="size-20 rounded-2xl sm:size-24"
+                />
 
-              <div className="min-w-0 flex-1">
-                <h1 className="font-heading text-3xl font-semibold tracking-tight sm:text-4xl">{professional.name}</h1>
+                <div className="min-w-0 flex-1">
+                  <p className="text-xs font-semibold tracking-wide text-primary uppercase">Perfil profissional</p>
 
-                {professional.headline && <p className="mt-3 text-lg text-muted-foreground">{professional.headline}</p>}
+                  <h1 id="professional-name" className="mt-2 font-heading text-3xl font-semibold tracking-tight wrap-anywhere sm:text-4xl">
+                    {professional.name}
+                  </h1>
 
-                <p className="mt-3 flex items-center gap-2 text-sm text-muted-foreground">
-                  <MapPin className="size-4" />
-                  {professional.city} - {professional.state}
-                </p>
+                  {professional.headline && (
+                    <p className="mt-3 leading-relaxed wrap-anywhere text-muted-foreground">{professional.headline}</p>
+                  )}
+
+                  <p className="mt-3 flex items-start gap-2 text-sm wrap-anywhere text-muted-foreground">
+                    <MapPin aria-hidden="true" className="mt-0.5 size-4 shrink-0" />
+                    {professional.city} - {professional.state}
+                  </p>
+
+                  <div className="mt-3">
+                    <RatingSummary average={professional.ratingAverage} count={professional.ratingCount} />
+                  </div>
+                </div>
               </div>
 
-              <div className="mt-4">
-                <RatingSummary average={professional.ratingAverage} count={professional.ratingCount} />
-              </div>
-
-              <div className="flex shrink-0 flex-wrap gap-2">
+              <div className="flex min-w-0 flex-col gap-2 border-t border-border pt-5 sm:flex-row sm:flex-wrap lg:w-56 lg:shrink-0 lg:flex-col lg:border-t-0 lg:pt-0">
                 <PublicLeadRequest
                   slug={professional.slug}
                   professionalName={professional.name}
@@ -213,79 +222,107 @@ export default async function ProfessionalPage({ params }: ProfessionalPageProps
                     href={getPublicWhatsappUrl(professional.slug)}
                     target="_blank"
                     rel="noopener noreferrer"
-                    className="inline-flex min-h-12 items-center justify-center gap-2 rounded-xl border border-border px-5 font-medium transition-colors hover:bg-muted"
+                    className="inline-flex min-h-12 items-center justify-center gap-2 rounded-xl border border-border px-4 text-sm font-medium transition-colors hover:bg-muted focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-ring"
                   >
-                    <MessageCircle className="size-5" />
+                    <MessageCircle aria-hidden="true" className="size-5" />
                     WhatsApp
                   </a>
                 )}
-              </div>
-            </div>
 
-            {professional.description && (
-              <div className="mt-10 border-t border-border pt-8">
-                <h2 className="text-xl font-semibold">Sobre</h2>
-
-                <p className="mt-4 leading-relaxed whitespace-pre-line text-muted-foreground">
-                  {professional.description}
+                <p className="text-xs leading-relaxed text-muted-foreground">
+                  Fale diretamente com o profissional para combinar o atendimento e o orçamento.
                 </p>
               </div>
+            </div>
+          </section>
+
+          <nav aria-label="Seções do perfil" className="mt-5 flex flex-wrap gap-x-5 gap-y-1 border-b border-border">
+            {professional.description && (
+              <a href="#sobre" className="inline-flex min-h-11 items-center text-sm font-medium text-muted-foreground hover:text-primary">Sobre</a>
             )}
 
             {professional.services.length > 0 && (
-              <div className="mt-10 border-t border-border pt-8">
-                <div className="flex items-center gap-2">
-                  <Wrench className="size-5 text-primary" />
-
-                  <h2 className="text-xl font-semibold">Serviços</h2>
-                </div>
-
-                <div className="mt-6 grid gap-4 sm:grid-cols-2">
-                  {professional.services.map((service) => (
-                    <article key={service.id} className="rounded-2xl bg-muted/40 p-5">
-                      <h3 className="font-semibold">{service.name}</h3>
-
-                      {service.description && (
-                        <p className="mt-2 text-sm leading-relaxed text-muted-foreground">{service.description}</p>
-                      )}
-                    </article>
-                  ))}
-                </div>
-              </div>
+              <a href="#servicos" className="inline-flex min-h-11 items-center text-sm font-medium text-muted-foreground hover:text-primary">Serviços</a>
             )}
 
-            <ProfessionalPortfolio slug={professional.slug} photos={professional.portfolio} />
+            {professional.portfolio.length > 0 && (
+              <a href="#trabalhos" className="inline-flex min-h-11 items-center text-sm font-medium text-muted-foreground hover:text-primary">Trabalhos</a>
+            )}
 
-            <div className="mt-10 border-t border-border pt-8">
-              <div>
-                <h2 className="text-xl font-semibold">Avaliações</h2>
+            <a href="#avaliacoes" className="inline-flex min-h-11 items-center text-sm font-medium text-muted-foreground hover:text-primary">Avaliações</a>
+          </nav>
 
-                <div className="mt-2">
-                  <RatingSummary average={professional.ratingAverage} count={professional.ratingCount} />
-                </div>
+          {professional.description && (
+            <section id="sobre" aria-labelledby="professional-about" className="scroll-mt-28 py-8">
+              <h2 id="professional-about" className="font-heading text-xl font-semibold">Sobre o profissional</h2>
+
+              <p className="mt-4 max-w-3xl leading-relaxed wrap-anywhere whitespace-pre-line text-muted-foreground">
+                {professional.description}
+              </p>
+            </section>
+          )}
+
+          {professional.services.length > 0 && (
+            <section id="servicos" aria-labelledby="professional-services" className="scroll-mt-28 border-t border-border py-8">
+              <div className="flex items-center gap-2">
+                <Wrench aria-hidden="true" className="size-5 shrink-0 text-primary" />
+
+                <h2 id="professional-services" className="font-heading text-xl font-semibold">Serviços oferecidos</h2>
               </div>
 
-              {professional.reviews.length === 0 ? (
-                <p className="mt-6 rounded-2xl bg-muted/40 p-5 text-sm text-muted-foreground">
-                  Este profissional ainda não recebeu avaliações verificadas.
-                </p>
-              ) : (
-                <div className="mt-6 grid gap-4 sm:grid-cols-2">
-                  {professional.reviews.map((review) => (
-                    <ReviewCard
-                      key={review.id}
-                      reviewerDisplayName={review.reviewerDisplayName}
-                      rating={review.rating}
-                      comment={review.comment}
-                      createdAt={review.createdAt}
-                    />
-                  ))}
-                </div>
-              )}
+              <p className="mt-2 text-sm text-muted-foreground">
+                Conheça o catálogo divulgado pelo profissional e solicite orçamento para o seu atendimento.
+              </p>
+
+              <div className="mt-5 grid gap-x-6 sm:grid-cols-2">
+                {professional.services.map((service) => (
+                  <article key={service.id} className="min-w-0 border-b border-border py-4">
+                    <h3 className="font-medium wrap-anywhere">{service.name}</h3>
+
+                    {service.description && (
+                      <p className="mt-2 text-sm leading-relaxed wrap-anywhere whitespace-pre-line text-muted-foreground">
+                        {service.description}
+                      </p>
+                    )}
+                  </article>
+                ))}
+              </div>
+            </section>
+          )}
+
+          <ProfessionalPortfolio slug={professional.slug} photos={professional.portfolio} />
+
+          <section id="avaliacoes" aria-labelledby="professional-reviews" className="scroll-mt-28 border-t border-border py-8">
+            <h2 id="professional-reviews" className="font-heading text-xl font-semibold">Avaliações</h2>
+
+            <div className="mt-3">
+              <RatingSummary average={professional.ratingAverage} count={professional.ratingCount} />
             </div>
+
+            <p className="mt-2 text-sm text-muted-foreground">Avaliações de atendimentos verificados pela plataforma.</p>
+
+            {professional.reviews.length === 0 ? (
+              <p className="mt-5 rounded-xl border border-border bg-muted/20 p-4 text-sm text-muted-foreground">
+                Este profissional ainda não recebeu avaliações verificadas.
+              </p>
+            ) : (
+              <div className="mt-5 grid gap-4 sm:grid-cols-2">
+                {professional.reviews.map((review) => (
+                  <ReviewCard
+                    key={review.id}
+                    reviewerDisplayName={review.reviewerDisplayName}
+                    rating={review.rating}
+                    comment={review.comment}
+                    createdAt={review.createdAt}
+                  />
+                ))}
+              </div>
+            )}
           </section>
         </div>
       </main>
+
+      <MarketingFooter />
     </div>
   );
 }

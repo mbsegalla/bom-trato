@@ -73,6 +73,8 @@ test('normalizes the public slug, validates contact and publishes only selected 
   const slug = main.getByLabel('Endereço público', { exact: true });
 
   await expect(slug).toHaveValue('fixture-professional');
+  await expect(main.getByText('Perfil não publicado', { exact: true })).toBeVisible();
+  await expect(main.getByText('0 de 20 serviços selecionados', { exact: true })).toBeVisible();
   await expect(publish).toBeDisabled();
   await expect(main.getByRole('link', { name: 'Ver perfil', exact: true })).toHaveCount(0);
 
@@ -90,9 +92,11 @@ test('normalizes the public slug, validates contact and publishes only selected 
   await main.getByRole('checkbox', { name: 'Fixture installation', exact: true }).check();
   await main.getByRole('checkbox', { name: 'Fixture repair', exact: true }).check();
   await main.getByRole('checkbox', { name: 'Fixture repair', exact: true }).uncheck();
+  await expect(main.getByText('1 de 20 serviços selecionados', { exact: true })).toBeVisible();
   await save.click();
 
   await expect(main.getByText('Sua vitrine está publicada.', { exact: true })).toBeVisible();
+  await expect(main.getByText('Perfil publicado', { exact: true })).toBeVisible();
   await expect(main.getByRole('link', { name: 'Ver perfil', exact: true })).toHaveAttribute(
     'href',
     '/profissionais/instalacao-reparo',
@@ -229,5 +233,40 @@ test('exposes the persisted showcase to ordinary members but prevents all config
     await expect(checkbox).toBeDisabled();
   }
 
+  expect(api.calls.filter((call) => call.path === route && call.method === 'PATCH')).toHaveLength(0);
+});
+
+test('keeps the public service selection within the existing maximum', async ({ page, api }) => {
+  await installAuthenticatedApp(page, api);
+
+  const services = Array.from({ length: 21 }, (_, index) =>
+    catalogService({
+      id: `11111111-1111-4111-8111-${String(index + 1).padStart(12, '0')}`,
+      name: `Fixture service ${index + 1}`,
+      description: null,
+    }),
+  );
+
+  api.respond('GET', route, () =>
+    success(profile({ selectedServiceIds: services.slice(0, 20).map((service) => service.id) })),
+  );
+  api.respond('GET', catalogRoute, () => success(pageResult(services)));
+
+  await page.goto('/settings?tab=showcase');
+
+  const main = page.getByRole('main');
+  const first = main.getByRole('checkbox', { name: 'Fixture service 1', exact: true });
+  const last = main.getByRole('checkbox', { name: 'Fixture service 21', exact: true });
+
+  await expect(main.getByText('20 de 20 serviços selecionados', { exact: true })).toBeVisible();
+  await expect(last).toBeDisabled();
+  await expect(first).toBeEnabled();
+
+  await first.uncheck();
+  await expect(last).toBeEnabled();
+  await last.check();
+
+  await expect(main.getByText('20 de 20 serviços selecionados', { exact: true })).toBeVisible();
+  await expect(first).toBeDisabled();
   expect(api.calls.filter((call) => call.path === route && call.method === 'PATCH')).toHaveLength(0);
 });

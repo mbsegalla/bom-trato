@@ -1,6 +1,7 @@
 import assert from 'node:assert/strict';
 import { describe, it } from 'node:test';
 
+import { parsePublicDirectoryQuery } from '@/modules/publicProfiles/helpers/publicDirectoryQuery.helper';
 import {
   getPublicProfessional,
   getPublicProfessionals,
@@ -37,6 +38,18 @@ describe('public directory HTTP service', () => {
     assert.equal(url.searchParams.get('state'), 'MG');
     assert.equal(calls[0]?.headers.has('Authorization'), false);
     assert.equal(new URL(getPublicWhatsappUrl('fixture')).pathname, '/api/public/professionals/fixture/whatsapp');
+  });
+
+  it('sends only normalized directory filters and keeps the page within the API limit', async (t) => {
+    const calls = mockHttp(t, () => success({ items: [], page: 10000, hasMore: false }));
+
+    await getPublicProfessionals(parsePublicDirectoryQuery({ search: 'a'.repeat(101), city: ' Uberlândia ', state: ' mg ', page: '10001' }));
+
+    const url = new URL(calls[0]!.path, 'https://api.example.invalid');
+    assert.equal(url.searchParams.get('search')?.length, 100);
+    assert.equal(url.searchParams.get('city'), 'Uberlândia');
+    assert.equal(url.searchParams.get('state'), 'MG');
+    assert.equal(url.searchParams.get('page'), '10000');
   });
 
   it('distinguishes a missing public profile from a malformed upstream response', async (t) => {

@@ -24,10 +24,10 @@ export function ProfessionalPortfolio({ slug, photos }: ProfessionalPortfolioPro
   }
 
   return (
-    <section className="mt-10 border-t border-border pt-8">
+    <section id="trabalhos" aria-labelledby="professional-portfolio" className="scroll-mt-28 border-t border-border py-8">
       <div className="flex items-center gap-3">
         <Camera aria-hidden="true" className="size-5 text-primary" />
-        <h2 className="font-heading text-xl font-semibold">Trabalhos realizados</h2>
+        <h2 id="professional-portfolio" className="font-heading text-xl font-semibold">Trabalhos realizados</h2>
       </div>
 
       <p className="mt-3 text-sm leading-relaxed text-muted-foreground">
@@ -87,7 +87,7 @@ function ProfessionalPortfolioImage({ slug, photo }: { slug: string; photo: Port
             fill
             unoptimized
             sizes="(min-width: 1024px) 33vw, (min-width: 640px) 50vw, 100vw"
-            className="object-cover"
+            className="object-contain"
           />
         ) : failed ? (
           <div className="flex h-full flex-col items-center justify-center gap-2 text-muted-foreground">
@@ -96,13 +96,13 @@ function ProfessionalPortfolioImage({ slug, photo }: { slug: string; photo: Port
           </div>
         ) : (
           <div role="status" className="flex h-full items-center justify-center gap-2 text-muted-foreground">
-            <LoaderCircle aria-hidden="true" className="size-5 animate-spin" />
+            <LoaderCircle aria-hidden="true" className="size-5 motion-safe:animate-spin" />
             <span className="sr-only">Carregando foto do portfólio</span>
           </div>
         )}
       </div>
 
-      <figcaption className="p-4 text-sm font-medium">{label}</figcaption>
+      <figcaption className="border-t border-border p-3 text-sm font-medium">{label}</figcaption>
     </figure>
   );
 }

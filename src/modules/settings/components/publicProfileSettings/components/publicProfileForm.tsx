@@ -52,12 +52,15 @@ export function PublicProfileForm({
   const [selectedServiceIds, setSelectedServiceIds] = useState(() => new Set(profile.selectedServiceIds));
 
   const hasLocation = Boolean(profile.city) && Boolean(profile.state);
+  const serviceLimitReached = selectedServiceIds.size >= 20;
 
   function toggleService(serviceId: string, checked: boolean): void {
     setSelectedServiceIds((current) => {
       const next = new Set(current);
 
       if (checked) {
+        if (next.size >= 20) return current;
+
         next.add(serviceId);
       } else {
         next.delete(serviceId);
@@ -89,14 +92,20 @@ export function PublicProfileForm({
 
   return (
     <div className="space-y-6">
-      <section className="rounded-2xl border border-border bg-card p-6 shadow-sm">
+      <section className="min-w-0 rounded-xl border border-border bg-card p-4 sm:p-6">
         <div className="flex items-start gap-3">
           <div className="flex size-11 shrink-0 items-center justify-center rounded-xl bg-brand-muted text-primary">
-            <Store className="size-5" />
+            <Store aria-hidden="true" className="size-5" />
           </div>
 
-          <div>
-            <h2 className="font-heading text-xl font-semibold">Sua vitrine</h2>
+          <div className="min-w-0 flex-1">
+            <div className="flex flex-wrap items-center gap-2">
+              <h2 className="font-heading text-xl font-semibold">Sua vitrine</h2>
+
+              <span className={profile.published ? 'rounded-full bg-success-surface px-3 py-1 text-xs font-medium text-success' : 'rounded-full bg-muted px-3 py-1 text-xs font-medium text-muted-foreground'}>
+                {profile.published ? 'Perfil publicado' : 'Perfil não publicado'}
+              </span>
+            </div>
 
             <p className="mt-1 text-sm leading-relaxed text-muted-foreground">
               Escolha como seu negócio aparecerá publicamente no Bom Trato.
@@ -110,7 +119,11 @@ export function PublicProfileForm({
           </div>
         )}
 
-        {feedback && <div className="mt-6 rounded-xl bg-success-surface p-4 text-sm text-success">{feedback}</div>}
+        {feedback && (
+          <div role="status" className="mt-6 rounded-xl bg-success-surface p-4 text-sm text-success">
+            {feedback}
+          </div>
+        )}
 
         {error && (
           <div
@@ -121,12 +134,12 @@ export function PublicProfileForm({
           </div>
         )}
 
-        <fieldset disabled={!owner || saving} className="mt-8 space-y-6">
+        <fieldset disabled={!owner || saving} className="mt-8 min-w-0 space-y-6">
           <div className="space-y-2">
             <Label htmlFor="public-profile-slug">Endereço público</Label>
 
-            <div className="flex h-12 overflow-hidden rounded-xl border border-input focus-within:border-ring focus-within:ring-3 focus-within:ring-ring/50">
-              <span className="flex items-center bg-muted/50 px-3 text-sm text-muted-foreground">/profissionais/</span>
+            <div className="flex h-12 min-w-0 overflow-hidden rounded-xl border border-input focus-within:border-ring focus-within:ring-3 focus-within:ring-ring/50">
+              <span className="flex shrink-0 items-center bg-muted/50 px-2 text-xs sm:px-3 sm:text-sm text-muted-foreground">/profissionais/</span>
 
               <input
                 id="public-profile-slug"
@@ -166,7 +179,7 @@ export function PublicProfileForm({
 
           <div className="rounded-xl border border-border p-4">
             <div className="flex items-start gap-3">
-              <MapPin className="mt-0.5 size-5 text-primary" />
+              <MapPin className="mt-0.5 size-5 shrink-0 text-primary" />
 
               <div>
                 <p className="font-medium">Localização pública</p>
@@ -190,7 +203,7 @@ export function PublicProfileForm({
                 type="checkbox"
                 checked={whatsappEnabled}
                 onChange={(event) => handleWhatsappEnabledChange(event.currentTarget.checked)}
-                className="mt-1 size-4 accent-primary"
+                className="mt-1 size-4 shrink-0 accent-primary"
               />
 
               <span>
@@ -224,9 +237,19 @@ export function PublicProfileForm({
           </div>
 
           <div>
-            <h3 className="font-medium">Serviços exibidos</h3>
+            <div className="flex flex-wrap items-center justify-between gap-2">
+              <h3 className="font-medium">Serviços exibidos</h3>
+
+              <p role="status" className="text-sm text-muted-foreground tabular-nums">
+                {selectedServiceIds.size} de 20 serviços selecionados
+              </p>
+            </div>
 
             <p className="mt-1 text-sm text-muted-foreground">Selecione até 20 serviços ativos do seu catálogo.</p>
+
+            {serviceLimitReached && (
+              <p className="mt-2 text-sm text-muted-foreground">Desmarque um serviço para escolher outro.</p>
+            )}
 
             {services.length === 0 ? (
               <p className="mt-4 rounded-xl bg-muted/50 p-4 text-sm text-muted-foreground">
@@ -242,15 +265,16 @@ export function PublicProfileForm({
                     <input
                       type="checkbox"
                       checked={selectedServiceIds.has(service.id)}
+                      disabled={serviceLimitReached && !selectedServiceIds.has(service.id)}
                       onChange={(event) => toggleService(service.id, event.currentTarget.checked)}
                       className="mt-1 size-4 accent-primary"
                     />
 
                     <span className="min-w-0">
-                      <span className="block font-medium">{service.name}</span>
+                      <span className="block font-medium wrap-anywhere">{service.name}</span>
 
                       {service.description && (
-                        <span className="mt-1 line-clamp-2 block text-sm text-muted-foreground">
+                        <span className="mt-1 block text-sm wrap-anywhere text-muted-foreground">
                           {service.description}
                         </span>
                       )}
@@ -289,6 +313,7 @@ export function PublicProfileForm({
               <Link
                 href={`/profissionais/${profile.slug}`}
                 target="_blank"
+                rel="noopener noreferrer"
                 className="inline-flex min-h-11 items-center gap-2 rounded-xl border border-border px-4 text-sm font-medium"
               >
                 <ExternalLink className="size-4" />
