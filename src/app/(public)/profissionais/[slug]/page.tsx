@@ -6,8 +6,10 @@ import { notFound } from 'next/navigation';
 import { JsonLd } from '@/components/jsonLd';
 import { siteConfig } from '@/config/site.config';
 import { PublicLeadRequest } from '@/modules/leads/components/publicLeadRequest';
+import { legalIdentity } from '@/modules/legal/data/legal.data';
 import { MarketingFooter } from '@/modules/marketing/components/marketingFooter';
 import { MarketingHeader } from '@/modules/marketing/components/marketingHeader';
+import { publicRobots } from '@/modules/marketing/helpers/publicSeo.helper';
 import { OrganizationLogo } from '@/modules/organizations/components/organizationLogo';
 import { ProfessionalPortfolio } from '@/modules/publicProfiles/components/professionalPortfolio';
 import {
@@ -54,10 +56,7 @@ export async function generateMetadata({ params }: ProfessionalPageProps): Promi
       alternates: {
         canonical,
       },
-      robots: {
-        index: true,
-        follow: true,
-      },
+      robots: publicRobots(legalIdentity.isPreview),
       openGraph: {
         type: 'website',
         locale: siteConfig.locale,
