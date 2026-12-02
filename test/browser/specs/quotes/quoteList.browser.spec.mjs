@@ -102,3 +102,23 @@ test('shows a recovery action after an unavailable quote list and then the genui
   await expect(main.getByRole('heading', { name: 'Nenhum orçamento por aqui' })).toBeVisible();
   expect(api.calls.filter((call) => call.path === route)).toHaveLength(2);
 });
+
+test('distinguishes an empty status filter from the initial empty quote list', async ({ page, api }) => {
+  await installAuthenticatedApp(page, api);
+  api.respond('GET', route, ({ query }) =>
+    success(pageResult(query.status === 'APPROVED' ? [] : [quote({ title: 'Existing quote' })])),
+  );
+
+  await page.goto('/quotes');
+
+  const main = page.getByRole('main');
+  const filters = main.getByRole('group', { name: 'Status dos orçamentos' });
+
+  await expect(main.getByRole('link', { name: 'Existing quote', exact: true })).toBeVisible();
+  await filters.getByRole('button', { name: 'Aprovados' }).click();
+  await expect(main.getByRole('heading', { name: 'Nenhum orçamento encontrado' })).toBeVisible();
+  await expect(main.getByRole('button', { name: 'Criar orçamento', exact: true })).toHaveCount(0);
+  await main.getByRole('button', { name: 'Limpar filtros' }).click();
+  await expect(filters.getByRole('button', { name: 'Todos', exact: true })).toHaveAttribute('aria-pressed', 'true');
+  await expect(main.getByRole('link', { name: 'Existing quote', exact: true })).toBeVisible();
+});

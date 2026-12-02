@@ -3,6 +3,7 @@
 import { useRouter } from 'next/navigation';
 import { useEffect, useState } from 'react';
 
+import { FilteredListEmptyState } from '@/components/filteredListEmptyState';
 import { Button } from '@/components/ui/button';
 import { Skeleton } from '@/components/ui/skeleton';
 import { useApp } from '@/modules/app/components/appProvider';
@@ -198,13 +199,24 @@ function OrganizationReceivablesContent({ organizationId, workOrderId }: Organiz
               </p>
             )}
 
-            <ReceivablesTable
-              data={data}
-              page={page}
-              refreshing={refreshing}
-              onPreviousPage={() => setPage((value) => Math.max(1, value - 1))}
-              onNextPage={() => setPage((value) => value + 1)}
-            />
+            {data.items.length === 0 && !refreshing && !error && (status !== 'ALL' || overdue !== 'ALL') ? (
+              <FilteredListEmptyState
+                title="Nenhum recebível encontrado"
+                onClear={() => {
+                  setPage(1);
+                  setStatus('ALL');
+                  setOverdue('ALL');
+                }}
+              />
+            ) : (
+              <ReceivablesTable
+                data={data}
+                page={page}
+                refreshing={refreshing}
+                onPreviousPage={() => setPage((value) => Math.max(1, value - 1))}
+                onNextPage={() => setPage((value) => value + 1)}
+              />
+            )}
           </>
         )}
       </section>

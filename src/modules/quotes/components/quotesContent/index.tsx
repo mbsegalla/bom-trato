@@ -4,6 +4,7 @@ import { useRouter, useSearchParams } from 'next/navigation';
 import { useEffect, useState } from 'react';
 
 import { ListContentSkeleton } from '@/components/skeletons/dataLoadingSkeletons';
+import { FilteredListEmptyState } from '@/components/filteredListEmptyState';
 import { Button } from '@/components/ui/button';
 import { useApp } from '@/modules/app/components/appProvider';
 import { SessionError } from '@/modules/auth/services/session.service';
@@ -113,7 +114,11 @@ function OrganizationQuotesContent({ organizationId }: { organizationId: string 
         ) : !data ? (
           <ListContentSkeleton columns={6} rows={6} label="Carregando orçamentos" />
         ) : data.items.length === 0 ? (
-          <QuotesEmptyState onCreate={openCreate} />
+          status === 'ALL' ? (
+            <QuotesEmptyState onCreate={openCreate} />
+          ) : (
+            <FilteredListEmptyState title="Nenhum orçamento encontrado" onClear={() => changeStatus('ALL')} />
+          )
         ) : (
           <QuotesTable
             data={data}

@@ -78,3 +78,23 @@ test('displays a permission error and recovers explicitly instead of treating it
 
   expect(api.calls.filter((call) => call.path === route)).toHaveLength(2);
 });
+
+test('offers a filter reset instead of suggesting a new quote when orders are filtered out', async ({ page, api }) => {
+  await installAuthenticatedApp(page, api);
+  api.respond('GET', route, ({ query }) =>
+    success(pageResult(query.status === 'COMPLETED' ? [] : [workOrder({ title: 'Existing service' })])),
+  );
+
+  await page.goto('/work-orders');
+
+  const main = page.getByRole('main');
+  const filters = main.getByRole('group', { name: 'Status das ordens de serviço' });
+
+  await expect(main.getByRole('link', { name: 'Existing service', exact: true })).toBeVisible();
+  await filters.getByRole('button', { name: 'Concluídos' }).click();
+  await expect(main.getByRole('heading', { name: 'Nenhuma ordem de serviço encontrada' })).toBeVisible();
+  await expect(main.getByRole('link', { name: 'Ver orçamentos', exact: true })).toHaveCount(0);
+  await main.getByRole('button', { name: 'Limpar filtros' }).click();
+  await expect(filters.getByRole('button', { name: 'Todos', exact: true })).toHaveAttribute('aria-pressed', 'true');
+  await expect(main.getByRole('link', { name: 'Existing service', exact: true })).toBeVisible();
+});

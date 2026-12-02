@@ -11,7 +11,7 @@ export function QuotesEmptyState({ onCreate }: { onCreate: () => void }) {
         Crie um orçamento para um cliente e adicione os serviços que serão realizados.
       </p>
 
-      <Button type="button" onClick={onCreate} className="mt-5 cursor-pointer">
+      <Button type="button" onClick={onCreate} className="mt-5 min-h-11 cursor-pointer">
         <Plus aria-hidden="true" className="size-4" />
         Criar orçamento
       </Button>
