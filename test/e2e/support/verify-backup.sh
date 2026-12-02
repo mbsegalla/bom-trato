@@ -65,39 +65,12 @@ snapshot "$restore_db" > "$temp_dir/restored.txt"
 diff -u "$temp_dir/source.txt" "$temp_dir/restored.txt"
 
 # A schema-only or empty exercise is not acceptable.
-grep -Eq '^public_profiles\|[1-9][0-9]*
-grep -Eq '^receivables\|[1-9][0-9]*$' "$temp_dir/restored.txt"
-grep -Eq '^movements\|[1-9][0-9]*$' "$temp_dir/restored.txt"
-grep -Eq '^reversals\|[1-9][0-9]*$' "$temp_dir/restored.txt"
-
-elapsed="$(( $(date +%s) - started ))"
-echo "Synthetic backup restored and aggregate checks matched in ${elapsed}s."
-cat "$temp_dir/restored.txt"
-echo 'This exercise does not establish production RTO or RPO.'
- "$temp_dir/restored.txt"
-grep -Eq '^leads\|[1-9][0-9]*
-grep -Eq '^receivables\|[1-9][0-9]*$' "$temp_dir/restored.txt"
-grep -Eq '^movements\|[1-9][0-9]*$' "$temp_dir/restored.txt"
-grep -Eq '^reversals\|[1-9][0-9]*$' "$temp_dir/restored.txt"
-
-elapsed="$(( $(date +%s) - started ))"
-echo "Synthetic backup restored and aggregate checks matched in ${elapsed}s."
-cat "$temp_dir/restored.txt"
-echo 'This exercise does not establish production RTO or RPO.'
- "$temp_dir/restored.txt"
-grep -Eq '^orders\|[1-9][0-9]*
-grep -Eq '^receivables\|[1-9][0-9]*$' "$temp_dir/restored.txt"
-grep -Eq '^movements\|[1-9][0-9]*$' "$temp_dir/restored.txt"
-grep -Eq '^reversals\|[1-9][0-9]*$' "$temp_dir/restored.txt"
-
-elapsed="$(( $(date +%s) - started ))"
-echo "Synthetic backup restored and aggregate checks matched in ${elapsed}s."
-cat "$temp_dir/restored.txt"
-echo 'This exercise does not establish production RTO or RPO.'
- "$temp_dir/restored.txt"
-grep -Eq '^receivables\|[1-9][0-9]*$' "$temp_dir/restored.txt"
-grep -Eq '^movements\|[1-9][0-9]*$' "$temp_dir/restored.txt"
-grep -Eq '^reversals\|[1-9][0-9]*$' "$temp_dir/restored.txt"
+for metric in public_profiles leads orders receivables movements reversals; do
+  if ! grep -Eq "^${metric}\|[1-9][0-9]*$" "$temp_dir/restored.txt"; then
+    echo "Missing nonempty synthetic backup metric: $metric" >&2
+    exit 1
+  fi
+done
 
 elapsed="$(( $(date +%s) - started ))"
 echo "Synthetic backup restored and aggregate checks matched in ${elapsed}s."
