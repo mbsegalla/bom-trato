@@ -1,3 +1,38 @@
+# Current release candidate review — 2026-12-02
+
+## Current merged application baseline
+
+| Repository | Merged revision | Tested head | Evidence |
+| --- | --- | --- | --- |
+| Frontend | `46ad6abdb9c72584b09228bd104a3bbbd9058d59` | `c8e5ff6598e8a0a7f9de8095e8f1014f4624acc7` | [CI](https://github.com/mbsegalla/bom-trato/actions/runs/46872274577), [browser](https://github.com/mbsegalla/bom-trato/actions/runs/46872274643) |
+| Backend | `1e33919b9b29b1e36e1f9ee83636f2149b7203d3` | `aac287dcbcbfdd707db55a4796a25b499d3fb9ee` | [CI](https://github.com/mbsegalla/bom-trato-api/actions/runs/46725469846) |
+
+Verified exact Git tree equality between the merged application revisions and
+the tested heads. The backend CI passed Prisma validation, disposable database
+migrations, typecheck, 2,622 tests and build. The frontend CI passed typecheck,
+617 executed tests and build; the browser suite passed 254 tests.
+
+Coverage from these runs (lines / branches / functions): backend
+86.61% / 78.88% / 84.34%; frontend 96.57% / 91.11% / 96.81% of observed files,
+excluding browser coverage. These are diagnostics, not release approval.
+
+## New integrated candidate
+
+The latest full-stack evidence in the historical acceptance record below is
+older than the recent UI and SEO changes. This change pins the current merged
+backend revision in `.github/full-stack-check.json`, adds a real public
+showcase and lead journey, and extends synthetic backup checks. Its push
+requests the existing isolated Full-stack E2E workflow. Record the actual
+workflow results and exact tested frontend SHA before marking the new
+candidate accepted. Required frontend PR checks and visual review remain open.
+
+**Decision: not approved for production.** Staging URLs, owner review,
+provider acceptance, restored real backup, representative load, monitoring,
+and final legal publication remain unresolved. Do not activate live billing
+or live Pix based on automated CI alone.
+
+---
+
 # Bom Trato release candidate acceptance
 
 Use this record for a single explicitly identified candidate. Do not interpret a passing CI run as approval to deploy or activate real payments.

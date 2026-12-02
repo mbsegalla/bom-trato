@@ -45,6 +45,8 @@ snapshot() {
   docker exec -i "$container" psql -X -v ON_ERROR_STOP=1 -U "$db_user" -d "$1" -At <<'SQL'
 SELECT 'organizations', count(*) FROM "Organization"
 UNION ALL SELECT 'customers', count(*) FROM "Customer"
+UNION ALL SELECT 'public_profiles', count(*) FROM "PublicBusinessProfile"
+UNION ALL SELECT 'leads', count(*) FROM "Lead"
 UNION ALL SELECT 'quotes', count(*) FROM "Quote"
 UNION ALL SELECT 'orders', count(*) FROM "WorkOrder"
 UNION ALL SELECT 'receivables', count(*) FROM "Receivable"
@@ -63,10 +65,12 @@ snapshot "$restore_db" > "$temp_dir/restored.txt"
 diff -u "$temp_dir/source.txt" "$temp_dir/restored.txt"
 
 # A schema-only or empty exercise is not acceptable.
-grep -Eq '^orders\|[1-9][0-9]*$' "$temp_dir/restored.txt"
-grep -Eq '^receivables\|[1-9][0-9]*$' "$temp_dir/restored.txt"
-grep -Eq '^movements\|[1-9][0-9]*$' "$temp_dir/restored.txt"
-grep -Eq '^reversals\|[1-9][0-9]*$' "$temp_dir/restored.txt"
+for metric in public_profiles leads orders receivables movements reversals; do
+  if ! grep -Eq "^${metric}\|[1-9][0-9]*$" "$temp_dir/restored.txt"; then
+    echo "Missing nonempty synthetic backup metric: $metric" >&2
+    exit 1
+  fi
+done
 
 elapsed="$(( $(date +%s) - started ))"
 echo "Synthetic backup restored and aggregate checks matched in ${elapsed}s."

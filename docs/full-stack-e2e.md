@@ -28,6 +28,17 @@ Desktop and mobile Chromium run the journey with unique synthetic accounts.
 The read-only inspector and launcher are supplied by the pinned backend
 revision. No production route, user seed or authentication bypass is added.
 
+## Public showcase journey
+
+The integrated suite also publishes a uniquely named synthetic business using
+the authenticated API and creates a selected catalog service. The browser
+finds the profile through the real server-rendered directory, filters by state
+and accent-insensitive search, and submits an anonymous quote request. The
+suite checks private-field omission, the local WhatsApp redirect without
+following it, idempotent request replay, owner access and anonymous rejection,
+and unpublication. The disposable backup exercise also compares public profile
+and lead counts and requires nonempty synthetic records.
+
 ## Isolation and evidence
 
 Only the loopback app and API origins are allowed in the test browser.

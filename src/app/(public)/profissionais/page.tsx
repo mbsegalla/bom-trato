@@ -114,10 +114,13 @@ export default async function ProfessionalsPage({ searchParams }: ProfessionalsP
                 </span>
               </label>
 
-              <label className="block min-w-0 space-y-2">
-                <span className="text-sm font-medium">Estado</span>
+              <div className="min-w-0 space-y-2">
+                <label htmlFor="directory-state" className="block text-sm font-medium">
+                  Estado
+                </label>
 
                 <select
+                  id="directory-state"
                   name="state"
                   defaultValue={state}
                   className="h-12 w-full min-w-0 cursor-pointer rounded-xl border border-input bg-background px-3 text-sm outline-none focus-visible:border-ring focus-visible:ring-3 focus-visible:ring-ring/50"
@@ -129,7 +132,7 @@ export default async function ProfessionalsPage({ searchParams }: ProfessionalsP
                     </option>
                   ))}
                 </select>
-              </label>
+              </div>
 
               <button
                 type="submit"
