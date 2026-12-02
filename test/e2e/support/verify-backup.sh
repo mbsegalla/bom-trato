@@ -45,6 +45,8 @@ snapshot() {
   docker exec -i "$container" psql -X -v ON_ERROR_STOP=1 -U "$db_user" -d "$1" -At <<'SQL'
 SELECT 'organizations', count(*) FROM "Organization"
 UNION ALL SELECT 'customers', count(*) FROM "Customer"
+UNION ALL SELECT 'public_profiles', count(*) FROM "PublicBusinessProfile"
+UNION ALL SELECT 'leads', count(*) FROM "Lead"
 UNION ALL SELECT 'quotes', count(*) FROM "Quote"
 UNION ALL SELECT 'orders', count(*) FROM "WorkOrder"
 UNION ALL SELECT 'receivables', count(*) FROM "Receivable"
@@ -63,7 +65,36 @@ snapshot "$restore_db" > "$temp_dir/restored.txt"
 diff -u "$temp_dir/source.txt" "$temp_dir/restored.txt"
 
 # A schema-only or empty exercise is not acceptable.
-grep -Eq '^orders\|[1-9][0-9]*$' "$temp_dir/restored.txt"
+grep -Eq '^public_profiles\|[1-9][0-9]*
+grep -Eq '^receivables\|[1-9][0-9]*$' "$temp_dir/restored.txt"
+grep -Eq '^movements\|[1-9][0-9]*$' "$temp_dir/restored.txt"
+grep -Eq '^reversals\|[1-9][0-9]*$' "$temp_dir/restored.txt"
+
+elapsed="$(( $(date +%s) - started ))"
+echo "Synthetic backup restored and aggregate checks matched in ${elapsed}s."
+cat "$temp_dir/restored.txt"
+echo 'This exercise does not establish production RTO or RPO.'
+ "$temp_dir/restored.txt"
+grep -Eq '^leads\|[1-9][0-9]*
+grep -Eq '^receivables\|[1-9][0-9]*$' "$temp_dir/restored.txt"
+grep -Eq '^movements\|[1-9][0-9]*$' "$temp_dir/restored.txt"
+grep -Eq '^reversals\|[1-9][0-9]*$' "$temp_dir/restored.txt"
+
+elapsed="$(( $(date +%s) - started ))"
+echo "Synthetic backup restored and aggregate checks matched in ${elapsed}s."
+cat "$temp_dir/restored.txt"
+echo 'This exercise does not establish production RTO or RPO.'
+ "$temp_dir/restored.txt"
+grep -Eq '^orders\|[1-9][0-9]*
+grep -Eq '^receivables\|[1-9][0-9]*$' "$temp_dir/restored.txt"
+grep -Eq '^movements\|[1-9][0-9]*$' "$temp_dir/restored.txt"
+grep -Eq '^reversals\|[1-9][0-9]*$' "$temp_dir/restored.txt"
+
+elapsed="$(( $(date +%s) - started ))"
+echo "Synthetic backup restored and aggregate checks matched in ${elapsed}s."
+cat "$temp_dir/restored.txt"
+echo 'This exercise does not establish production RTO or RPO.'
+ "$temp_dir/restored.txt"
 grep -Eq '^receivables\|[1-9][0-9]*$' "$temp_dir/restored.txt"
 grep -Eq '^movements\|[1-9][0-9]*$' "$temp_dir/restored.txt"
 grep -Eq '^reversals\|[1-9][0-9]*$' "$temp_dir/restored.txt"
