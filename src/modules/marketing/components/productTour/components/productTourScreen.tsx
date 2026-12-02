@@ -52,7 +52,7 @@ function OverviewScreen() {
             <p className="text-xs font-semibold">Próximos agendamentos</p>
           </div>
 
-          <div className="grid grid-cols-[3rem_1fr] gap-3 py-3">
+          <div className="grid grid-cols-[3rem_minmax(0,1fr)] gap-3 py-3">
             <div>
               <p className="text-xs font-semibold">09:00</p>
               <p className="mt-1 text-[10px] text-muted-foreground">Amanhã</p>
@@ -64,7 +64,7 @@ function OverviewScreen() {
             </div>
           </div>
 
-          <div className="grid grid-cols-[3rem_1fr] gap-3 border-t border-border py-3">
+          <div className="grid grid-cols-[3rem_minmax(0,1fr)] gap-3 border-t border-border py-3">
             <div>
               <p className="text-xs font-semibold">14:30</p>
               <p className="mt-1 text-[10px] text-muted-foreground">Amanhã</p>
@@ -227,7 +227,7 @@ function LeadsScreen() {
       </div>
 
       <div className="mt-5 overflow-hidden rounded-xl border border-border">
-        <div className="grid grid-cols-[1.1fr_1fr_1.2fr_auto] gap-3 bg-muted/30 px-4 py-2.5 text-[10px] font-medium text-muted-foreground">
+        <div className="hidden grid-cols-[minmax(0,1.1fr)_minmax(0,1fr)_minmax(0,1.2fr)_auto] gap-2 bg-muted/30 px-3 py-2.5 text-[10px] font-medium text-muted-foreground sm:grid">
           <span>Contato</span>
           <span>Origem</span>
           <span>Interesse</span>
@@ -238,12 +238,12 @@ function LeadsScreen() {
           {items.map((item) => (
             <div
               key={item.name}
-              className="grid grid-cols-[1.1fr_1fr_1.2fr_auto] gap-3 px-4 py-3 text-[10px] sm:text-xs"
+              className="grid min-w-0 grid-cols-[minmax(0,1fr)_auto] gap-x-2 gap-y-1 px-3 py-3 text-xs sm:grid-cols-[minmax(0,1.1fr)_minmax(0,1fr)_minmax(0,1.2fr)_auto]"
             >
-              <span className="font-medium">{item.name}</span>
-              <span className="text-muted-foreground">{item.source}</span>
-              <span className="text-muted-foreground">{item.interest}</span>
-              <span className="whitespace-nowrap text-primary">{item.status}</span>
+              <span className="min-w-0 font-medium wrap-anywhere">{item.name}</span>
+              <span className="col-span-2 min-w-0 text-[10px] wrap-anywhere text-muted-foreground sm:col-span-1 sm:text-xs">{item.source}</span>
+              <span className="col-span-2 min-w-0 text-[10px] wrap-anywhere text-muted-foreground sm:col-span-1 sm:text-xs">{item.interest}</span>
+              <span className="col-start-2 row-start-1 text-right text-[10px] whitespace-nowrap text-primary sm:col-auto sm:row-auto sm:text-xs">{item.status}</span>
             </div>
           ))}
         </div>
@@ -276,7 +276,7 @@ function CustomersScreen() {
       <ScreenHeader title="Clientes" description="Contatos e informações organizados para cada atendimento." />
 
       <div className="mt-5 overflow-hidden rounded-xl border border-border">
-        <div className="grid grid-cols-[1fr_1.4fr_auto] gap-4 bg-muted/30 px-4 py-2.5 text-[10px] font-medium text-muted-foreground">
+        <div className="hidden grid-cols-[minmax(0,1fr)_minmax(0,1.4fr)_auto] gap-3 bg-muted/30 px-3 py-2.5 text-[10px] font-medium text-muted-foreground sm:grid">
           <span>Cliente</span>
           <span>Contato</span>
           <span>Status</span>
@@ -284,24 +284,24 @@ function CustomersScreen() {
 
         <div className="divide-y divide-border">
           {customers.map((customer) => (
-            <div key={customer.name} className="grid grid-cols-[1fr_1.4fr_auto] gap-4 px-4 py-3">
+            <div key={customer.name} className="grid min-w-0 grid-cols-[minmax(0,1fr)_auto] gap-x-3 gap-y-2 px-3 py-3 sm:grid-cols-[minmax(0,1fr)_minmax(0,1.4fr)_auto]">
               <div>
-                <p className="text-xs font-medium">{customer.name}</p>
+                <p className="text-xs font-medium wrap-anywhere">{customer.name}</p>
               </div>
 
-              <div className="space-y-1">
-                <p className="flex items-center gap-1.5 text-[10px] text-muted-foreground">
-                  <Mail aria-hidden="true" className="size-3" />
+              <div className="col-span-2 min-w-0 space-y-1 sm:col-span-1">
+                <p className="flex min-w-0 items-start gap-1.5 text-[10px] wrap-anywhere text-muted-foreground">
+                  <Mail aria-hidden="true" className="mt-0.5 size-3 shrink-0" />
                   {customer.email}
                 </p>
 
-                <p className="flex items-center gap-1.5 text-[10px] text-muted-foreground">
-                  <Phone aria-hidden="true" className="size-3" />
+                <p className="flex min-w-0 items-start gap-1.5 text-[10px] wrap-anywhere text-muted-foreground">
+                  <Phone aria-hidden="true" className="mt-0.5 size-3 shrink-0" />
                   {customer.phone}
                 </p>
               </div>
 
-              <span className="self-start rounded-full bg-success-surface px-2 py-1 text-[10px] font-medium text-success">
+              <span className="col-start-2 row-start-1 justify-self-end self-start rounded-full bg-success-surface px-2 py-1 text-[10px] font-medium text-success sm:col-auto sm:row-auto">
                 Ativo
               </span>
             </div>
@@ -340,7 +340,7 @@ function ServicesScreen() {
 
       <div className="mt-5 divide-y divide-border border-y border-border">
         {services.map((service) => (
-          <div key={service.name} className="flex items-start justify-between gap-5 py-4">
+          <div key={service.name} className="flex min-w-0 items-start justify-between gap-3 py-4">
             <div>
               <p className="text-xs font-medium">{service.name}</p>
               <p className="mt-1 text-[10px] leading-relaxed text-muted-foreground">{service.description}</p>
@@ -387,7 +387,7 @@ function QuotesScreen() {
       <ScreenHeader title="Orçamentos" description="Crie propostas e acompanhe a decisão do cliente." />
 
       <div className="mt-5 overflow-hidden rounded-xl border border-border">
-        <div className="grid grid-cols-[1.3fr_1fr_auto_auto] gap-3 bg-muted/30 px-4 py-2.5 text-[10px] font-medium text-muted-foreground">
+        <div className="hidden grid-cols-[minmax(0,1.3fr)_minmax(0,1fr)_minmax(0,1fr)_auto] gap-2 bg-muted/30 px-3 py-2.5 text-[10px] font-medium text-muted-foreground sm:grid">
           <span>Orçamento</span>
           <span>Cliente</span>
           <span>Status</span>
@@ -398,16 +398,16 @@ function QuotesScreen() {
           {quotes.map((quote) => (
             <div
               key={quote.title}
-              className="grid grid-cols-[1.3fr_1fr_auto_auto] items-center gap-3 px-4 py-3 text-[10px] sm:text-xs"
+              className="grid min-w-0 grid-cols-[minmax(0,1fr)_auto] items-start gap-x-2 gap-y-1 px-3 py-3 text-xs sm:grid-cols-[minmax(0,1.3fr)_minmax(0,1fr)_minmax(0,1fr)_auto] sm:items-center"
             >
-              <span className="font-medium">{quote.title}</span>
-              <span className="text-muted-foreground">{quote.customer}</span>
+              <span className="min-w-0 font-medium wrap-anywhere">{quote.title}</span>
+              <span className="col-start-1 row-start-2 min-w-0 text-[10px] wrap-anywhere text-muted-foreground sm:col-auto sm:row-auto sm:text-xs">{quote.customer}</span>
 
-              <span className={`rounded-full px-2 py-1 text-[10px] font-medium ${quote.className}`}>
+              <span className={`col-start-2 row-start-2 min-w-0 justify-self-end rounded-lg px-2 py-1 text-center text-[10px] font-medium wrap-anywhere sm:col-auto sm:row-auto sm:justify-self-start ${quote.className}`}>
                 {quote.status}
               </span>
 
-              <span className="font-medium">{quote.value}</span>
+              <span className="col-start-2 row-start-1 text-right font-medium whitespace-nowrap sm:col-auto sm:row-auto">{quote.value}</span>
             </div>
           ))}
         </div>
@@ -458,7 +458,7 @@ function WorkOrdersScreen() {
       />
 
       <div className="mt-5 overflow-hidden rounded-xl border border-border">
-        <div className="grid grid-cols-[1.25fr_1fr_0.8fr_auto] gap-3 bg-muted/30 px-4 py-2.5 text-[10px] font-medium text-muted-foreground">
+        <div className="hidden grid-cols-[minmax(0,1.25fr)_minmax(0,1fr)_minmax(0,0.8fr)_auto] gap-2 bg-muted/30 px-3 py-2.5 text-[10px] font-medium text-muted-foreground sm:grid">
           <span>Serviço</span>
           <span>Cliente</span>
           <span>Responsável</span>
@@ -469,17 +469,17 @@ function WorkOrdersScreen() {
           {orders.map((order) => (
             <div
               key={order.title}
-              className="grid grid-cols-[1.25fr_1fr_0.8fr_auto] items-center gap-3 px-4 py-3 text-[10px] sm:text-xs"
+              className="grid min-w-0 grid-cols-[minmax(0,1fr)_auto] items-start gap-x-2 gap-y-1 px-3 py-3 text-xs sm:grid-cols-[minmax(0,1.25fr)_minmax(0,1fr)_minmax(0,0.8fr)_auto] sm:items-center"
             >
               <div>
-                <p className="font-medium">{order.title}</p>
+                <p className="font-medium wrap-anywhere">{order.title}</p>
                 <p className="mt-1 text-[10px] text-muted-foreground">{order.value}</p>
               </div>
 
-              <span className="text-muted-foreground">{order.customer}</span>
-              <span className="text-muted-foreground">{order.responsible}</span>
+              <span className="col-span-2 min-w-0 text-[10px] wrap-anywhere text-muted-foreground sm:col-span-1 sm:text-xs">{order.customer}</span>
+              <span className="col-span-2 min-w-0 text-[10px] wrap-anywhere text-muted-foreground sm:col-span-1 sm:text-xs">{order.responsible}</span>
 
-              <span className="whitespace-nowrap text-primary">{order.status}</span>
+              <span className="col-start-2 row-start-1 text-right text-[10px] whitespace-nowrap text-primary sm:col-auto sm:row-auto sm:text-xs">{order.status}</span>
             </div>
           ))}
         </div>
@@ -525,7 +525,7 @@ function ScheduleScreen() {
 
       <div className="mt-4 divide-y divide-border rounded-xl border border-border px-4">
         {schedule.map((item) => (
-          <div key={`${item.time}-${item.title}`} className="grid grid-cols-[3.5rem_1fr_auto] items-center gap-3 py-3">
+          <div key={`${item.time}-${item.title}`} className="grid grid-cols-[3rem_minmax(0,1fr)_auto] items-center gap-3 py-3">
             <p className="text-xs font-semibold">{item.time}</p>
 
             <div>
@@ -592,7 +592,7 @@ function ReceivablesScreen() {
 
       <div className="mt-5 divide-y divide-border">
         {receivables.map((receivable) => (
-          <div key={receivable.title} className="grid grid-cols-[1.3fr_auto] gap-4 py-3">
+          <div key={receivable.title} className="grid grid-cols-[minmax(0,1fr)_auto] gap-4 py-3">
             <div>
               <p className="text-xs font-medium">{receivable.title}</p>
               <p className="mt-1 text-[10px] text-muted-foreground">
@@ -611,7 +611,7 @@ function ReceivablesScreen() {
       </div>
 
       <div className="mt-4 flex items-center gap-2 border-t border-border pt-4 text-[10px] text-muted-foreground">
-        <ReceiptText aria-hidden="true" className="size-3.5 text-primary" />O serviço concluído continua até o pagamento
+        <ReceiptText aria-hidden="true" className="size-3.5 shrink-0 text-primary" />O serviço concluído continua até o pagamento
         ser registrado.
       </div>
     </>
