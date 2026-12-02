@@ -38,7 +38,7 @@ export const productTourItems: ProductTourItem[] = [
     eyebrow: 'Comece pelo que importa',
     title: 'Saiba o que está acontecendo no seu negócio.',
     description:
-      'Veja recebimentos, serviços em andamento, próximos agendamentos e o que precisa da sua atenção sem procurar informação em várias telas.',
+      'Priorize o dia com recebimentos, serviços em andamento e próximos agendamentos reunidos em uma visão do negócio.',
     icon: LayoutDashboard,
   },
   {
@@ -47,7 +47,7 @@ export const productTourItems: ProductTourItem[] = [
     eyebrow: 'Piloto Automático',
     title: 'Seu negócio continua andando enquanto você trabalha.',
     description:
-      'Ative acompanhamentos para orçamentos sem resposta, lembretes de serviços, avaliações e cobranças e acompanhe o histórico do que foi programado.',
+      'Poupe tempo nos acompanhamentos de orçamentos, serviços, avaliações e cobranças. Você escolhe o que automatizar e consulta o histórico.',
     icon: BellRing,
   },
   {
@@ -55,7 +55,7 @@ export const productTourItems: ProductTourItem[] = [
     label: 'Oportunidades',
     eyebrow: 'Novos trabalhos',
     title: 'Acompanhe oportunidades antes de virarem clientes.',
-    description: 'Registre contatos interessados, acompanhe a origem e mantenha visível quem ainda precisa de retorno.',
+    description: 'Organize os contatos interessados, saiba de onde vieram e identifique quem ainda precisa de retorno para não perder oportunidades.',
     icon: Inbox,
   },
   {
@@ -64,7 +64,7 @@ export const productTourItems: ProductTourItem[] = [
     eyebrow: 'Relacionamento organizado',
     title: 'Mantenha cada cliente e seu histórico no mesmo lugar.',
     description:
-      'Nome, telefone, e-mail e informações do atendimento ficam disponíveis para continuar a relação sem depender de anotações soltas.',
+      'Encontre contatos e informações dos atendimentos em um só lugar, sem depender de anotações soltas ou conversas antigas.',
     icon: Users,
   },
   {
@@ -73,7 +73,7 @@ export const productTourItems: ProductTourItem[] = [
     eyebrow: 'Seu catálogo',
     title: 'Cadastre o que você vende uma vez.',
     description:
-      'Organize seus serviços, valores e duração estimada para reutilizá-los em propostas e atendimentos sem digitar as mesmas informações novamente.',
+      'Reutilize serviços, valores e duração estimada em propostas e atendimentos. Menos retrabalho a cada novo orçamento.',
     icon: Wrench,
   },
   {
@@ -82,7 +82,7 @@ export const productTourItems: ProductTourItem[] = [
     eyebrow: 'Da proposta à decisão',
     title: 'Transforme a necessidade do cliente em uma proposta clara.',
     description:
-      'Monte o orçamento, compartilhe com o cliente e acompanhe aprovação, recusa ou solicitação de alteração antes de seguir para a execução.',
+      'Crie e compartilhe propostas, acompanhe a decisão do cliente e avance para a execução quando o orçamento for aprovado.',
     icon: FileText,
   },
   {
@@ -91,7 +91,7 @@ export const productTourItems: ProductTourItem[] = [
     eyebrow: 'Execução do trabalho',
     title: 'O orçamento aprovado vira trabalho organizado.',
     description:
-      'Cliente, serviços, responsável, endereço e andamento ficam juntos, com registros fotográficos quando disponíveis.',
+      'Mantenha cliente, serviços, responsável, endereço e andamento juntos, com registros fotográficos quando disponíveis.',
     icon: ClipboardList,
   },
   {
@@ -100,7 +100,7 @@ export const productTourItems: ProductTourItem[] = [
     eyebrow: 'Rotina visível',
     title: 'Veja quando cada serviço precisa acontecer.',
     description:
-      'Organize a rotina individual ou da equipe, planeje atendimentos recorrentes e utilize lembretes de agendamento.',
+      'Planeje a rotina individual ou da equipe, organize atendimentos recorrentes e use lembretes de agendamento.',
     icon: CalendarDays,
   },
   {
@@ -109,7 +109,7 @@ export const productTourItems: ProductTourItem[] = [
     eyebrow: 'Até o dinheiro entrar',
     title: 'O fluxo continua depois que o serviço termina.',
     description:
-      'Acompanhe entrada, saldo, valores em aberto, pagamentos registrados e vencimentos sem separar o financeiro da execução.',
+      'Saiba quanto já recebeu, quanto falta receber e quais valores estão próximos do vencimento, sem separar o financeiro da execução.',
     icon: Banknote,
   },
 ];

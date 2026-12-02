@@ -42,6 +42,12 @@ test('keeps the product tour stable while every area is explored', async ({ page
       .toBeLessThanOrEqual(1);
 
     expect(await screen.evaluate((element) => element.scrollWidth - element.clientWidth)).toBeLessThanOrEqual(1);
+
+    const clippedLists = await screen.locator('[aria-hidden="false"]').evaluate((element) =>
+      Array.from(element.querySelectorAll('.overflow-hidden')).filter((list) => list.scrollWidth > list.clientWidth + 1)
+        .length,
+    );
+    expect(clippedLists).toBe(0);
   }
 
   await expect(panel.getByRole('link', { name: 'Conhecer os planos' })).toHaveAttribute('href', '#pricing');
@@ -65,6 +71,9 @@ test('synchronizes the demo sidebar and keyboard navigation without scrolling th
     await expect(screen.getByRole('heading', { name: 'Orçamentos', exact: true })).toBeVisible();
   }
 
+  await page.evaluate(async () => {
+    await document.fonts.ready;
+  });
   await first.click();
   const scrollY = await page.evaluate(() => window.scrollY);
 
@@ -74,6 +83,11 @@ test('synchronizes the demo sidebar and keyboard navigation without scrolling th
   await expect(screen.getByRole('heading', { name: 'Recebíveis', exact: true })).toBeVisible();
 
   const overflowing = await tabs.evaluate((element) => element.scrollWidth > element.clientWidth + 1);
+
+  if ((page.viewportSize()?.width ?? 0) < 640) {
+    expect(overflowing).toBe(true);
+  }
+
   if (overflowing) {
     await expect.poll(() => tabs.evaluate((element) => element.scrollLeft)).toBeGreaterThan(0);
   }
