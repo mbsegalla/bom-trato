@@ -65,8 +65,15 @@ test('publishes a real showcase, finds it by location and receives a private quo
       const search = page.getByRole('search', { name: 'Buscar profissionais' });
       await search.getByRole('searchbox', { name: 'Serviço ou profissional' }).fill('instalacao ' + marker);
       await search.getByLabel('Cidade', { exact: true }).fill('uberlandia');
-      await search.getByLabel('Estado', { exact: true }).selectOption('MG');
+      const state = search.getByRole('combobox', { name: 'Estado', exact: true });
+
+      await expect(state).toBeVisible();
+      await state.selectOption('MG');
+      await expect(state).toHaveValue('MG');
       await search.getByRole('button', { name: 'Buscar', exact: true }).click();
+
+      await expect(page).toHaveURL((url) => url.pathname === '/profissionais' && url.searchParams.get('state') === 'MG');
+      await expect(state).toHaveValue('MG');
 
       const main = page.getByRole('main');
       const professional = main.getByRole('link', { name: businessName, exact: true });
