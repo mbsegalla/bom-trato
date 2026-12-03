@@ -134,7 +134,7 @@ function OrganizationCustomersContent({ organizationId }: { organizationId: stri
         ) : !data ? (
           <ListContentSkeleton columns={5} rows={6} label="Carregando clientes" />
         ) : data.items.length === 0 ? (
-          <CustomersEmptyState search={search} status={status} onCreate={() => setFormOpen(true)} />
+          <CustomersEmptyState search={search} status={status} />
         ) : (
           <CustomersTable
             data={data}

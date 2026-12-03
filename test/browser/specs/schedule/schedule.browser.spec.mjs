@@ -31,8 +31,9 @@ test('keeps scheduled visits readable in the daily and monthly layouts', async (
   };
 
   api.respond('GET', membersRoute, () => success(pageResult([ownerMember])));
+  let unavailable = true;
   api.respond('GET', route, ({ query }) =>
-    success({
+    unavailable ? { status: 503, json: { success: false } } : success({
       items: [item],
       page: 1,
       hasMore: false,
@@ -49,7 +50,15 @@ test('keeps scheduled visits readable in the daily and monthly layouts', async (
   const monthly = main.getByRole('region', { name: 'Agenda mensal' });
   const daily = main.getByRole('region', { name: 'Agenda por dia' });
 
+  await expect(main.getByRole('alert')).toContainText('A agenda está sendo atualizada.');
+  await expect(main.getByRole('button', { name: 'Atualizar agenda', exact: true })).toHaveCount(0);
+  await expect(main.getByRole('button', { name: 'Tentar novamente', exact: true })).toHaveCount(1);
+
+  unavailable = false;
+  await main.getByRole('button', { name: 'Tentar novamente', exact: true }).click();
   await expect(summary.getByText('Agendados', { exact: true })).toBeVisible();
+  await expect(main.getByRole('button', { name: 'Atualizar agenda', exact: true })).toBeEnabled();
+  await expect(main.getByRole('button', { name: 'Tentar novamente', exact: true })).toHaveCount(0);
 
   if ((page.viewportSize()?.width ?? 0) >= 1280) {
     await expect(monthly.getByRole('link', { name: new RegExp(title) })).toHaveAttribute(

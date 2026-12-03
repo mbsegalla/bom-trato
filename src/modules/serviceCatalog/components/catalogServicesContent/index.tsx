@@ -133,7 +133,7 @@ function OrganizationCatalogServicesContent({ organizationId }: { organizationId
         ) : !data ? (
           <ListContentSkeleton columns={6} rows={6} label="Carregando catálogo de serviços" />
         ) : data.items.length === 0 ? (
-          <CatalogServicesEmptyState search={search} status={status} onCreate={() => setFormOpen(true)} />
+          <CatalogServicesEmptyState search={search} status={status} />
         ) : (
           <CatalogServicesTable
             data={data}

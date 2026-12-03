@@ -44,6 +44,8 @@ test('renders financial and operational indicators with actionable links and ten
 
   await expect.poll(() => api.calls.filter((call) => call.path === quoteRoute).length).toBe(1);
   await expect(main.getByRole('link', { name: 'Criar primeiro orçamento', exact: true })).toHaveCount(0);
+  await expect(main.getByRole('link', { name: 'Novo orçamento', exact: true })).toHaveAttribute('href', '/quotes?new=1');
+  await expect(main.locator('a[href="/quotes?new=1"]')).toHaveCount(1);
 
   const reads = api.calls.filter((call) => call.path.startsWith(route + '/'));
 
@@ -69,6 +71,8 @@ test('shows honest zero balances, the empty schedule and the first-quote guide',
   const main = page.getByRole('main');
 
   await expect(main.getByRole('heading', { name: 'Seu primeiro orçamento em uma etapa.' })).toBeVisible();
+  await expect(main.getByRole('link', { name: 'Novo orçamento', exact: true })).toHaveCount(0);
+  await expect(main.locator('a[href="/quotes?new=1"]')).toHaveCount(1);
   await expect(main.getByRole('link', { name: 'Criar primeiro orçamento', exact: true })).toHaveAttribute(
     'href',
     '/quotes?new=1',
@@ -120,6 +124,8 @@ test('keeps the financial overview usable when the optional first-quote guide ca
   await expect.poll(() => api.calls.filter((call) => call.path === quoteRoute).length).toBe(1);
   await expect(main.getByText('Recebido no mês', { exact: true }).locator('..')).toContainText(/R\$\s*987,65/);
   await expect(main.getByRole('link', { name: 'Criar primeiro orçamento', exact: true })).toHaveCount(0);
+  await expect(main.getByRole('link', { name: 'Novo orçamento', exact: true })).toBeVisible();
+  await expect(main.locator('a[href="/quotes?new=1"]')).toHaveCount(1);
   await expect(main.getByRole('alert')).toHaveCount(0);
 });
 

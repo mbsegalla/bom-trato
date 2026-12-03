@@ -26,8 +26,8 @@ export function QuoteItemsSection({ quote, draft, onAdd, onEdit, onRemove }: Quo
           </p>
         </div>
 
-        {draft && (
-          <Button type="button" variant="outline" onClick={onAdd} className="cursor-pointer">
+        {draft && quote.items.length > 0 && (
+          <Button type="button" variant="outline" onClick={onAdd} className="min-h-11 cursor-pointer">
             <Plus aria-hidden="true" className="size-4" />
             Adicionar
           </Button>
@@ -42,7 +42,7 @@ export function QuoteItemsSection({ quote, draft, onAdd, onEdit, onRemove }: Quo
           </p>
 
           {draft && (
-            <Button type="button" onClick={onAdd} className="mt-5 cursor-pointer">
+            <Button type="button" onClick={onAdd} className="mt-5 min-h-11 cursor-pointer">
               <Plus aria-hidden="true" className="size-4" />
               Adicionar primeiro item
             </Button>

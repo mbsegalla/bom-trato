@@ -180,6 +180,9 @@ test('recovers from list failures and displays restricted recurrences without mu
     main.getByRole('alert').filter({ hasText: 'Não foi possível carregar os serviços recorrentes.' }),
   ).toBeVisible();
 
+  await expect(main.getByRole('button', { name: 'Atualizar', exact: true })).toHaveCount(0);
+  await expect(main.getByRole('button', { name: 'Tentar novamente', exact: true })).toHaveCount(1);
+
   unavailable = false;
   await main.getByRole('button', { name: 'Tentar novamente', exact: true }).click();
 
@@ -191,5 +194,7 @@ test('recovers from list failures and displays restricted recurrences without mu
     '/work-orders/' + workOrderId + '#recurrence',
   );
   await expect(main.getByRole('button', { name: 'Pausar', exact: true })).toHaveCount(0);
+  await expect(main.getByRole('button', { name: 'Atualizar', exact: true })).toBeEnabled();
+  await expect(main.getByRole('button', { name: 'Tentar novamente', exact: true })).toHaveCount(0);
   expect(api.calls.filter((call) => call.path === listRoute)).toHaveLength(2);
 });

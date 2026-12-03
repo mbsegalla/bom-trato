@@ -11,7 +11,7 @@ interface ScheduleToolbarProps {
   onPreviousMonth(): void;
   onNextMonth(): void;
   onToday(): void;
-  onRefresh(): void;
+  onRefresh?: () => void;
 }
 
 export function ScheduleToolbar({
@@ -52,17 +52,19 @@ export function ScheduleToolbar({
         <Button type="button" variant="outline" onClick={onToday} className="min-h-11 cursor-pointer px-4">
           Hoje
         </Button>
-        <Button
-          type="button"
-          variant="outline"
-          size="icon"
-          disabled={loading}
-          aria-label="Atualizar agenda"
-          onClick={onRefresh}
-          className="size-11 cursor-pointer"
-        >
-          <RefreshCw aria-hidden="true" className={loading ? 'size-4 motion-safe:animate-spin' : 'size-4'} />
-        </Button>
+        {onRefresh && (
+          <Button
+            type="button"
+            variant="outline"
+            size="icon"
+            disabled={loading}
+            aria-label="Atualizar agenda"
+            onClick={onRefresh}
+            className="size-11 cursor-pointer"
+          >
+            <RefreshCw aria-hidden="true" className={loading ? 'size-4 motion-safe:animate-spin' : 'size-4'} />
+          </Button>
+        )}
       </div>
     </div>
   );

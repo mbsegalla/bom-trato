@@ -1,15 +1,11 @@
-import { Plus } from 'lucide-react';
-
-import { Button } from '@/components/ui/button';
 import type { CatalogServiceStatus } from '@/modules/serviceCatalog/types/catalogService.types';
 
 interface CatalogServicesEmptyStateProps {
   search: string;
   status: CatalogServiceStatus;
-  onCreate: () => void;
 }
 
-export function CatalogServicesEmptyState({ search, status, onCreate }: CatalogServicesEmptyStateProps) {
+export function CatalogServicesEmptyState({ search, status }: CatalogServicesEmptyStateProps) {
   return (
     <div className="border-b border-border py-10">
       <h2 className="font-heading text-lg font-semibold">
@@ -27,13 +23,6 @@ export function CatalogServicesEmptyState({ search, status, onCreate }: CatalogS
             ? 'Serviços arquivados aparecerão aqui e poderão ser restaurados quando necessário.'
             : 'Cadastre os serviços que você oferece para reutilizá-los ao criar novos orçamentos.'}
       </p>
-
-      {!search && status === 'ACTIVE' && (
-        <Button type="button" onClick={onCreate} className="mt-5 cursor-pointer">
-          <Plus aria-hidden="true" className="size-4" />
-          Cadastrar serviço
-        </Button>
-      )}
     </div>
   );
 }

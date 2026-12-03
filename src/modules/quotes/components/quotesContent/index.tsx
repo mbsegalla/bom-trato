@@ -115,7 +115,7 @@ function OrganizationQuotesContent({ organizationId }: { organizationId: string 
           <ListContentSkeleton columns={6} rows={6} label="Carregando orçamentos" />
         ) : data.items.length === 0 ? (
           status === 'ALL' ? (
-            <QuotesEmptyState onCreate={openCreate} />
+            <QuotesEmptyState />
           ) : (
             <FilteredListEmptyState title="Nenhum orçamento encontrado" onClear={() => changeStatus('ALL')} />
           )

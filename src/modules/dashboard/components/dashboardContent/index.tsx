@@ -11,10 +11,9 @@ import { getDashboard } from '@/modules/dashboard/services/dashboard.service';
 import type { DashboardData } from '@/modules/dashboard/types/dashboard.types';
 
 import { ActionCenterCard } from './components/actionCenterCard';
-import { DashboardHeader } from './components/dashboardHeader';
+import { DashboardIntro } from './components/dashboardIntro';
 import { DashboardSummaryCards } from './components/dashboardSummaryCards';
 import { FinancialTrendChart } from './components/financialTrendChart';
-import { GettingStartedCard } from './components/gettingStartedCard';
 import { OperationalSummary } from './components/operationalSummary';
 import { UpcomingScheduleCard } from './components/upcomingScheduleCard';
 
@@ -98,9 +97,7 @@ export function DashboardContent() {
 
   return (
     <div className="mx-auto max-w-7xl">
-      <DashboardHeader />
-
-      <GettingStartedCard key={activeOrganization.id} organizationId={activeOrganization.id} />
+      <DashboardIntro key={activeOrganization.id} organizationId={activeOrganization.id} />
 
       <DashboardSummaryCards data={data} />
 

@@ -1,40 +1,7 @@
-'use client';
-
 import { ArrowRight, CheckCircle2, FileText } from 'lucide-react';
 import Link from 'next/link';
-import { useEffect, useState } from 'react';
 
-import { SessionError } from '@/modules/auth/services/session.service';
-import { listQuotes } from '@/modules/quotes/services/quote.service';
-
-interface GettingStartedCardProps {
-  organizationId: string;
-}
-
-export function GettingStartedCard({ organizationId }: GettingStartedCardProps) {
-  const [hasQuotes, setHasQuotes] = useState<boolean | null>(null);
-
-  useEffect(() => {
-    let active = true;
-
-    void listQuotes(organizationId, { page: 1, limit: 1, status: 'ALL' })
-      .then((result) => {
-        if (active) setHasQuotes(result.items.length > 0);
-      })
-      .catch((cause: unknown) => {
-        if (!active) return;
-
-        // O guia não deve bloquear o dashboard em caso de falha na consulta.
-        if (!(cause instanceof SessionError)) setHasQuotes(null);
-      });
-
-    return () => {
-      active = false;
-    };
-  }, [organizationId]);
-
-  if (hasQuotes !== false) return null;
-
+export function GettingStartedCard() {
   return (
     <section className="mt-8 rounded-2xl border border-primary/20 bg-primary/5 p-6 sm:p-8">
       <div className="flex flex-col gap-5 lg:flex-row lg:items-center lg:justify-between">
@@ -70,7 +37,7 @@ export function GettingStartedCard({ organizationId }: GettingStartedCardProps) 
 
         <Link
           href="/quotes?new=1"
-          className="inline-flex min-h-12 shrink-0 items-center justify-center gap-2 rounded-xl bg-primary px-5 py-3 text-sm font-semibold text-primary-foreground transition-colors hover:bg-primary/90"
+          className="inline-flex min-h-12 shrink-0 items-center justify-center gap-2 rounded-xl bg-primary px-5 py-3 text-sm font-semibold text-primary-foreground transition-colors hover:bg-primary/90 focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-ring"
         >
           <FileText aria-hidden="true" className="size-4" />
           Criar primeiro orçamento
