@@ -1,15 +1,11 @@
-import { Plus } from 'lucide-react';
-
-import { Button } from '@/components/ui/button';
 import type { CatalogProductStatus } from '@/modules/productCatalog/types/catalogProduct.types';
 
 interface CatalogProductsEmptyStateProps {
   search: string;
   status: CatalogProductStatus;
-  onCreate: () => void;
 }
 
-export function CatalogProductsEmptyState({ search, status, onCreate }: CatalogProductsEmptyStateProps) {
+export function CatalogProductsEmptyState({ search, status }: CatalogProductsEmptyStateProps) {
   return (
     <div className="border-b border-border py-10">
       <h2 className="font-heading text-lg font-semibold">
@@ -27,13 +23,6 @@ export function CatalogProductsEmptyState({ search, status, onCreate }: CatalogP
             ? 'Produtos arquivados aparecerão aqui e poderão ser restaurados quando necessário.'
             : 'Cadastre os produtos e materiais utilizados no seu negócio.'}
       </p>
-
-      {!search && status === 'ACTIVE' && (
-        <Button type="button" onClick={onCreate} className="mt-5 cursor-pointer">
-          <Plus aria-hidden="true" className="size-4" />
-          Cadastrar produto
-        </Button>
-      )}
     </div>
   );
 }

@@ -133,7 +133,7 @@ function OrganizationCatalogProductsContent({ organizationId }: { organizationId
         ) : !data ? (
           <ListContentSkeleton columns={6} rows={6} label="Carregando catálogo de produtos" />
         ) : data.items.length === 0 ? (
-          <CatalogProductsEmptyState search={search} status={status} onCreate={() => setFormOpen(true)} />
+          <CatalogProductsEmptyState search={search} status={status} />
         ) : (
           <CatalogProductsTable
             data={data}
