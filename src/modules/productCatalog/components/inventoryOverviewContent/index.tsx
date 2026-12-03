@@ -184,9 +184,16 @@ function OrganizationInventoryOverview({ organizationId }: { organizationId: str
       <section className="mt-8">
         <div className="flex flex-wrap items-center justify-between gap-3">
           <h2 className="font-heading text-xl font-semibold">Produtos e reposição</h2>
-          <Button type="button" variant="outline" className="min-h-11" onClick={() => setRevision((value) => value + 1)}>
-            Atualizar
-          </Button>
+          {!message && (
+            <Button
+              type="button"
+              variant="outline"
+              className="min-h-11"
+              onClick={() => setRevision((value) => value + 1)}
+            >
+              Atualizar
+            </Button>
+          )}
         </div>
         <div role="group" aria-label="Filtros de estoque" className="mt-4 flex flex-wrap gap-2">
           {filters.map((option) => (

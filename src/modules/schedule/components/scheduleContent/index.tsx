@@ -139,7 +139,7 @@ function OrganizationScheduleContent({ organizationId }: { organizationId: strin
             onPreviousMonth={() => setMonth((current) => changeMonth(current, -1))}
             onNextMonth={() => setMonth((current) => changeMonth(current, 1))}
             onToday={() => setMonth(createMonthDate(new Date()))}
-            onRefresh={() => setRefreshVersion((value) => value + 1)}
+            onRefresh={error ? undefined : () => setRefreshVersion((value) => value + 1)}
           />
 
           <div className="mt-4 border-t border-border pt-4">

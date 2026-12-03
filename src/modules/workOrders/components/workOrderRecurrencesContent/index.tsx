@@ -153,16 +153,18 @@ function OrganizationRecurrencesContent({ organizationId }: { organizationId: st
           </p>
         </div>
 
-        <Button
-          type="button"
-          variant="outline"
-          disabled={current === null || pendingWorkOrderId !== null}
-          onClick={refresh}
-          className="min-h-11 cursor-pointer"
-        >
-          <RefreshCw aria-hidden="true" className="size-4" />
-          Atualizar
-        </Button>
+        {current?.kind !== 'error' && (
+          <Button
+            type="button"
+            variant="outline"
+            disabled={current === null || pendingWorkOrderId !== null}
+            onClick={refresh}
+            className="min-h-11 cursor-pointer"
+          >
+            <RefreshCw aria-hidden="true" className="size-4" />
+            Atualizar
+          </Button>
+        )}
       </div>
 
       <p className="mt-4 text-sm text-muted-foreground">
