@@ -100,6 +100,8 @@ test('shows a recovery action after an unavailable quote list and then the genui
 
   await main.getByRole('button', { name: 'Tentar novamente', exact: true }).click();
   await expect(main.getByRole('heading', { name: 'Nenhum orçamento por aqui' })).toBeVisible();
+  await expect(main.getByRole('button', { name: 'Criar orçamento', exact: true })).toHaveCount(0);
+  await expect(main.getByRole('button', { name: 'Novo orçamento', exact: true })).toHaveCount(1);
   expect(api.calls.filter((call) => call.path === route)).toHaveLength(2);
 });
 

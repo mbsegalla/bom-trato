@@ -40,8 +40,9 @@ test('shows global inventory and historical material results and filters repleni
     contributionInCents: '312',
   };
 
+  let unavailable = true;
   api.respond('GET', route, ({ query }) =>
-    success({
+    unavailable ? { status: 503, json: { success: false } } : success({
       summary,
       profitability,
       items: query.filter === 'UNTRACKED' ? [] : [item],
@@ -55,6 +56,14 @@ test('shows global inventory and historical material results and filters repleni
   const main = page.getByRole('main');
 
   await expect(main.getByRole('heading', { name: 'Visão de estoque' })).toBeVisible();
+  await expect(main.getByRole('alert')).toContainText('Não foi possível carregar a visão de estoque.');
+  await expect(main.getByRole('button', { name: 'Atualizar', exact: true })).toHaveCount(0);
+  await expect(main.getByRole('button', { name: 'Tentar novamente', exact: true })).toHaveCount(1);
+
+  unavailable = false;
+  await main.getByRole('button', { name: 'Tentar novamente', exact: true }).click();
+  await expect(main.getByRole('button', { name: 'Atualizar', exact: true })).toBeVisible();
+  await expect(main.getByRole('button', { name: 'Tentar novamente', exact: true })).toHaveCount(0);
   await expect(main.getByRole('link', { name: 'Fixture material' })).toHaveAttribute(
     'href',
     '/products-catalog/' + item.productId,
@@ -74,6 +83,7 @@ test('shows global inventory and historical material results and filters repleni
   await expect(main.getByText('Nenhum produto encontrado para este filtro.')).toBeVisible();
   await expect(main.getByText('49,92%', { exact: true })).toBeVisible();
   expect(api.calls.filter((call) => call.path === route).map((call) => call.query.filter)).toEqual([
+    'ALL',
     'ALL',
     'REPLENISH',
     'UNTRACKED',

@@ -70,6 +70,8 @@ test('validates a customer before submitting, saves normalized fields and refres
 
   await page.goto('/customers');
   await expect(page.getByRole('heading', { name: 'Ainda não há clientes por aqui' })).toBeVisible();
+  await expect(page.getByRole('button', { name: 'Cadastrar cliente', exact: true })).toHaveCount(0);
+  await expect(page.getByRole('button', { name: 'Novo cliente', exact: true })).toHaveCount(1);
   await page.getByRole('button', { name: 'Novo cliente', exact: true }).click();
 
   const dialog = page.getByRole('dialog', { name: 'Novo cliente' });

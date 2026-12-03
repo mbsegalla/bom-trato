@@ -1,5 +1,5 @@
 import { expect, success, test } from '../../support/api.fixture.mjs';
-import { date, installAuthenticatedApp } from '../../support/authenticatedApp.fixture.mjs';
+import { date, installAuthenticatedApp, organizationId, organizationRoute } from '../../support/authenticatedApp.fixture.mjs';
 import { installQuoteDetails, quoteDetails, quoteRoute } from '../../support/operationalDetails.fixture.mjs';
 import { quoteId } from '../../support/operationalRecords.fixture.mjs';
 
@@ -131,4 +131,42 @@ test('does not permit approving or rejecting an expired proposal', async ({ page
   await expect(main.getByRole('button', { name: 'Registrar recusa', exact: true })).toHaveCount(0);
   await expect(main.getByRole('button', { name: 'Editar', exact: true })).toHaveCount(0);
   expect(api.calls.filter((call) => call.method === 'POST' && call.path.startsWith(quoteRoute))).toHaveLength(0);
+});
+
+test('offers exactly one item creation action according to the draft contents', async ({ page, api }) => {
+  await installAuthenticatedApp(page, api);
+  let current = quoteDetails({ items: [], subtotalInCents: 0, totalInCents: 0 });
+
+  installQuoteDetails(api, () => current);
+  api.respond('GET', organizationRoute(organizationId, 'services'), () =>
+    success({ items: [], page: 1, hasMore: false }),
+  );
+
+  await page.goto('/quotes/' + quoteId);
+
+  const main = page.getByRole('main');
+  const firstItem = main.getByRole('button', { name: 'Adicionar primeiro item', exact: true });
+  const addItem = main.getByRole('button', { name: 'Adicionar', exact: true });
+
+  await expect(firstItem).toBeVisible();
+  await expect(addItem).toHaveCount(0);
+  await firstItem.click();
+  const dialog = page.getByRole('dialog', { name: 'Adicionar item', exact: true });
+
+  await expect(dialog).toBeVisible();
+  await dialog.getByRole('button', { name: 'Fechar', exact: true }).click();
+  await expect(dialog).toHaveCount(0);
+
+  current = quoteDetails();
+  await page.reload();
+
+  await expect(addItem).toBeVisible();
+  await expect(firstItem).toHaveCount(0);
+
+  current = quoteDetails({ status: 'SENT', sentAt: date });
+  await page.reload();
+
+  await expect(main.getByRole('button', { name: 'Registrar aprovação', exact: true })).toBeVisible();
+  await expect(addItem).toHaveCount(0);
+  await expect(firstItem).toHaveCount(0);
 });

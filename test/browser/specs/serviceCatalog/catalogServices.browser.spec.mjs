@@ -57,6 +57,8 @@ test('validates and creates a catalog service using cents and a combined duratio
   const main = page.getByRole('main');
 
   await expect(main.getByRole('heading', { name: 'Seu catálogo ainda está vazio' })).toBeVisible();
+  await expect(main.getByRole('button', { name: 'Cadastrar serviço', exact: true })).toHaveCount(0);
+  await expect(main.getByRole('button', { name: 'Novo serviço', exact: true })).toHaveCount(1);
   await main.getByRole('button', { name: 'Novo serviço', exact: true }).click();
 
   const dialog = page.getByRole('dialog', { name: 'Novo serviço' });
