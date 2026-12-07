@@ -6,9 +6,11 @@ import { useEffect, useRef, useState } from 'react';
 import { toast } from 'sonner';
 
 import { ListContentSkeleton } from '@/components/skeletons/dataLoadingSkeletons';
+import { RequestErrorState } from '@/components/requestErrorState';
 import { Button } from '@/components/ui/button';
 import { useApp } from '@/modules/app/components/appProvider';
 import { SessionError } from '@/modules/auth/services/session.service';
+import { getRequestErrorMessage } from '@/shared/http/requestError';
 
 import { listWorkOrderRecurrences, saveWorkOrderRecurrence } from '../../services/workOrderRecurrence.service';
 import type {
@@ -74,7 +76,7 @@ function OrganizationRecurrencesContent({ organizationId }: { organizationId: st
         setState({
           requestKey,
           kind: 'error',
-          message: cause instanceof Error ? cause.message : 'Não foi possível carregar os serviços recorrentes.',
+          message: getRequestErrorMessage(cause, 'Não foi possível carregar os serviços recorrentes.'),
         });
       });
 
@@ -130,7 +132,7 @@ function OrganizationRecurrencesContent({ organizationId }: { organizationId: st
         return;
       }
 
-      toast.error(cause instanceof Error ? cause.message : 'Não foi possível alterar a recorrência.');
+      toast.error(getRequestErrorMessage(cause, 'Não foi possível alterar a recorrência.'));
     } finally {
       submittingRef.current = false;
 
@@ -198,14 +200,7 @@ function OrganizationRecurrencesContent({ organizationId }: { organizationId: st
         />
 
         {current?.kind === 'error' ? (
-          <div className="border-b border-border py-10 text-center">
-            <p role="alert" className="text-sm text-destructive">
-              {current.message}
-            </p>
-            <Button type="button" variant="outline" onClick={refresh} className="mt-5 cursor-pointer">
-              Tentar novamente
-            </Button>
-          </div>
+          <RequestErrorState message={current.message} onRetry={refresh} className="rounded-none border-0 border-b bg-transparent" />
         ) : current?.kind === 'ready' ? (
           <>
             {!current.data.canConfigure && (

@@ -7,13 +7,14 @@ import { useEffect, useState } from 'react';
 import { toast } from 'sonner';
 
 import { DetailContentSkeleton } from '@/components/skeletons/dataLoadingSkeletons';
-import { Button } from '@/components/ui/button';
+import { RequestErrorState } from '@/components/requestErrorState';
 import { useApp } from '@/modules/app/components/appProvider';
 import { SessionError } from '@/modules/auth/services/session.service';
 import { CustomerFormPanel } from '@/modules/customers/components/customerFormPanel';
 import { archiveCustomer, getCustomerOverview, restoreCustomer } from '@/modules/customers/services/customer.service';
 import type { CustomerOverview } from '@/modules/customers/types/customer.types';
 import { formatDate } from '@/shared/formatters/date.formatter';
+import { getRequestErrorMessage } from '@/shared/http/requestError';
 
 import { CustomerArchivedNotice } from './components/customerArchivedNotice';
 import { CustomerContactCard } from './components/customerContactCard';
@@ -81,7 +82,7 @@ function OrganizationCustomerDetails({ organizationId, customerId }: { organizat
 
         setErrorState({
           requestKey,
-          message: cause instanceof Error ? cause.message : 'Não foi possível carregar o cliente.',
+          message: getRequestErrorMessage(cause, 'Não foi possível carregar o cliente.'),
         });
       });
 
@@ -106,7 +107,7 @@ function OrganizationCustomerDetails({ organizationId, customerId }: { organizat
 
       setRefreshVersion((value) => value + 1);
     } catch (cause: unknown) {
-      const message = cause instanceof Error ? cause.message : 'Não foi possível restaurar o cliente.';
+      const message = getRequestErrorMessage(cause, 'Não foi possível restaurar o cliente.');
 
       setActionError(message);
       toast.error(message);
@@ -129,7 +130,7 @@ function OrganizationCustomerDetails({ organizationId, customerId }: { organizat
       setConfirmArchive(false);
       setRefreshVersion((value) => value + 1);
     } catch (cause: unknown) {
-      const message = cause instanceof Error ? cause.message : 'Não foi possível arquivar o cliente.';
+      const message = getRequestErrorMessage(cause, 'Não foi possível arquivar o cliente.');
 
       setActionError(message);
       toast.error(message);
@@ -149,19 +150,7 @@ function OrganizationCustomerDetails({ organizationId, customerId }: { organizat
           Voltar para clientes
         </Link>
 
-        <div className="mt-6 rounded-2xl border border-border bg-card p-8 text-center shadow-sm">
-          <p role="alert" className="text-sm text-destructive">
-            {error}
-          </p>
-          <Button
-            type="button"
-            variant="outline"
-            onClick={() => setRefreshVersion((value) => value + 1)}
-            className="mt-5 min-h-11 cursor-pointer rounded-xl"
-          >
-            Tentar novamente
-          </Button>
-        </div>
+        <RequestErrorState message={error} onRetry={() => setRefreshVersion((value) => value + 1)} className="mt-6" />
       </div>
     );
   }

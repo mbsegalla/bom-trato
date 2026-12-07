@@ -3,12 +3,13 @@
 import { useRouter } from 'next/navigation';
 import { useEffect, useState } from 'react';
 
-import { Button } from '@/components/ui/button';
+import { RequestErrorState } from '@/components/requestErrorState';
 import { useApp } from '@/modules/app/components/appProvider';
 import { SessionError } from '@/modules/auth/services/session.service';
 import { listOrganizationMembers } from '@/modules/organizations/services/organization.service';
 import type { OrganizationMember } from '@/modules/organizations/types/organization.types';
 import { formatDateTime } from '@/shared/formatters/date.formatter';
+import { getRequestErrorMessage } from '@/shared/http/requestError';
 
 import { changeMonth, createMonthDate, getMonthRange } from '../../helpers/scheduleCalendar.helper';
 import { listSchedule } from '../../services/schedule.service';
@@ -73,7 +74,7 @@ function OrganizationScheduleContent({ organizationId }: { organizationId: strin
           return;
         }
 
-        setMembersError(cause instanceof Error ? cause.message : 'Não foi possível carregar os responsáveis.');
+        setMembersError(getRequestErrorMessage(cause, 'Não foi possível carregar os responsáveis.'));
       });
 
     return () => {
@@ -103,7 +104,7 @@ function OrganizationScheduleContent({ organizationId }: { organizationId: strin
           return;
         }
 
-        setError(cause instanceof Error ? cause.message : 'Não foi possível carregar os agendamentos.');
+        setError(getRequestErrorMessage(cause, 'Não foi possível carregar os agendamentos.'));
       });
 
     return () => {
@@ -160,20 +161,7 @@ function OrganizationScheduleContent({ organizationId }: { organizationId: strin
 
         <div className="pt-6">
           {error ? (
-            <div className="py-12 text-center">
-              <p role="alert" className="text-sm text-destructive">
-                {error}
-              </p>
-
-              <Button
-                type="button"
-                variant="outline"
-                onClick={() => setRefreshVersion((value) => value + 1)}
-                className="mt-5 cursor-pointer"
-              >
-                Tentar novamente
-              </Button>
-            </div>
+            <RequestErrorState message={error} onRetry={() => setRefreshVersion((value) => value + 1)} className="border-0 bg-transparent" />
           ) : !data ? (
             <ScheduleCalendarSkeleton />
           ) : (

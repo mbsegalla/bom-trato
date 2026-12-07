@@ -8,12 +8,14 @@ import { useEffect, useState } from 'react';
 
 import { ListPagination } from '@/components/listPagination';
 import { ListSearchToolbar } from '@/components/listSearchToolbar';
+import { RequestErrorState } from '@/components/requestErrorState';
 import { ResponsiveTable } from '@/components/responsiveTable';
 import { ListContentSkeleton } from '@/components/skeletons/dataLoadingSkeletons';
 import { cn } from '@/lib/utils';
 import { useApp } from '@/modules/app/components/appProvider';
 import { SessionError } from '@/modules/auth/services/session.service';
 import { formatDate } from '@/shared/formatters/date.formatter';
+import { getRequestErrorMessage } from '@/shared/http/requestError';
 
 import { listLeads } from '../services/lead.service';
 import type { LeadPage, LeadStatus } from '../types/lead.types';
@@ -67,6 +69,7 @@ function OrganizationLeadsContent({ organizationId }: { organizationId: string }
   const [page, setPage] = useState(1);
   const [data, setData] = useState<LeadPage | null>(null);
   const [error, setError] = useState<string | null>(null);
+  const [refreshVersion, setRefreshVersion] = useState(0);
 
   useEffect(() => {
     let active = true;
@@ -90,13 +93,13 @@ function OrganizationLeadsContent({ organizationId }: { organizationId: string }
           return;
         }
 
-        setError(cause instanceof Error ? cause.message : 'Não foi possível carregar as oportunidades.');
+        setError(getRequestErrorMessage(cause, 'Não foi possível carregar as oportunidades.'));
       });
 
     return () => {
       active = false;
     };
-  }, [organizationId, page, router, search, status]);
+  }, [organizationId, page, refreshVersion, router, search, status]);
 
   const handleSearch: NonNullable<ComponentProps<'form'>['onSubmit']> = (event) => {
     event.preventDefault();
@@ -144,11 +147,15 @@ function OrganizationLeadsContent({ organizationId }: { organizationId: string }
         />
 
         {error ? (
-          <div className="border-b border-border py-10 text-center">
-            <p role="alert" className="text-sm text-destructive">
-              {error}
-            </p>
-          </div>
+          <RequestErrorState
+            message={error}
+            onRetry={() => {
+              setError(null);
+              setData(null);
+              setRefreshVersion((value) => value + 1);
+            }}
+            className="rounded-none border-0 border-b bg-transparent"
+          />
         ) : !data ? (
           <ListContentSkeleton columns={5} rows={6} label="Carregando oportunidades" />
         ) : data.items.length === 0 ? (

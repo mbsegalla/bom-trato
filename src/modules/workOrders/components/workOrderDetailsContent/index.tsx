@@ -7,12 +7,13 @@ import { useEffect, useState } from 'react';
 import { toast } from 'sonner';
 
 import { DetailContentSkeleton } from '@/components/skeletons/dataLoadingSkeletons';
-import { Button } from '@/components/ui/button';
+import { RequestErrorState } from '@/components/requestErrorState';
 import { ConfirmationDialog } from '@/components/ui/confirmationDialog';
 import { useApp } from '@/modules/app/components/appProvider';
 import { SessionError } from '@/modules/auth/services/session.service';
 import { listOrganizationMembers } from '@/modules/organizations/services/organization.service';
 import type { OrganizationMember } from '@/modules/organizations/types/organization.types';
+import { getRequestErrorMessage } from '@/shared/http/requestError';
 
 import { isWorkOrderPlanningEditable } from '../../constants/workOrder.constants';
 import {
@@ -111,7 +112,7 @@ function OrganizationWorkOrderDetails({
           return;
         }
 
-        setLoadError(cause instanceof Error ? cause.message : 'Não foi possível carregar a ordem de serviço.');
+        setLoadError(getRequestErrorMessage(cause, 'Não foi possível carregar a ordem de serviço.'));
       });
 
     return () => {
@@ -169,7 +170,7 @@ function OrganizationWorkOrderDetails({
     } catch (cause: unknown) {
       whatsappWindow?.close();
 
-      setActionError(cause instanceof Error ? cause.message : 'Não foi possível preparar a avaliação.');
+      setActionError(getRequestErrorMessage(cause, 'Não foi possível preparar a avaliação.'));
     } finally {
       setSendingReview(false);
     }
@@ -197,7 +198,7 @@ function OrganizationWorkOrderDetails({
 
       toast.success(successMessage);
     } catch (cause: unknown) {
-      const message = cause instanceof Error ? cause.message : 'Não foi possível concluir a operação.';
+      const message = getRequestErrorMessage(cause, 'Não foi possível concluir a operação.');
 
       setActionError(message);
       toast.error(message);
@@ -217,18 +218,7 @@ function OrganizationWorkOrderDetails({
           Voltar para ordens de serviço
         </Link>
 
-        <div className="mt-6 rounded-xl border border-border bg-card p-8 text-center">
-          <p className="text-sm text-destructive">{loadError}</p>
-
-          <Button
-            type="button"
-            variant="outline"
-            onClick={() => setRefreshVersion((value) => value + 1)}
-            className="mt-5 cursor-pointer"
-          >
-            Tentar novamente
-          </Button>
-        </div>
+        <RequestErrorState message={loadError} onRetry={() => setRefreshVersion((value) => value + 1)} className="mt-6" />
       </div>
     );
   }

@@ -5,7 +5,7 @@ import Link from 'next/link';
 import { useRouter } from 'next/navigation';
 import { useEffect, useState } from 'react';
 
-import { Button } from '@/components/ui/button';
+import { RequestErrorState } from '@/components/requestErrorState';
 import { useApp } from '@/modules/app/components/appProvider';
 import { SessionError } from '@/modules/auth/services/session.service';
 import { ReceivableCancelDialog } from '@/modules/receivables/components/receivableCancelDialog';
@@ -16,6 +16,7 @@ import { ReceivableDetailsSkeleton } from '@/modules/receivables/components/rece
 import { canEditReceivable, canRecordReceivablePayment } from '@/modules/receivables/constants/receivable.constants';
 import { getReceivable } from '@/modules/receivables/services/receivable.service';
 import type { Receivable } from '@/modules/receivables/types/receivable.types';
+import { getRequestErrorMessage } from '@/shared/http/requestError';
 
 import { ReceivableChargeSection } from './components/receivableChargeSection';
 import { ReceivableContextCards } from './components/receivableContextCards';
@@ -71,7 +72,7 @@ function OrganizationReceivableDetails({ organizationId, receivableId }: Organiz
           return;
         }
 
-        setError(cause instanceof Error ? cause.message : 'Não foi possível carregar o recebível.');
+        setError(getRequestErrorMessage(cause, 'Não foi possível carregar o recebível.'));
       });
 
     return () => {
@@ -95,18 +96,7 @@ function OrganizationReceivableDetails({ organizationId, receivableId }: Organiz
           Voltar para recebíveis
         </Link>
 
-        <div className="mt-6 rounded-xl border border-border bg-card p-8 text-center">
-          <p className="text-sm text-destructive">{error}</p>
-
-          <Button
-            type="button"
-            variant="outline"
-            onClick={() => setRefreshVersion((value) => value + 1)}
-            className="mt-5 cursor-pointer"
-          >
-            Tentar novamente
-          </Button>
-        </div>
+        <RequestErrorState message={error} onRetry={() => setRefreshVersion((value) => value + 1)} className="mt-6" />
       </div>
     );
   }
