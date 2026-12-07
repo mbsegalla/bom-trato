@@ -1,10 +1,11 @@
 'use client';
 
-import { LoaderCircle, RefreshCw, ShieldCheck } from 'lucide-react';
+import { LoaderCircle, ShieldCheck } from 'lucide-react';
 import { useRouter } from 'next/navigation';
 import { useEffect, useState } from 'react';
 
-import { Button } from '@/components/ui/button';
+import { RequestErrorState } from '@/components/requestErrorState';
+import { getRequestErrorMessage } from '@/shared/http/requestError';
 import { useApp } from '@/modules/app/components/appProvider';
 import { SessionError } from '@/modules/auth/services/session.service';
 
@@ -86,7 +87,7 @@ function OrganizationReceivingSettings({
         setState({
           requestKey,
           kind: 'error',
-          message: cause instanceof Error ? cause.message : 'Não foi possível carregar os dados de recebimento.',
+          message: getRequestErrorMessage(cause, 'Não foi possível carregar os dados de recebimento.'),
         });
       });
 
@@ -115,15 +116,7 @@ function OrganizationReceivingSettings({
 
   if (current.kind === 'error') {
     return (
-      <section className="rounded-2xl border border-border bg-card p-6 shadow-sm">
-        <p role="alert" className="text-sm text-destructive">
-          {current.message}
-        </p>
-        <Button type="button" variant="outline" onClick={reload} className="mt-4 cursor-pointer">
-          <RefreshCw aria-hidden="true" className="size-4" />
-          Tentar novamente
-        </Button>
-      </section>
+      <RequestErrorState message={current.message} onRetry={reload} />
     );
   }
 

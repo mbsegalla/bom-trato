@@ -1,10 +1,10 @@
 'use client';
 
-import { CircleAlert, RefreshCw } from 'lucide-react';
 import { useRouter } from 'next/navigation';
 import { useEffect, useState } from 'react';
 
-import { Button } from '@/components/ui/button';
+import { RequestErrorState } from '@/components/requestErrorState';
+import { getRequestErrorMessage } from '@/shared/http/requestError';
 import { ConfirmationDialog } from '@/components/ui/confirmationDialog';
 import { listSessions, logoutAll, revokeSession, SessionError } from '@/modules/auth/services/session.service';
 import type { AuthSession } from '@/modules/auth/types/auth.types';
@@ -56,7 +56,7 @@ export function SecuritySettings() {
         }
         setErrorState({
           requestKey,
-          message: cause instanceof Error ? cause.message : 'Não foi possível carregar suas sessões.',
+          message: getRequestErrorMessage(cause, 'Não foi possível carregar suas sessões.'),
         });
       });
     return () => {
@@ -92,7 +92,7 @@ export function SecuritySettings() {
         return;
       }
 
-      setActionError(cause instanceof Error ? cause.message : 'Não foi possível encerrar esta sessão.');
+      setActionError(getRequestErrorMessage(cause, 'Não foi possível encerrar esta sessão.'));
       setConfirmation(null);
     } finally {
       setActionLoading(false);
@@ -114,7 +114,7 @@ export function SecuritySettings() {
         return;
       }
 
-      setActionError(cause instanceof Error ? cause.message : 'Não foi possível encerrar todas as sessões.');
+      setActionError(getRequestErrorMessage(cause, 'Não foi possível encerrar todas as sessões.'));
       setConfirmation(null);
     } finally {
       setActionLoading(false);
@@ -127,21 +127,7 @@ export function SecuritySettings() {
 
   if (!sessions && error) {
     return (
-      <section className="rounded-2xl border border-border bg-card p-8 text-center shadow-sm">
-        <CircleAlert aria-hidden="true" className="mx-auto size-7 text-destructive" />
-        <p role="alert" className="mt-4 text-sm text-destructive">
-          {error}
-        </p>
-        <Button
-          type="button"
-          variant="outline"
-          onClick={() => setRefreshVersion((value) => value + 1)}
-          className="mt-5 cursor-pointer"
-        >
-          <RefreshCw aria-hidden="true" className="size-4" />
-          Tentar novamente
-        </Button>
-      </section>
+      <RequestErrorState message={error} onRetry={() => setRefreshVersion((value) => value + 1)} />
     );
   }
   if (!sessions) return null;

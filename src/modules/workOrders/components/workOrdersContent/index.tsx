@@ -5,7 +5,8 @@ import { useEffect, useState } from 'react';
 
 import { ListContentSkeleton } from '@/components/skeletons/dataLoadingSkeletons';
 import { FilteredListEmptyState } from '@/components/filteredListEmptyState';
-import { Button } from '@/components/ui/button';
+import { RequestErrorState } from '@/components/requestErrorState';
+import { getRequestErrorMessage } from '@/shared/http/requestError';
 import { useApp } from '@/modules/app/components/appProvider';
 import { SessionError } from '@/modules/auth/services/session.service';
 
@@ -56,7 +57,7 @@ function OrganizationWorkOrdersContent({ organizationId }: { organizationId: str
           return;
         }
 
-        setError(cause instanceof Error ? cause.message : 'Não foi possível carregar as ordens de serviço.');
+        setError(getRequestErrorMessage(cause, 'Não foi possível carregar as ordens de serviço.'));
       });
 
     return () => {
@@ -79,18 +80,7 @@ function OrganizationWorkOrdersContent({ organizationId }: { organizationId: str
         <WorkOrdersFilters status={status} onStatusChange={changeStatus} />
 
         {error ? (
-          <div className="border-b border-border py-10 text-center">
-            <p className="text-sm text-destructive">{error}</p>
-
-            <Button
-              type="button"
-              variant="outline"
-              onClick={() => setRefreshVersion((value) => value + 1)}
-              className="mt-5 cursor-pointer"
-            >
-              Tentar novamente
-            </Button>
-          </div>
+          <RequestErrorState message={error} onRetry={() => setRefreshVersion((value) => value + 1)} className="rounded-none border-0 border-b bg-transparent" />
         ) : !current ? (
           <ListContentSkeleton columns={6} rows={6} label="Carregando ordens de serviço" />
         ) : current.data.items.length === 0 ? (

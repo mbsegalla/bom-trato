@@ -1,11 +1,11 @@
 'use client';
 
-import { CircleAlert } from 'lucide-react';
 import { useRouter } from 'next/navigation';
 import type { ComponentProps } from 'react';
 import { useEffect, useRef, useState } from 'react';
 
-import { Button } from '@/components/ui/button';
+import { RequestErrorState } from '@/components/requestErrorState';
+import { getRequestErrorMessage } from '@/shared/http/requestError';
 import { useApp } from '@/modules/app/components/appProvider';
 import { SessionError } from '@/modules/auth/services/session.service';
 
@@ -83,7 +83,7 @@ function OrganizationBusinessSettings({
 
         setErrorState({
           requestKey,
-          message: cause instanceof Error ? cause.message : 'Não foi possível carregar os dados do negócio.',
+          message: getRequestErrorMessage(cause, 'Não foi possível carregar os dados do negócio.'),
         });
       });
 
@@ -146,7 +146,7 @@ function OrganizationBusinessSettings({
         router.replace('/login');
         return;
       }
-      setSaveError(cause instanceof Error ? cause.message : 'Não foi possível salvar os dados do negócio.');
+      setSaveError(getRequestErrorMessage(cause, 'Não foi possível salvar os dados do negócio.'));
     } finally {
       submittingRef.current = false;
       setSaving(false);
@@ -157,20 +157,7 @@ function OrganizationBusinessSettings({
 
   if (!profile && error) {
     return (
-      <section className="rounded-2xl border border-border bg-card p-8 text-center shadow-sm">
-        <CircleAlert aria-hidden="true" className="mx-auto size-7 text-destructive" />
-        <p role="alert" className="mt-4 text-sm text-destructive">
-          {error}
-        </p>
-        <Button
-          type="button"
-          variant="outline"
-          onClick={() => setRefreshVersion((value) => value + 1)}
-          className="mt-5 cursor-pointer"
-        >
-          Tentar novamente
-        </Button>
-      </section>
+      <RequestErrorState message={error} onRetry={() => setRefreshVersion((value) => value + 1)} />
     );
   }
 

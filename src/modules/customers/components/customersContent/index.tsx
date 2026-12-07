@@ -5,7 +5,8 @@ import type { ComponentProps } from 'react';
 import { useEffect, useState } from 'react';
 
 import { ListContentSkeleton } from '@/components/skeletons/dataLoadingSkeletons';
-import { Button } from '@/components/ui/button';
+import { RequestErrorState } from '@/components/requestErrorState';
+import { getRequestErrorMessage } from '@/shared/http/requestError';
 import { useApp } from '@/modules/app/components/appProvider';
 import { SessionError } from '@/modules/auth/services/session.service';
 import { CustomerFormPanel } from '@/modules/customers/components/customerFormPanel';
@@ -67,7 +68,7 @@ function OrganizationCustomersContent({ organizationId }: { organizationId: stri
 
         setErrorState({
           requestKey,
-          message: cause instanceof Error ? cause.message : 'Não foi possível carregar seus clientes.',
+          message: getRequestErrorMessage(cause, 'Não foi possível carregar seus clientes.'),
         });
       });
 
@@ -117,20 +118,7 @@ function OrganizationCustomersContent({ organizationId }: { organizationId: stri
         />
 
         {error ? (
-          <div className="border-b border-border py-10 text-center">
-            <p role="alert" className="text-sm text-destructive">
-              {error}
-            </p>
-
-            <Button
-              type="button"
-              variant="outline"
-              onClick={() => setRefreshVersion((value) => value + 1)}
-              className="mt-5 cursor-pointer"
-            >
-              Tentar novamente
-            </Button>
-          </div>
+          <RequestErrorState message={error} onRetry={() => setRefreshVersion((value) => value + 1)} className="rounded-none border-0 border-b bg-transparent" />
         ) : !data ? (
           <ListContentSkeleton columns={5} rows={6} label="Carregando clientes" />
         ) : data.items.length === 0 ? (
