@@ -1,3 +1,5 @@
+export const API_TIMEOUT_MS = 15000;
+
 export function getApiConfig() {
   const baseUrl = process.env.NEXT_PUBLIC_BASE_URL_API;
 
@@ -13,6 +15,6 @@ export function getApiConfig() {
 
   return {
     baseUrl: url.origin,
-    timeoutMs: 15000,
+    timeoutMs: API_TIMEOUT_MS,
   };
 }

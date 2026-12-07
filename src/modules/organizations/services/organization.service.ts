@@ -1,4 +1,5 @@
 import { authenticatedFetch, SessionError } from '@/modules/auth/services/session.service';
+import { getHttpFailureMessage } from '@/shared/http/requestError';
 
 import { joinedOrganizationsResponseSchema, organizationMembersResponseSchema } from '../schemas/organization.schema';
 import type { JoinedOrganization, OrganizationMember } from '../types/organization.types';
@@ -30,7 +31,7 @@ async function requestJoinedOrganizations(): Promise<JoinedOrganization[]> {
     }
 
     if (!response.ok) {
-      throw new Error('Não foi possível carregar seus negócios.');
+      throw new Error(getHttpFailureMessage(response.status, 'Não foi possível carregar seus negócios.'));
     }
 
     const payload: unknown = await response.json();
@@ -86,7 +87,7 @@ async function requestOrganizationMembers(organizationId: string): Promise<Organ
     }
 
     if (!response.ok) {
-      throw new Error('Não foi possível carregar os membros do negócio.');
+      throw new Error(getHttpFailureMessage(response.status, 'Não foi possível carregar os membros do negócio.'));
     }
 
     const payload: unknown = await response.json();

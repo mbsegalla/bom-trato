@@ -1,5 +1,6 @@
 import { getApiConfig } from '@/config/api.config';
 import { authenticatedFetch, SessionError } from '@/modules/auth/services/session.service';
+import { apiFetch } from '@/shared/http/apiFetch';
 
 import {
   createdReceivablePaymentLinkResponseSchema,
@@ -100,7 +101,7 @@ export async function resolveReceivablePaymentLink(token: string): Promise<Publi
   }
 
   const { baseUrl, timeoutMs } = getApiConfig();
-  const response = await fetch(new URL('/api/public/receivable-payment-links/resolve', baseUrl), {
+  const response = await apiFetch(new URL('/api/public/receivable-payment-links/resolve', baseUrl), {
     method: 'POST',
     headers: { 'Content-Type': 'application/json', Accept: 'application/json' },
     body: JSON.stringify({ token }),
@@ -108,7 +109,7 @@ export async function resolveReceivablePaymentLink(token: string): Promise<Publi
     credentials: 'omit',
     referrerPolicy: 'no-referrer',
     signal: AbortSignal.timeout(timeoutMs),
-  });
+  }, true);
 
   if (!response.ok) {
     throw new Error(
