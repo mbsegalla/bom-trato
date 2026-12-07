@@ -4,6 +4,8 @@ import { CircleAlert, Plus, Users } from 'lucide-react';
 import { useRouter } from 'next/navigation';
 import { useEffect, useState } from 'react';
 
+import { RequestErrorState } from '@/components/requestErrorState';
+import { getRequestErrorMessage } from '@/shared/http/requestError';
 import { Button } from '@/components/ui/button';
 import { useApp } from '@/modules/app/components/appProvider';
 import { SessionError } from '@/modules/auth/services/session.service';
@@ -77,7 +79,7 @@ function OrganizationTeamSettings({ organizationId, isOwner, currentUserId }: Or
 
         setErrorState({
           requestKey,
-          message: cause instanceof Error ? cause.message : 'Não foi possível carregar a equipe.',
+          message: getRequestErrorMessage(cause, 'Não foi possível carregar a equipe.'),
         });
       });
 
@@ -108,17 +110,7 @@ function OrganizationTeamSettings({ organizationId, isOwner, currentUserId }: Or
 
   if (!data && error)
     return (
-      <section className="rounded-2xl border border-border bg-card p-8 text-center shadow-sm">
-        <CircleAlert aria-hidden="true" className="mx-auto size-7 text-destructive" />
-
-        <p role="alert" className="mt-4 text-sm text-destructive">
-          {error}
-        </p>
-
-        <Button type="button" variant="outline" onClick={refresh} className="mt-5 cursor-pointer">
-          Tentar novamente
-        </Button>
-      </section>
+      <RequestErrorState message={error} onRetry={refresh} />
     );
 
   if (!data) return null;

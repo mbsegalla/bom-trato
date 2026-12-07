@@ -7,7 +7,7 @@ import { useEffect, useState } from 'react';
 import { toast } from 'sonner';
 
 import { DetailContentSkeleton } from '@/components/skeletons/dataLoadingSkeletons';
-import { Button } from '@/components/ui/button';
+import { RequestErrorState } from '@/components/requestErrorState';
 import { ConfirmationDialog } from '@/components/ui/confirmationDialog';
 import { useApp } from '@/modules/app/components/appProvider';
 import { SessionError } from '@/modules/auth/services/session.service';
@@ -30,6 +30,7 @@ import {
   sendQuote,
 } from '@/modules/quotes/services/quote.service';
 import type { Quote, QuoteItem } from '@/modules/quotes/types/quote.types';
+import { getRequestErrorMessage } from '@/shared/http/requestError';
 
 import { QuoteChangeRequestNotice } from './components/quoteChangeRequestNotice';
 import { QuoteDetailsHeader } from './components/quoteDetailsHeader';
@@ -82,7 +83,7 @@ function OrganizationQuoteDetails({ organizationId, quoteId }: { organizationId:
           return;
         }
 
-        setLoadError(cause instanceof Error ? cause.message : 'Não foi possível carregar o orçamento.');
+        setLoadError(getRequestErrorMessage(cause, 'Não foi possível carregar o orçamento.'));
       });
 
     return () => {
@@ -132,7 +133,7 @@ function OrganizationQuoteDetails({ organizationId, quoteId }: { organizationId:
       setConfirmation(null);
       toast.success(successMessage);
     } catch (cause: unknown) {
-      const message = cause instanceof Error ? cause.message : 'Não foi possível concluir a operação.';
+      const message = getRequestErrorMessage(cause, 'Não foi possível concluir a operação.');
 
       setActionError(message);
       toast.error(message);
@@ -156,7 +157,7 @@ function OrganizationQuoteDetails({ organizationId, quoteId }: { organizationId:
       anchor.click();
       URL.revokeObjectURL(url);
     } catch (cause: unknown) {
-      const message = cause instanceof Error ? cause.message : 'Não foi possível baixar o PDF.';
+      const message = getRequestErrorMessage(cause, 'Não foi possível baixar o PDF.');
 
       setActionError(message);
       toast.error(message);
@@ -212,7 +213,7 @@ function OrganizationQuoteDetails({ organizationId, quoteId }: { organizationId:
 
       await copyShareUrl(share.url);
     } catch (cause: unknown) {
-      const message = cause instanceof Error ? cause.message : 'Não foi possível gerar o link.';
+      const message = getRequestErrorMessage(cause, 'Não foi possível gerar o link.');
 
       setActionError(message);
       toast.error(message);
@@ -235,7 +236,7 @@ function OrganizationQuoteDetails({ organizationId, quoteId }: { organizationId:
 
       toast.success('Links de compartilhamento revogados.');
     } catch (cause: unknown) {
-      const message = cause instanceof Error ? cause.message : 'Não foi possível revogar o link.';
+      const message = getRequestErrorMessage(cause, 'Não foi possível revogar o link.');
 
       setActionError(message);
       toast.error(message);
@@ -297,7 +298,7 @@ function OrganizationQuoteDetails({ organizationId, quoteId }: { organizationId:
     } catch (cause: unknown) {
       whatsappWindow?.close();
 
-      const message = cause instanceof Error ? cause.message : 'Não foi possível preparar o orçamento para envio.';
+      const message = getRequestErrorMessage(cause, 'Não foi possível preparar o orçamento para envio.');
 
       setActionError(message);
       toast.error(message);
@@ -315,16 +316,7 @@ function OrganizationQuoteDetails({ organizationId, quoteId }: { organizationId:
           Voltar para orçamentos
         </Link>
 
-        <div className="mt-6 rounded-2xl border border-border bg-card p-8 text-center">
-          <p className="text-sm text-destructive">{loadError}</p>
-          <Button
-            variant="outline"
-            onClick={() => setRefreshVersion((value) => value + 1)}
-            className="mt-5 cursor-pointer"
-          >
-            Tentar novamente
-          </Button>
-        </div>
+        <RequestErrorState message={loadError} onRetry={() => setRefreshVersion((value) => value + 1)} className="mt-6" />
       </div>
     );
   if (!quote) return <DetailContentSkeleton label="Carregando orçamento" />;

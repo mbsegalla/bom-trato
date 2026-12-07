@@ -1,4 +1,5 @@
 import { getApiConfig } from '@/config/api.config';
+import { apiFetch } from '@/shared/http/apiFetch';
 
 import { reviewInvitationPreviewResponseSchema, submittedReviewResponseSchema } from '../schemas/review.schema';
 import type { ReviewInvitationPreview, SubmittedReview } from '../types/review.types';
@@ -6,14 +7,14 @@ import type { ReviewInvitationPreview, SubmittedReview } from '../types/review.t
 async function publicReviewRequest(path: string, body: unknown): Promise<Response> {
   const { baseUrl } = getApiConfig();
 
-  return fetch(new URL(path, baseUrl), {
+  return apiFetch(new URL(path, baseUrl), {
     method: 'POST',
     headers: {
       'Content-Type': 'application/json',
       Accept: 'application/json',
     },
     body: JSON.stringify(body),
-  });
+  }, path === '/api/public/reviews/resolve');
 }
 
 export async function resolveReviewInvitation(token: string): Promise<ReviewInvitationPreview> {

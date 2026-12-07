@@ -4,6 +4,8 @@ import { useRouter } from 'next/navigation';
 import { useEffect, useState } from 'react';
 
 import { FilteredListEmptyState } from '@/components/filteredListEmptyState';
+import { RequestErrorState } from '@/components/requestErrorState';
+import { getRequestErrorMessage } from '@/shared/http/requestError';
 import { Button } from '@/components/ui/button';
 import { Skeleton } from '@/components/ui/skeleton';
 import { useApp } from '@/modules/app/components/appProvider';
@@ -110,7 +112,7 @@ function OrganizationReceivablesContent({ organizationId, workOrderId }: Organiz
 
         setErrorState({
           requestKey,
-          message: cause instanceof Error ? cause.message : 'Não foi possível carregar os recebíveis.',
+          message: getRequestErrorMessage(cause, 'Não foi possível carregar os recebíveis.'),
         });
       });
 
@@ -174,18 +176,7 @@ function OrganizationReceivablesContent({ organizationId, workOrderId }: Organiz
         />
 
         {error && !data ? (
-          <div className="border-b border-border py-10 text-center">
-            <p className="text-sm text-destructive">{error}</p>
-
-            <Button
-              type="button"
-              variant="outline"
-              onClick={() => setRefreshVersion((value) => value + 1)}
-              className="mt-5 cursor-pointer"
-            >
-              Tentar novamente
-            </Button>
-          </div>
+          <RequestErrorState message={error} onRetry={() => setRefreshVersion((value) => value + 1)} className="rounded-none border-0 border-b bg-transparent" />
         ) : !data ? (
           <ReceivableListSkeleton />
         ) : (

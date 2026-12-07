@@ -5,7 +5,8 @@ import { useEffect, useState } from 'react';
 
 import { ListContentSkeleton } from '@/components/skeletons/dataLoadingSkeletons';
 import { FilteredListEmptyState } from '@/components/filteredListEmptyState';
-import { Button } from '@/components/ui/button';
+import { RequestErrorState } from '@/components/requestErrorState';
+import { getRequestErrorMessage } from '@/shared/http/requestError';
 import { useApp } from '@/modules/app/components/appProvider';
 import { SessionError } from '@/modules/auth/services/session.service';
 import { QuoteCreatePanel } from '@/modules/quotes/components/quoteCreatePanel';
@@ -64,7 +65,7 @@ function OrganizationQuotesContent({ organizationId }: { organizationId: string 
           return;
         }
 
-        setError(cause instanceof Error ? cause.message : 'Não foi possível carregar os orçamentos.');
+        setError(getRequestErrorMessage(cause, 'Não foi possível carregar os orçamentos.'));
       });
 
     return () => {
@@ -99,18 +100,7 @@ function OrganizationQuotesContent({ organizationId }: { organizationId: string 
         <QuotesFilters status={status} onChange={changeStatus} />
 
         {error ? (
-          <div className="border-b border-border py-10">
-            <p className="text-sm text-destructive">{error}</p>
-
-            <Button
-              type="button"
-              variant="outline"
-              onClick={() => setRefreshVersion((value) => value + 1)}
-              className="mt-5 cursor-pointer"
-            >
-              Tentar novamente
-            </Button>
-          </div>
+          <RequestErrorState message={error} onRetry={() => setRefreshVersion((value) => value + 1)} className="rounded-none border-0 border-b bg-transparent" />
         ) : !data ? (
           <ListContentSkeleton columns={6} rows={6} label="Carregando orçamentos" />
         ) : data.items.length === 0 ? (

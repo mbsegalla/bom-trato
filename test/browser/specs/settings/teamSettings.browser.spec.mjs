@@ -199,3 +199,46 @@ test('does not request invitations or offer membership mutations to ordinary mem
   await expect(main.getByRole('heading', { name: 'Convites', exact: true })).toHaveCount(0);
   expect(api.calls.filter((call) => call.path === invitationsRoute)).toHaveLength(0);
 });
+
+test('shows a friendly connection failure, distinguishes service unavailability and recovers on retry', async ({ page, api }) => {
+  await installAuthenticatedApp(page, api);
+  installTeam(
+    api,
+    () => [ownerMember],
+    () => [],
+  );
+
+  let failure = 'network';
+  api.respond('GET', membersRoute, () => {
+    if (failure === 'network') return { abort: true };
+    if (failure === 'unavailable') return { status: 503, json: { success: false } };
+
+    return success({ items: [ownerMember], page: 1, hasMore: false });
+  });
+
+  await page.goto('/settings?tab=team');
+  const main = page.getByRole('main');
+  const retry = main.getByRole('button', { name: 'Tentar novamente', exact: true });
+
+  await expect(main.getByRole('heading', { name: 'Conexão indisponível', exact: true })).toBeVisible();
+  await expect(main.getByRole('alert')).toHaveText(
+    'Não foi possível conectar ao Bom Trato. Verifique sua conexão com a internet ou tente novamente em alguns instantes.',
+  );
+  await expect(main.getByText('Failed to fetch', { exact: true })).toHaveCount(0);
+  await expect(retry).toHaveCount(1);
+  await expect(page).toHaveURL(/\/settings\?tab=team/);
+
+  failure = 'unavailable';
+  await retry.click();
+  await expect(main.getByRole('heading', { name: 'Indisponibilidade temporária', exact: true })).toBeVisible();
+  await expect(main.getByRole('alert')).toHaveText(
+    'O Bom Trato está temporariamente indisponível. Tente novamente em alguns instantes.',
+  );
+
+  failure = null;
+  await retry.click();
+  await expect(main.getByRole('heading', { name: 'Membros', exact: true })).toBeVisible();
+  await expect(retry).toHaveCount(0);
+  await expect(main.getByRole('alert')).toHaveCount(0);
+  expect(api.calls.filter((call) => call.path === membersRoute && call.method === 'GET')).toHaveLength(3);
+});

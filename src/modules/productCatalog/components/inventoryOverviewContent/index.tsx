@@ -7,10 +7,12 @@ import { useEffect, useState } from 'react';
 
 import { ListPagination } from '@/components/listPagination';
 import { ResponsiveTable } from '@/components/responsiveTable';
+import { RequestErrorState } from '@/components/requestErrorState';
 import { Button } from '@/components/ui/button';
 import { useApp } from '@/modules/app/components/appProvider';
 import { SessionError } from '@/modules/auth/services/session.service';
 import { formatQuantity } from '@/shared/formatters/quantity.formatter';
+import { getRequestErrorMessage } from '@/shared/http/requestError';
 
 import { getProductUnitLabel } from '../../constants/catalogProduct.constants';
 import {
@@ -63,7 +65,7 @@ function OrganizationInventoryOverview({ organizationId }: { organizationId: str
 
         setError({
           key: requestKey,
-          message: cause instanceof Error ? cause.message : 'Não foi possível carregar o estoque.',
+          message: getRequestErrorMessage(cause, 'Não foi possível carregar o estoque.'),
         });
       });
 
@@ -88,14 +90,7 @@ function OrganizationInventoryOverview({ organizationId }: { organizationId: str
       <p className="mt-2 text-muted-foreground">Acompanhe saldos, reposição e resultado parcial dos materiais.</p>
 
       {message && (
-        <div className="mt-8 rounded-xl border border-border p-5">
-          <p role="alert" className="text-sm text-destructive">
-            {message}
-          </p>
-          <Button type="button" variant="outline" className="mt-3" onClick={() => setRevision((value) => value + 1)}>
-            Tentar novamente
-          </Button>
-        </div>
+        <RequestErrorState message={message} onRetry={() => setRevision((value) => value + 1)} className="mt-8" />
       )}
 
       {!data && !message && (

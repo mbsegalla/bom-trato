@@ -1,10 +1,10 @@
 'use client';
 
-import { CircleAlert } from 'lucide-react';
 import { useRouter } from 'next/navigation';
 import { useEffect, useState } from 'react';
 
-import { Button } from '@/components/ui/button';
+import { RequestErrorState } from '@/components/requestErrorState';
+import { getRequestErrorMessage } from '@/shared/http/requestError';
 import { Skeleton } from '@/components/ui/skeleton';
 import { useApp } from '@/modules/app/components/appProvider';
 import { SessionError } from '@/modules/auth/services/session.service';
@@ -79,7 +79,7 @@ function OrganizationPublicProfileSettings({ organizationId, owner }: { organiza
           return;
         }
 
-        setLoadError(cause instanceof Error ? cause.message : 'Não foi possível carregar sua vitrine.');
+        setLoadError(getRequestErrorMessage(cause, 'Não foi possível carregar sua vitrine.'));
       });
 
     return () => {
@@ -124,7 +124,7 @@ function OrganizationPublicProfileSettings({ organizationId, owner }: { organiza
         return;
       }
 
-      setSaveError(cause instanceof Error ? cause.message : 'Não foi possível salvar sua vitrine.');
+      setSaveError(getRequestErrorMessage(cause, 'Não foi possível salvar sua vitrine.'));
     } finally {
       setSaving(false);
     }
@@ -141,20 +141,7 @@ function OrganizationPublicProfileSettings({ organizationId, owner }: { organiza
 
   if (!state && loadError) {
     return (
-      <section className="rounded-2xl border border-border bg-card p-8 text-center shadow-sm">
-        <CircleAlert className="mx-auto size-7 text-destructive" />
-
-        <p className="mt-4 text-sm text-destructive">{loadError}</p>
-
-        <Button
-          type="button"
-          variant="outline"
-          onClick={() => window.location.reload()}
-          className="mt-5 cursor-pointer"
-        >
-          Tentar novamente
-        </Button>
-      </section>
+      <RequestErrorState message={loadError} onRetry={() => window.location.reload()} />
     );
   }
 

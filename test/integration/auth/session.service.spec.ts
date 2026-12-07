@@ -2,6 +2,7 @@ import assert from 'node:assert/strict';
 import { describe, it } from 'node:test';
 
 import { authenticatedFetch, restoreSession, SessionError } from '@/modules/auth/services/session.service';
+import { ApiTransportError, requestMessages } from '@/shared/http/requestError';
 
 import { mockHttp, sessionResponse, success } from '../../support/http.fixture';
 
@@ -114,4 +115,59 @@ describe('authenticated HTTP session', () => {
 
     await assert.rejects(restoreSession(), (error: unknown) => error instanceof SessionError && error.uncertain);
   });
+
+  it('normalizes network and timeout failures without renewing or repeating an authenticated request', async (t) => {
+    let failure: Error | null = new TypeError('Failed to fetch');
+    const calls = mockHttp(t, (call) => {
+      if (call.path === '/api/auth/csrf') return success({ csrfToken: 'fixture-csrf' });
+      if (call.path === '/api/auth/refresh') return sessionResponse();
+      if (call.path === '/api/protected') {
+        if (failure) throw failure;
+
+        return success({});
+      }
+      throw new Error('Unexpected request: ' + call.path);
+    });
+
+    await restoreSession();
+
+    await assert.rejects(
+      authenticatedFetch('/api/protected'),
+      (error: unknown) =>
+        error instanceof ApiTransportError && error.message === requestMessages.connection && !error.uncertain,
+    );
+
+    failure = new DOMException('fixture timeout', 'TimeoutError');
+    await assert.rejects(
+      authenticatedFetch('/api/protected'),
+      (error: unknown) =>
+        error instanceof ApiTransportError && error.message === requestMessages.timeout && !error.uncertain,
+    );
+
+    await assert.rejects(
+      authenticatedFetch('/api/protected', { method: 'POST' }),
+      (error: unknown) => error instanceof ApiTransportError && error.uncertain,
+    );
+
+    assert.equal(calls.filter((call) => call.path === '/api/auth/refresh').length, 1);
+    assert.equal(calls.filter((call) => call.path === '/api/protected').length, 3);
+    assert.equal(calls.filter((call) => call.path === '/api/protected' && call.method === 'POST').length, 1);
+
+    failure = null;
+    assert.equal((await authenticatedFetch('/api/protected')).ok, true);
+  });
+
+  it('uses a friendly connection message when the CSRF request fails before session renewal', async (t) => {
+    const calls = mockHttp(t, () => {
+      throw new TypeError('Failed to fetch');
+    });
+
+    await assert.rejects(
+      restoreSession(),
+      (error: unknown) =>
+        error instanceof SessionError && error.status === 0 && error.message === requestMessages.connection && !error.uncertain,
+    );
+    assert.deepEqual(calls.map((call) => call.path), ['/api/auth/csrf']);
+  });
+
 });

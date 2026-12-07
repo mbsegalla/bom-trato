@@ -1,4 +1,6 @@
 import { getApiConfig } from '@/config/api.config';
+import { apiFetch } from '@/shared/http/apiFetch';
+import { ApiTransportError, getHttpFailureMessage } from '@/shared/http/requestError';
 
 import { readRetryAfterSeconds } from '../helpers/requestCooldown';
 import {
@@ -167,7 +169,12 @@ async function requestSession(path: string, operation: SessionOperation, body?: 
         throw rateLimitError(error.response);
       }
 
-      throw new SessionError('Não foi possível iniciar a autenticação. Tente novamente.', error.status);
+      throw new SessionError(
+        error.cause instanceof ApiTransportError
+          ? error.cause.message
+          : getHttpFailureMessage(error.status, 'Não foi possível iniciar a autenticação. Tente novamente.'),
+        error.status,
+      );
     }
 
     throw error;
@@ -176,7 +183,7 @@ async function requestSession(path: string, operation: SessionOperation, body?: 
   let response: Response;
 
   try {
-    response = await fetch(new URL(path, baseUrl), {
+    response = await apiFetch(new URL(path, baseUrl), {
       method: 'POST',
       credentials: 'include',
       cache: 'no-store',
@@ -297,7 +304,7 @@ export async function authenticatedFetch(path: string, init: RequestInit = {}): 
     headers.set('Authorization', `Bearer ${value.accessToken}`);
     headers.set('X-CSRF-Token', value.csrfToken);
 
-    return fetch(new URL(path, baseUrl), {
+    return apiFetch(new URL(path, baseUrl), {
       ...init,
       headers,
       credentials: 'include',

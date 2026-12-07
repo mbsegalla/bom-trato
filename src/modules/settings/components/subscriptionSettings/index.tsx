@@ -1,10 +1,10 @@
 'use client';
 
-import { CircleAlert } from 'lucide-react';
 import { useRouter } from 'next/navigation';
 import { useEffect, useState } from 'react';
 
-import { Button } from '@/components/ui/button';
+import { RequestErrorState } from '@/components/requestErrorState';
+import { getRequestErrorMessage } from '@/shared/http/requestError';
 import { ConfirmationDialog } from '@/components/ui/confirmationDialog';
 import { useApp } from '@/modules/app/components/appProvider';
 import { SessionError } from '@/modules/auth/services/session.service';
@@ -104,7 +104,7 @@ function OrganizationSubscriptionSettings({ organizationId, owner }: { organizat
 
         setErrorState({
           requestKey,
-          message: cause instanceof Error ? cause.message : 'Não foi possível carregar a assinatura.',
+          message: getRequestErrorMessage(cause, 'Não foi possível carregar a assinatura.'),
         });
       });
 
@@ -139,7 +139,7 @@ function OrganizationSubscriptionSettings({ organizationId, owner }: { organizat
       setSubscriptionAction(null);
       refresh();
     } catch (cause: unknown) {
-      setActionError(cause instanceof Error ? cause.message : 'Não foi possível alterar a assinatura.');
+      setActionError(getRequestErrorMessage(cause, 'Não foi possível alterar a assinatura.'));
     } finally {
       setActionLoading(false);
     }
@@ -153,7 +153,7 @@ function OrganizationSubscriptionSettings({ organizationId, owner }: { organizat
     try {
       window.location.assign(await createBillingPortal(organizationId));
     } catch (cause: unknown) {
-      setActionError(cause instanceof Error ? cause.message : 'Não foi possível abrir o portal de faturamento.');
+      setActionError(getRequestErrorMessage(cause, 'Não foi possível abrir o portal de faturamento.'));
       setPortalLoading(false);
     }
   }
@@ -164,13 +164,7 @@ function OrganizationSubscriptionSettings({ organizationId, owner }: { organizat
 
   if (!data && error) {
     return (
-      <section className="rounded-2xl border border-border bg-card p-8 text-center shadow-sm">
-        <CircleAlert className="mx-auto size-7 text-destructive" />
-        <p className="mt-4 text-sm text-destructive">{error}</p>
-        <Button type="button" variant="outline" onClick={refresh} className="mt-5 cursor-pointer">
-          Tentar novamente
-        </Button>
-      </section>
+      <RequestErrorState message={error} onRetry={refresh} />
     );
   }
 

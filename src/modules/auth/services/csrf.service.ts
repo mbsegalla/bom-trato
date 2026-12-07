@@ -1,4 +1,5 @@
 import { getApiConfig } from '@/config/api.config';
+import { apiFetch } from '@/shared/http/apiFetch';
 
 import { csrfResponseSchema } from '../schemas/auth.schema';
 
@@ -20,7 +21,7 @@ export async function requestCsrfToken(): Promise<string> {
   let response: Response;
 
   try {
-    response = await fetch(new URL('/api/auth/csrf', baseUrl), {
+    response = await apiFetch(new URL('/api/auth/csrf', baseUrl), {
       method: 'GET',
       credentials: 'include',
       cache: 'no-store',

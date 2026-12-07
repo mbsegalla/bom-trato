@@ -7,7 +7,7 @@ import { useEffect, useState } from 'react';
 import { toast } from 'sonner';
 
 import { DetailContentSkeleton } from '@/components/skeletons/dataLoadingSkeletons';
-import { Button } from '@/components/ui/button';
+import { RequestErrorState } from '@/components/requestErrorState';
 import { useApp } from '@/modules/app/components/appProvider';
 import { SessionError } from '@/modules/auth/services/session.service';
 import { CatalogProductFormPanel } from '@/modules/productCatalog/components/catalogProductFormPanel';
@@ -17,6 +17,7 @@ import {
   restoreCatalogProduct,
 } from '@/modules/productCatalog/services/catalogProduct.service';
 import type { CatalogProduct } from '@/modules/productCatalog/types/catalogProduct.types';
+import { getRequestErrorMessage } from '@/shared/http/requestError';
 
 import { CatalogProductArchiveNotice } from './components/catalogProductArchiveNotice';
 import { CatalogProductDescription } from './components/catalogProductDescription';
@@ -85,7 +86,7 @@ function OrganizationCatalogProductDetails({
 
         setErrorState({
           requestKey,
-          message: cause instanceof Error ? cause.message : 'Não foi possível carregar o produto.',
+          message: getRequestErrorMessage(cause, 'Não foi possível carregar o produto.'),
         });
       });
 
@@ -110,7 +111,7 @@ function OrganizationCatalogProductDetails({
 
       setRefreshVersion((value) => value + 1);
     } catch (cause: unknown) {
-      const message = cause instanceof Error ? cause.message : 'Não foi possível restaurar o produto.';
+      const message = getRequestErrorMessage(cause, 'Não foi possível restaurar o produto.');
 
       setActionError(message);
       toast.error(message);
@@ -133,7 +134,7 @@ function OrganizationCatalogProductDetails({
       setConfirmArchive(false);
       setRefreshVersion((value) => value + 1);
     } catch (cause: unknown) {
-      const message = cause instanceof Error ? cause.message : 'Não foi possível arquivar o produto.';
+      const message = getRequestErrorMessage(cause, 'Não foi possível arquivar o produto.');
 
       setActionError(message);
       toast.error(message);
@@ -152,19 +153,7 @@ function OrganizationCatalogProductDetails({
           <ArrowLeft aria-hidden="true" className="size-4" />
           Voltar para o catálogo
         </Link>
-        <div className="mt-6 rounded-2xl border border-border bg-card p-8 text-center shadow-sm">
-          <p role="alert" className="text-sm text-destructive">
-            {error}
-          </p>
-          <Button
-            type="button"
-            variant="outline"
-            onClick={() => setRefreshVersion((value) => value + 1)}
-            className="mt-5 min-h-11 cursor-pointer rounded-xl"
-          >
-            Tentar novamente
-          </Button>
-        </div>
+        <RequestErrorState message={error} onRetry={() => setRefreshVersion((value) => value + 1)} className="mt-6" />
       </div>
     );
   }

@@ -1,5 +1,6 @@
 import { getApiConfig } from '@/config/api.config';
 import { authenticatedFetch, SessionError } from '@/modules/auth/services/session.service';
+import { apiFetch } from '@/shared/http/apiFetch';
 
 import { WORK_ORDER_PHOTO_MAX_SIZE, WORK_ORDER_PHOTO_MIME_TYPES } from '../constants/workOrderPhoto.constants';
 import { workOrderPhotoResponseSchema, workOrderPhotosResponseSchema } from '../schemas/workOrderPhoto.schema';
@@ -183,7 +184,7 @@ export async function getPublicWorkOrderPhotoContent(token: string, photoId: str
 
   const { baseUrl, timeoutMs } = getApiConfig();
 
-  const response = await fetch(
+  const response = await apiFetch(
     new URL(`/api/public/work-orders/photos/${encodeURIComponent(photoId)}/content`, baseUrl),
     {
       method: 'POST',

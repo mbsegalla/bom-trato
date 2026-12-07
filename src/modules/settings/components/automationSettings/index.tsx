@@ -6,6 +6,7 @@ import { useRouter } from 'next/navigation';
 import { useEffect, useState } from 'react';
 import { toast } from 'sonner';
 
+import { RequestErrorState } from '@/components/requestErrorState';
 import { Button } from '@/components/ui/button';
 import { cn } from '@/lib/utils';
 import { useApp } from '@/modules/app/components/appProvider';
@@ -15,6 +16,7 @@ import { getBusinessProfile, updateBusinessProfile } from '@/modules/settings/se
 import type { AutomationEvent } from '@/modules/settings/types/automation.types';
 import type { BusinessProfile } from '@/modules/settings/types/business.types';
 import { formatRelativeDateTime } from '@/shared/formatters/date.formatter';
+import { getRequestErrorMessage } from '@/shared/http/requestError';
 
 import { AutomationSettingsSkeleton } from './components/automationSettingsSkeleton';
 
@@ -83,6 +85,7 @@ export function AutomationSettings() {
   const [loading, setLoading] = useState(true);
   const [saving, setSaving] = useState(false);
   const [error, setError] = useState<string | null>(null);
+  const [refreshVersion, setRefreshVersion] = useState(0);
 
   useEffect(() => {
     let active = true;
@@ -107,7 +110,7 @@ export function AutomationSettings() {
           return;
         }
 
-        setError(cause instanceof Error ? cause.message : 'Não foi possível carregar as automações.');
+        setError(getRequestErrorMessage(cause, 'Não foi possível carregar as automações.'));
       })
       .finally(() => {
         if (active) {
@@ -118,7 +121,7 @@ export function AutomationSettings() {
     return () => {
       active = false;
     };
-  }, [activeOrganization.id, router]);
+  }, [activeOrganization.id, refreshVersion, router]);
 
   function toggle(key: AutomationSettingKey): void {
     if (!owner) {
@@ -159,7 +162,7 @@ export function AutomationSettings() {
         return;
       }
 
-      const message = cause instanceof Error ? cause.message : 'Não foi possível salvar as automações.';
+      const message = getRequestErrorMessage(cause, 'Não foi possível salvar as automações.');
 
       setError(message);
       toast.error(message);
@@ -174,9 +177,14 @@ export function AutomationSettings() {
 
   if (!profile) {
     return (
-      <p role="alert" className="text-sm text-destructive">
-        {error ?? 'Não foi possível carregar as automações.'}
-      </p>
+      <RequestErrorState
+        message={error ?? 'Não foi possível carregar as automações.'}
+        onRetry={() => {
+          setLoading(true);
+          setError(null);
+          setRefreshVersion((value) => value + 1);
+        }}
+      />
     );
   }
 

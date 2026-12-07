@@ -39,6 +39,8 @@ export const test = base.extend({
       }
       const result = await handler(call);
 
+      if (result.abort) return route.abort('failed');
+
       return route.fulfill({
         status: result.status ?? 200,
         headers: { ...headers, ...result.headers },

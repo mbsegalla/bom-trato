@@ -7,7 +7,7 @@ import { useEffect, useState } from 'react';
 import { toast } from 'sonner';
 
 import { DetailContentSkeleton } from '@/components/skeletons/dataLoadingSkeletons';
-import { Button } from '@/components/ui/button';
+import { RequestErrorState } from '@/components/requestErrorState';
 import { useApp } from '@/modules/app/components/appProvider';
 import { SessionError } from '@/modules/auth/services/session.service';
 import { CatalogServiceFormPanel } from '@/modules/serviceCatalog/components/catalogServiceFormPanel';
@@ -17,6 +17,7 @@ import {
   restoreCatalogService,
 } from '@/modules/serviceCatalog/services/catalogService.service';
 import type { CatalogService } from '@/modules/serviceCatalog/types/catalogService.types';
+import { getRequestErrorMessage } from '@/shared/http/requestError';
 
 import { CatalogServiceArchiveNotice } from './components/catalogServiceArchiveNotice';
 import { CatalogServiceDescription } from './components/catalogServiceDescription';
@@ -84,7 +85,7 @@ function OrganizationCatalogServiceDetails({
 
         setErrorState({
           requestKey,
-          message: cause instanceof Error ? cause.message : 'Não foi possível carregar o serviço.',
+          message: getRequestErrorMessage(cause, 'Não foi possível carregar o serviço.'),
         });
       });
 
@@ -109,7 +110,7 @@ function OrganizationCatalogServiceDetails({
 
       setRefreshVersion((value) => value + 1);
     } catch (cause: unknown) {
-      const message = cause instanceof Error ? cause.message : 'Não foi possível restaurar o serviço.';
+      const message = getRequestErrorMessage(cause, 'Não foi possível restaurar o serviço.');
 
       setActionError(message);
       toast.error(message);
@@ -132,7 +133,7 @@ function OrganizationCatalogServiceDetails({
       setConfirmArchive(false);
       setRefreshVersion((value) => value + 1);
     } catch (cause: unknown) {
-      const message = cause instanceof Error ? cause.message : 'Não foi possível arquivar o serviço.';
+      const message = getRequestErrorMessage(cause, 'Não foi possível arquivar o serviço.');
 
       setActionError(message);
       toast.error(message);
@@ -151,19 +152,7 @@ function OrganizationCatalogServiceDetails({
           <ArrowLeft aria-hidden="true" className="size-4" />
           Voltar para o catálogo
         </Link>
-        <div className="mt-6 rounded-2xl border border-border bg-card p-8 text-center shadow-sm">
-          <p role="alert" className="text-sm text-destructive">
-            {error}
-          </p>
-          <Button
-            type="button"
-            variant="outline"
-            onClick={() => setRefreshVersion((value) => value + 1)}
-            className="mt-5 min-h-11 cursor-pointer rounded-xl"
-          >
-            Tentar novamente
-          </Button>
-        </div>
+        <RequestErrorState message={error} onRetry={() => setRefreshVersion((value) => value + 1)} className="mt-6" />
       </div>
     );
   }

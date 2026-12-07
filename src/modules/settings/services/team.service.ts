@@ -1,5 +1,6 @@
 import { authenticatedFetch, SessionError } from '@/modules/auth/services/session.service';
 import { invalidateOrganizationMembers } from '@/modules/organizations/services/organization.service';
+import { getHttpFailureMessage } from '@/shared/http/requestError';
 
 import {
   acceptOrganizationInvitationResponseSchema,
@@ -100,7 +101,7 @@ function getTeamErrorMessage(code: string | null, status: number, fallback: stri
     return 'Muitas solicitações. Aguarde antes de tentar novamente.';
   }
 
-  return fallback;
+  return getHttpFailureMessage(status, fallback);
 }
 
 async function throwTeamRequestError(response: Response, fallback: string): Promise<never> {

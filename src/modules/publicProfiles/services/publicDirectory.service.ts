@@ -1,5 +1,6 @@
 import { getApiConfig } from '@/config/api.config';
 import { PUBLIC_DIRECTORY_PAGE_LIMIT } from '@/shared/constants/pagination.constants';
+import { apiFetch } from '@/shared/http/apiFetch';
 
 import { publicProfessionalResponseSchema, publicProfessionalsResponseSchema } from '../schemas/publicProfile.schema';
 import type { PublicProfessional, PublicProfessionalPage } from '../types/publicProfile.types';
@@ -45,7 +46,7 @@ export async function getPublicProfessionals(params: PublicProfessionalsParams =
     query.set('state', state.trim().toUpperCase());
   }
 
-  const response = await fetch(new URL(`/api/public/professionals?${query.toString()}`, baseUrl), {
+  const response = await apiFetch(new URL(`/api/public/professionals?${query.toString()}`, baseUrl), {
     headers: {
       Accept: 'application/json',
     },
@@ -70,7 +71,7 @@ export async function getPublicProfessionals(params: PublicProfessionalsParams =
 export async function getPublicProfessional(slug: string): Promise<PublicProfessional> {
   const { baseUrl } = getApiConfig();
 
-  const response = await fetch(new URL(`/api/public/professionals/${encodeURIComponent(slug)}`, baseUrl), {
+  const response = await apiFetch(new URL(`/api/public/professionals/${encodeURIComponent(slug)}`, baseUrl), {
     headers: {
       Accept: 'application/json',
     },

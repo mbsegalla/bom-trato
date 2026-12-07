@@ -1,4 +1,5 @@
 import { getApiConfig } from '@/config/api.config';
+import { apiFetch } from '@/shared/http/apiFetch';
 
 import { publicLeadCreatedResponseSchema } from '../schemas/lead.schema';
 import type { PublicLeadFormInput } from '../types/lead.types';
@@ -8,7 +9,7 @@ export async function createPublicLead(slug: string, requestKey: string, input: 
 
   const { email, phone } = input;
 
-  const response = await fetch(new URL(`/api/public/professionals/${encodeURIComponent(slug)}/leads`, baseUrl), {
+  const response = await apiFetch(new URL(`/api/public/professionals/${encodeURIComponent(slug)}/leads`, baseUrl), {
     method: 'POST',
     headers: {
       'Content-Type': 'application/json',

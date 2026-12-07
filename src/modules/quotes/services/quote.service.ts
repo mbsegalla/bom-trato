@@ -1,6 +1,7 @@
 import { getApiConfig } from '@/config/api.config';
 import { authenticatedFetch, SessionError } from '@/modules/auth/services/session.service';
 import { DEFAULT_PAGE_LIMIT } from '@/shared/constants/pagination.constants';
+import { apiFetch } from '@/shared/http/apiFetch';
 
 import {
   publicQuoteChangeRequestResponseSchema,
@@ -445,7 +446,7 @@ export async function revokeQuoteShare(organizationId: string, quoteId: string):
 async function publicQuoteFetch(path: string, body: object): Promise<Response> {
   const { baseUrl, timeoutMs } = getApiConfig();
 
-  return fetch(new URL(path, baseUrl), {
+  return apiFetch(new URL(path, baseUrl), {
     method: 'POST',
     cache: 'no-store',
     headers: {
@@ -454,7 +455,7 @@ async function publicQuoteFetch(path: string, body: object): Promise<Response> {
     },
     body: JSON.stringify(body),
     signal: AbortSignal.timeout(timeoutMs),
-  });
+  }, path === '/api/public/quotes/resolve');
 }
 
 export async function resolvePublicQuote(token: string): Promise<PublicQuote> {

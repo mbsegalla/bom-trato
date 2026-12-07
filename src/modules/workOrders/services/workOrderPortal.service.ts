@@ -1,5 +1,6 @@
 import { getApiConfig } from '@/config/api.config';
 import { authenticatedFetch, SessionError } from '@/modules/auth/services/session.service';
+import { apiFetch } from '@/shared/http/apiFetch';
 
 import {
   publicWorkOrderResponseSchema,
@@ -132,7 +133,7 @@ export async function resolvePublicWorkOrder(token: string): Promise<PublicWorkO
 
   const { baseUrl, timeoutMs } = getApiConfig();
 
-  const response = await fetch(new URL('/api/public/work-orders/resolve', baseUrl), {
+  const response = await apiFetch(new URL('/api/public/work-orders/resolve', baseUrl), {
     method: 'POST',
     credentials: 'omit',
     cache: 'no-store',
@@ -143,7 +144,7 @@ export async function resolvePublicWorkOrder(token: string): Promise<PublicWorkO
     },
     body: JSON.stringify({ token }),
     signal: AbortSignal.timeout(timeoutMs),
-  });
+  }, true);
 
   if (response.status === 400 || response.status === 404) {
     throw new PublicWorkOrderError(

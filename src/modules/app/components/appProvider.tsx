@@ -4,7 +4,7 @@ import { useRouter } from 'next/navigation';
 import type { ReactNode } from 'react';
 import { createContext, useContext, useEffect, useState } from 'react';
 
-import { Button } from '@/components/ui/button';
+import { RequestErrorState } from '@/components/requestErrorState';
 import { getCurrentUser, SessionError } from '@/modules/auth/services/session.service';
 import type { AuthUser } from '@/modules/auth/types/auth.types';
 import { TrialBanner } from '@/modules/onboarding/components/trialBanner';
@@ -17,6 +17,7 @@ import {
 } from '@/modules/organizations/services/activeOrganization.storage';
 import { listJoinedOrganizations } from '@/modules/organizations/services/organization.service';
 import type { JoinedOrganization } from '@/modules/organizations/types/organization.types';
+import { getRequestErrorMessage } from '@/shared/http/requestError';
 
 import { AppBootstrapSkeleton } from './appBootstrapSkeleton';
 import { AppShell } from './appShell';
@@ -141,7 +142,7 @@ export function AppProvider({ children }: AppProviderProps) {
           return;
         }
 
-        setError(cause instanceof Error ? cause.message : 'Não foi possível preparar sua área de trabalho.');
+        setError(getRequestErrorMessage(cause, 'Não foi possível preparar sua área de trabalho.'));
       }
     }
 
@@ -280,21 +281,7 @@ export function AppProvider({ children }: AppProviderProps) {
   if (error) {
     return (
       <div className="flex min-h-dvh items-center justify-center bg-background px-6">
-        <div className="w-full max-w-md rounded-3xl border border-border bg-card p-8 text-center shadow-sm">
-          <h1 className="font-heading text-2xl font-semibold tracking-tight">Não conseguimos carregar sua conta</h1>
-
-          <p role="alert" className="mt-4 text-sm leading-relaxed text-destructive">
-            {error}
-          </p>
-
-          <Button
-            type="button"
-            onClick={() => window.location.reload()}
-            className="mt-6 min-h-11 cursor-pointer rounded-xl"
-          >
-            Tentar novamente
-          </Button>
-        </div>
+        <RequestErrorState message={error} onRetry={() => window.location.reload()} title="Não conseguimos carregar sua conta" headingLevel="h1" className="w-full max-w-md" />
       </div>
     );
   }
