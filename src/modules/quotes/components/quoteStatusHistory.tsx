@@ -12,6 +12,8 @@ import { getQuoteStatusLabel } from '../constants/quote.constants';
 import { getQuoteStatusHistory } from '../services/quote.service';
 import type { QuoteStatusHistory as QuoteStatusHistoryItem } from '../types/quote.types';
 
+import { QuoteRevisionDetails } from './quoteRevisionDetails';
+
 interface QuoteStatusHistoryProps {
   organizationId: string;
   quoteId: string;
@@ -93,6 +95,8 @@ export function QuoteStatusHistory({ organizationId, quoteId, quoteVersion }: Qu
               <p className="mt-1 text-xs text-muted-foreground">
                 {formatDateTime(entry.createdAt)} · versão {entry.version}
               </p>
+
+              {entry.previousProposal && <QuoteRevisionDetails proposal={entry.previousProposal} />}
             </div>
           ))}
         </div>

@@ -196,10 +196,12 @@ export const quoteSchema = z.object({
   createdAt: z.coerce.date(),
   updatedAt: z.coerce.date(),
   items: z.array(quoteItemSchema),
-  changeRequest: quoteChangeRequestSchema.nullable(),
+  // Mutations return the base quote. The details and revision endpoints also include the request.
+  changeRequest: quoteChangeRequestSchema.nullable().default(null),
 });
 
 export const quoteSummarySchema = z.object({
+  changeRequested: z.boolean().optional(),
   id: z.uuid(),
   organizationId: z.uuid(),
   customerId: z.uuid(),
@@ -224,9 +226,39 @@ export const quotesResponseSchema = apiResponseSchema(
 
 export const quoteResponseSchema = apiResponseSchema(quoteSchema);
 
+const previousProposalSchema = quoteSchema
+  .pick({
+    version: true,
+    title: true,
+    notes: true,
+    currency: true,
+    subtotalInCents: true,
+    discountInCents: true,
+    totalInCents: true,
+    paymentCondition: true,
+    downPaymentPercentage: true,
+    sentAt: true,
+    validUntil: true,
+  })
+  .extend({
+    requestedAt: z.coerce.date(),
+    message: z.string(),
+    items: z.array(
+      quoteItemSchema.pick({
+        name: true,
+        description: true,
+        unit: true,
+        quantityInThousandths: true,
+        unitAmountInCents: true,
+        totalInCents: true,
+      }),
+    ),
+  });
+
 export const quoteStatusHistorySchema = z.object({
   id: z.uuid(),
   quoteId: z.uuid(),
+  previousProposal: previousProposalSchema.nullish(),
   fromStatus: quoteStatusSchema.nullable(),
   toStatus: quoteStatusSchema,
   actorId: z.uuid().nullable(),

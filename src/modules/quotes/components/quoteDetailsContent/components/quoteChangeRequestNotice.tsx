@@ -1,46 +1,56 @@
-import { CheckCircle2, MessageSquareText } from 'lucide-react';
+import { MessageSquareText, PencilLine } from 'lucide-react';
 
+import { Button } from '@/components/ui/button';
 import type { Quote } from '@/modules/quotes/types/quote.types';
 import { formatDateTime } from '@/shared/formatters/date.formatter';
 
-export function QuoteChangeRequestNotice({ quote }: { quote: Quote }) {
+interface QuoteChangeRequestNoticeProps {
+  quote: Quote;
+  changeRequested: boolean;
+  revising: boolean;
+  needsNewValidity: boolean;
+  busy: boolean;
+  onRevise(): void;
+}
+
+export function QuoteChangeRequestNotice({
+  quote,
+  changeRequested,
+  revising,
+  needsNewValidity,
+  busy,
+  onRevise,
+}: QuoteChangeRequestNoticeProps) {
   const request = quote.changeRequest;
 
-  if (request === null) {
-    return null;
-  }
-
-  const handled = quote.version > request.quoteVersion;
+  if (!request || (!changeRequested && !revising)) return null;
 
   return (
-    <section
-      className={
-        handled
-          ? 'mt-5 rounded-2xl border border-border bg-muted/30 p-5'
-          : 'mt-5 rounded-2xl border border-info/20 bg-info-surface p-5'
-      }
-    >
+    <section className="mt-5 rounded-2xl border border-info/20 bg-info-surface p-5">
       <div className="flex items-start gap-3">
-        {handled ? (
-          <CheckCircle2 aria-hidden="true" className="mt-0.5 size-5 shrink-0 text-success" />
-        ) : (
-          <MessageSquareText aria-hidden="true" className="mt-0.5 size-5 shrink-0 text-info" />
-        )}
+        <MessageSquareText aria-hidden="true" className="mt-0.5 size-5 shrink-0 text-info" />
 
         <div className="min-w-0">
-          <p className="font-medium">
-            {handled ? 'Solicitação de alteração da versão anterior' : 'Cliente solicitou uma alteração'}
-          </p>
+          <h2 className="font-medium">{revising ? 'Revisão em andamento' : 'Cliente solicitou uma alteração'}</h2>
 
           <p className="mt-1 text-xs text-muted-foreground">
             Versão {request.quoteVersion} · {formatDateTime(request.requestedAt)}
           </p>
 
-          <p className="mt-3 text-sm leading-relaxed whitespace-pre-wrap">{request.message}</p>
+          <p className="mt-3 text-sm wrap-break-word whitespace-pre-wrap">{request.message}</p>
 
-          {handled && (
-            <p className="mt-3 text-xs text-muted-foreground">
-              O orçamento já possui uma versão mais nova que a versão em que esta solicitação foi feita.
+          {changeRequested && (
+            <Button type="button" className="mt-4 min-h-11 cursor-pointer" disabled={busy} onClick={onRevise}>
+              <PencilLine aria-hidden="true" className="size-4" />
+              Criar revisão
+            </Button>
+          )}
+
+          {revising && (
+            <p className="mt-3 text-sm text-muted-foreground">
+              {needsNewValidity
+                ? 'A validade anterior venceu. Use Editar para atualizar ou remover a validade antes do reenvio.'
+                : 'Confira os itens e os valores. Ao reenviar, você vai gerar um novo link para o cliente.'}
             </p>
           )}
         </div>

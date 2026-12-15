@@ -281,7 +281,7 @@ export async function removeQuoteItem(
 async function transitionQuote(
   organizationId: string,
   quoteId: string,
-  action: 'send' | 'approve' | 'decline' | 'cancel',
+  action: 'revise' | 'send' | 'approve' | 'decline' | 'cancel',
   version: number,
 ): Promise<Quote> {
   const response = await authenticatedFetch(
@@ -298,6 +298,10 @@ async function transitionQuote(
   );
 
   return readQuote(response, 'Não foi possível atualizar o status do orçamento.');
+}
+
+export function reviseQuote(organizationId: string, quoteId: string, version: number): Promise<Quote> {
+  return transitionQuote(organizationId, quoteId, 'revise', version);
 }
 
 export function sendQuote(organizationId: string, quoteId: string, version: number): Promise<Quote> {

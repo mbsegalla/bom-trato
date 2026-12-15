@@ -6,9 +6,18 @@ import type { QuoteStatus } from '../types/quote.types';
 interface QuoteStatusBadgeProps {
   status: QuoteStatus;
   validUntil?: Date | null;
+  changeRequested?: boolean;
 }
 
-export function QuoteStatusBadge({ status, validUntil = null }: QuoteStatusBadgeProps) {
+export function QuoteStatusBadge({ status, validUntil = null, changeRequested = false }: QuoteStatusBadgeProps) {
+  if (status === 'SENT' && changeRequested) {
+    return (
+      <span className="inline-flex rounded-full bg-info-surface px-3 py-1 text-xs font-medium text-info">
+        Alteração solicitada
+      </span>
+    );
+  }
+
   const expired = isQuoteExpired(status, validUntil);
 
   return (
