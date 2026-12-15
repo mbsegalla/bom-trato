@@ -263,6 +263,39 @@ test('revises a customer request, keeps the original terms and resends the edite
   ]);
 });
 
+test('retains a previous customer request when no proposal snapshot exists', async ({ page, api }) => {
+  await installAuthenticatedApp(page, api);
+  const current = quoteDetails({
+    status: 'CANCELED',
+    version: 4,
+    canceledAt: date,
+    changeRequest: { quoteVersion: 3, message: 'Please change the date', requestedAt: date },
+  });
+  installQuoteDetails(api, () => current);
+
+  await page.goto('/quotes/' + quoteId);
+  const main = page.getByRole('main');
+  await expect(main.getByText('Solicitação de alteração da versão 3')).toBeVisible();
+  await expect(main.getByText('Please change the date')).toBeVisible();
+  await expect(main.getByRole('button', { name: 'Criar revisão' })).toHaveCount(0);
+});
+
+test('blocks resending an expired revision until the validity is updated', async ({ page, api }) => {
+  await installAuthenticatedApp(page, api);
+  const current = quoteDetails({
+    version: 4,
+    validUntil: '2000-01-01T00:00:00Z',
+    changeRequest: { quoteVersion: 3, message: 'Please update the validity', requestedAt: date },
+  });
+  installQuoteDetails(api, () => current);
+
+  await page.goto('/quotes/' + quoteId);
+  const main = page.getByRole('main');
+  await expect(main.getByText(/A validade anterior venceu/)).toBeVisible();
+  await expect(main.getByRole('button', { name: 'Reenviar orçamento' })).toBeDisabled();
+  await expect(main.getByRole('button', { name: 'Editar', exact: true })).toBeEnabled();
+});
+
 test('keeps a conflicting revision pending and never retries it silently', async ({ page, api }) => {
   await installAuthenticatedApp(page, api);
   const current = quoteDetails({

@@ -78,8 +78,12 @@ export function getQuoteDownPaymentAmountInCents(totalInCents: number, downPayme
   return Math.round((totalInCents * downPaymentPercentage) / 100);
 }
 
+export function isQuoteValidityExpired(validUntil: Date | null): boolean {
+  return validUntil !== null && validUntil.getTime() <= Date.now();
+}
+
 export function isQuoteExpired(status: QuoteStatus, validUntil: Date | null): boolean {
-  return status === 'SENT' && validUntil !== null && validUntil.getTime() <= Date.now();
+  return status === 'SENT' && isQuoteValidityExpired(validUntil);
 }
 
 export function getQuoteStatusLabel(status: QuoteStatus, validUntil?: Date | null): string {

@@ -14,7 +14,7 @@ import { SessionError } from '@/modules/auth/services/session.service';
 import { QuoteDetailsFormPanel } from '@/modules/quotes/components/quoteDetailsFormPanel';
 import { QuoteItemFormPanel } from '@/modules/quotes/components/quoteItemFormPanel';
 import { QuoteStatusHistory } from '@/modules/quotes/components/quoteStatusHistory';
-import { isQuoteExpired } from '@/modules/quotes/constants/quote.constants';
+import { isQuoteExpired, isQuoteValidityExpired } from '@/modules/quotes/constants/quote.constants';
 import type { QuoteConfirmation } from '@/modules/quotes/helpers/quoteConfirmation.helper';
 import { getQuoteConfirmationContent } from '@/modules/quotes/helpers/quoteConfirmation.helper';
 import { createQuoteWhatsAppMessage, createQuoteWhatsAppUrl } from '@/modules/quotes/helpers/quoteWhatsapp.helper';
@@ -336,7 +336,7 @@ function OrganizationQuoteDetails({ organizationId, quoteId }: { organizationId:
   const sent = quote.status === 'SENT';
   const changeRequested = sent && quote.changeRequest?.quoteVersion === quote.version;
   const revising = draft && quote.changeRequest !== null;
-  const needsNewValidity = revising && quote.validUntil !== null && quote.validUntil.getTime() <= Date.now();
+  const needsNewValidity = revising && isQuoteValidityExpired(quote.validUntil);
   const expired = isQuoteExpired(quote.status, quote.validUntil);
   const confirmationContent = getQuoteConfirmationContent(confirmation);
 
@@ -414,7 +414,12 @@ function OrganizationQuoteDetails({ organizationId, quoteId }: { organizationId:
       </div>
 
       <div className="mt-10 border-t border-border pt-8">
-        <QuoteStatusHistory organizationId={organizationId} quoteId={quote.id} quoteVersion={quote.version} />
+        <QuoteStatusHistory
+          organizationId={organizationId}
+          quoteId={quote.id}
+          quoteVersion={quote.version}
+          previousRequest={changeRequested || revising ? null : quote.changeRequest}
+        />
       </div>
 
       {editingDetails && (
