@@ -2,6 +2,9 @@ import type { QuoteItem } from '../types/quote.types';
 
 export type QuoteConfirmation =
   | {
+      kind: 'REVISE';
+    }
+  | {
       kind: 'APPROVE';
     }
   | {
@@ -34,6 +37,14 @@ export function getQuoteConfirmationContent(confirmation: QuoteConfirmation | nu
         description: `${confirmation.item.name} será removido deste orçamento.`,
         confirmLabel: 'Remover item',
         destructive: true,
+      };
+    case 'REVISE':
+      return {
+        title: 'Criar revisão do orçamento?',
+        description:
+          'A proposta atual ficará no histórico e o link anterior deixará de funcionar. Edite o rascunho e reenvie a nova versão ao cliente.',
+        confirmLabel: 'Criar revisão',
+        destructive: false,
       };
     case 'APPROVE':
       return {

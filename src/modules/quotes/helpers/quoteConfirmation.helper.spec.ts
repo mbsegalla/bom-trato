@@ -5,6 +5,14 @@ import type { QuoteItem } from '../types/quote.types';
 import { getQuoteConfirmationContent } from './quoteConfirmation.helper';
 
 describe('quote confirmations', () => {
+  it('explains link revocation and preservation of the proposal before revision', () => {
+    const content = getQuoteConfirmationContent({ kind: 'REVISE' });
+
+    assert.equal(content?.confirmLabel, 'Criar revisão');
+    assert.match(content!.description, /histórico/);
+    assert.match(content!.description, /link anterior deixará de funcionar/);
+  });
+
   it('distinguishes recording a customer approval from destructive decisions', () => {
     assert.equal(getQuoteConfirmationContent(null), null);
     assert.equal(getQuoteConfirmationContent({ kind: 'APPROVE' })?.destructive, false);

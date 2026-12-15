@@ -43,7 +43,11 @@ export function QuotesTable({ data, page, onPrevious, onNext }: QuotesTableProps
                 <td className="px-3 py-3 sm:px-4 text-center align-middle text-sm">{quote.customerName}</td>
 
                 <td className="px-3 py-3 sm:px-4 text-center align-middle">
-                  <QuoteStatusBadge status={quote.status} validUntil={quote.validUntil} />
+                  <QuoteStatusBadge
+                    status={quote.status}
+                    validUntil={quote.validUntil}
+                    changeRequested={quote.changeRequested}
+                  />
                 </td>
 
                 <td className="px-3 py-3 sm:px-4 text-center align-middle text-sm text-muted-foreground">

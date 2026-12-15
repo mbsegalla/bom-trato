@@ -11,6 +11,7 @@ import {
   removeQuoteItem,
   repeatWorkOrderQuote,
   replaceQuoteItem,
+  reviseQuote,
   sendQuote,
   updateQuote,
 } from '@/modules/quotes/services/quote.service';
@@ -54,6 +55,32 @@ const quote = {
 };
 
 describe('quote lifecycle contracts', () => {
+  it('reopens the requested version and accepts the base quote returned by subsequent edits', async (t) => {
+    const changeRequest = { quoteVersion: 3, message: 'Adjust price', requestedAt: date };
+    const calls = mockHttp(t, (call) => {
+      if (call.path === '/api/auth/csrf') return success({ csrfToken: 'fixture-csrf' });
+      if (call.path === '/api/auth/refresh') return sessionResponse();
+      if (call.path === route + '/' + quoteId + '/revise') return success({ ...quote, version: 4, changeRequest });
+      if (call.path === route + '/' + quoteId) return success({ ...quote, version: 5, changeRequest: undefined });
+      throw new Error('Unexpected request: ' + call.path);
+    });
+
+    await restoreSession();
+    const revised = await reviseQuote(organizationId, quoteId, 3);
+    assert.equal(revised.status, 'DRAFT');
+    assert.equal(revised.changeRequest?.requestedAt.toISOString(), date);
+    const edited = await updateQuote(organizationId, quoteId, revised.version, {
+      ...input,
+      discountInCents: 0,
+    });
+    assert.equal(edited.changeRequest, null);
+
+    const request = calls.filter((call) => call.path.endsWith('/revise'));
+    assert.equal(request.length, 1);
+    assert.equal(request[0].method, 'POST');
+    assert.deepEqual(JSON.parse(String(request[0].body)), { version: 3 });
+  });
+
   it('preserves optimistic versions and organization scope in editing and status transitions', async (t) => {
     const calls = mockHttp(t, (call) => {
       if (call.path === '/api/auth/csrf') return success({ csrfToken: 'fixture-csrf' });

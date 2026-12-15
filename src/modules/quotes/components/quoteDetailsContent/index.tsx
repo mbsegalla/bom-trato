@@ -26,6 +26,7 @@ import {
   downloadQuotePdf,
   getQuote,
   removeQuoteItem,
+  reviseQuote,
   revokeQuoteShare,
   sendQuote,
 } from '@/modules/quotes/services/quote.service';
@@ -92,7 +93,10 @@ function OrganizationQuoteDetails({ organizationId, quoteId }: { organizationId:
   }, [organizationId, quoteId, refreshVersion, router]);
 
   function applyQuote(updated: Quote): void {
-    setQuote(updated);
+    setQuote((current) => ({
+      ...updated,
+      changeRequest: updated.changeRequest ?? current?.changeRequest ?? null,
+    }));
     setActionError(null);
   }
 
@@ -102,19 +106,23 @@ function OrganizationQuoteDetails({ organizationId, quoteId }: { organizationId:
     setOperationLoading(true);
     setActionError(null);
 
-    const successMessage =
-      confirmation.kind === 'APPROVE'
-        ? 'Orçamento aprovado com sucesso.'
-        : confirmation.kind === 'DECLINE'
-          ? 'Orçamento recusado.'
-          : confirmation.kind === 'CANCEL'
-            ? 'Orçamento cancelado.'
-            : 'Item removido do orçamento.';
+    const successMessages: Record<QuoteConfirmation['kind'], string> = {
+      APPROVE: 'Orçamento aprovado com sucesso.',
+      DECLINE: 'Orçamento recusado.',
+      CANCEL: 'Orçamento cancelado.',
+      REVISE: 'Revisão criada. Edite o orçamento antes de reenviar.',
+      REMOVE_ITEM: 'Item removido do orçamento.',
+    };
 
     try {
       let updated: Quote;
 
       switch (confirmation.kind) {
+        case 'REVISE':
+          updated = await reviseQuote(organizationId, quote.id, quote.version);
+          setShareUrl(null);
+          setShareMessage(null);
+          break;
         case 'APPROVE':
           updated = await approveQuote(organizationId, quote.id, quote.version);
           break;
@@ -131,8 +139,10 @@ function OrganizationQuoteDetails({ organizationId, quoteId }: { organizationId:
 
       applyQuote(updated);
       setConfirmation(null);
-      toast.success(successMessage);
+      toast.success(successMessages[confirmation.kind]);
     } catch (cause: unknown) {
+      if (confirmation.kind === 'REVISE') setConfirmation(null);
+
       const message = getRequestErrorMessage(cause, 'Não foi possível concluir a operação.');
 
       setActionError(message);
@@ -324,6 +334,9 @@ function OrganizationQuoteDetails({ organizationId, quoteId }: { organizationId:
   const approved = quote.status === 'APPROVED';
   const draft = quote.status === 'DRAFT';
   const sent = quote.status === 'SENT';
+  const changeRequested = sent && quote.changeRequest?.quoteVersion === quote.version;
+  const revising = draft && quote.changeRequest !== null;
+  const needsNewValidity = revising && quote.validUntil !== null && quote.validUntil.getTime() <= Date.now();
   const expired = isQuoteExpired(quote.status, quote.validUntil);
   const confirmationContent = getQuoteConfirmationContent(confirmation);
 
@@ -338,6 +351,9 @@ function OrganizationQuoteDetails({ organizationId, quoteId }: { organizationId:
         organizationId={organizationId}
         draft={draft}
         sent={sent}
+        changeRequested={changeRequested}
+        revising={revising}
+        needsNewValidity={needsNewValidity}
         approved={approved}
         expired={expired}
         downloadingPdf={downloadingPdf}
@@ -359,9 +375,16 @@ function OrganizationQuoteDetails({ organizationId, quoteId }: { organizationId:
         </p>
       )}
 
-      <QuoteChangeRequestNotice quote={quote} />
+      <QuoteChangeRequestNotice
+        quote={quote}
+        changeRequested={changeRequested}
+        revising={revising}
+        needsNewValidity={needsNewValidity}
+        busy={operationLoading || sharing}
+        onRevise={() => setConfirmation({ kind: 'REVISE' })}
+      />
 
-      {sent && !expired && (
+      {sent && !expired && !changeRequested && (
         <QuoteShareSection
           shareUrl={shareUrl}
           shareMessage={shareMessage}

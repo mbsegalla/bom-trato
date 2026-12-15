@@ -124,3 +124,11 @@ test('distinguishes an empty status filter from the initial empty quote list', a
   await expect(filters.getByRole('button', { name: 'Todos', exact: true })).toHaveAttribute('aria-pressed', 'true');
   await expect(main.getByRole('link', { name: 'Existing quote', exact: true })).toBeVisible();
 });
+
+test('flags a sent proposal that needs the professional to act', async ({ page, api }) => {
+  await installAuthenticatedApp(page, api);
+  api.respond('GET', route, () => success(pageResult([quote({ status: 'SENT', changeRequested: true })])));
+  await page.goto('/quotes');
+
+  await expect(page.getByRole('table').getByText('Alteração solicitada', { exact: true })).toBeVisible();
+});

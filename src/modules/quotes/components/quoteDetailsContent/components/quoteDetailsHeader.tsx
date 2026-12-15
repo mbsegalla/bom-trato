@@ -11,6 +11,9 @@ interface QuoteDetailsHeaderProps {
   organizationId: string;
   draft: boolean;
   sent: boolean;
+  changeRequested: boolean;
+  revising: boolean;
+  needsNewValidity: boolean;
   approved: boolean;
   expired: boolean;
   downloadingPdf: boolean;
@@ -28,6 +31,9 @@ export function QuoteDetailsHeader({
   organizationId,
   draft,
   sent,
+  changeRequested,
+  revising,
+  needsNewValidity,
   approved,
   expired,
   downloadingPdf,
@@ -46,7 +52,9 @@ export function QuoteDetailsHeader({
       <div className="flex flex-col gap-5 xl:flex-row xl:items-start xl:justify-between">
         <DetailHeading
           title={quote.title}
-          status={<QuoteStatusBadge status={quote.status} validUntil={quote.validUntil} />}
+          status={
+            <QuoteStatusBadge status={quote.status} validUntil={quote.validUntil} changeRequested={changeRequested} />
+          }
         >
           {quote.customerName} · versão {quote.version}
         </DetailHeading>
@@ -57,7 +65,7 @@ export function QuoteDetailsHeader({
           {draft && (
             <Button
               type="button"
-              disabled={quote.items.length === 0 || sending}
+              disabled={quote.items.length === 0 || sending || needsNewValidity}
               onClick={onSend}
               className="min-h-11 cursor-pointer"
             >
@@ -67,11 +75,11 @@ export function QuoteDetailsHeader({
                 <Send aria-hidden="true" className="size-4" />
               )}
 
-              {sending ? 'Preparando...' : 'Enviar orçamento'}
+              {sending ? 'Preparando...' : revising ? 'Reenviar orçamento' : 'Enviar orçamento'}
             </Button>
           )}
 
-          {sent && !expired && (
+          {sent && !expired && !changeRequested && (
             <Button type="button" onClick={onApprove} className="min-h-11 cursor-pointer">
               <Check aria-hidden="true" className="size-4" />
               Registrar aprovação
@@ -97,7 +105,7 @@ export function QuoteDetailsHeader({
           </Button>
         )}
 
-        {sent && !expired && (
+        {sent && !expired && !changeRequested && (
           <Button type="button" variant="ghost" onClick={onDecline} className="min-h-11 cursor-pointer">
             <X aria-hidden="true" className="size-4" />
             Registrar recusa

@@ -170,3 +170,114 @@ test('offers exactly one item creation action according to the draft contents', 
   await expect(addItem).toHaveCount(0);
   await expect(firstItem).toHaveCount(0);
 });
+
+test('revises a customer request, keeps the original terms and resends the edited version', async ({ page, api }) => {
+  await installAuthenticatedApp(page, api);
+  const changeRequest = { quoteVersion: 3, message: 'Ajustar o valor da instalação', requestedAt: date };
+  const original = quoteDetails({ status: 'SENT', sentAt: date, version: 3, changeRequest });
+  const url = 'https://web.example.invalid/quote-share#token=' + 'a'.repeat(64);
+  let current = original;
+  installQuoteDetails(api, () => current);
+  api.respond('GET', quoteRoute + '/status-history', () =>
+    success(
+      current.version === 3
+        ? []
+        : [
+            {
+              id: 'eeeeeeee-eeee-4eee-8eee-eeeeeeeeeeee',
+              quoteId,
+              fromStatus: 'SENT',
+              toStatus: 'DRAFT',
+              actorId: null,
+              createdAt: date,
+              version: 4,
+              previousProposal: { ...original, ...changeRequest },
+            },
+          ],
+    ),
+  );
+  api.respond('POST', quoteRoute + '/revise', () => {
+    current = { ...original, status: 'DRAFT', sentAt: null, version: 4 };
+    return success(current);
+  });
+  api.respond('PATCH', quoteRoute, () => {
+    current = { ...current, version: 5, discountInCents: 550, totalInCents: 12000 };
+    return success({ ...current, changeRequest: undefined });
+  });
+  api.respond('POST', quoteRoute + '/send', () => {
+    current = { ...current, status: 'SENT', version: 6, sentAt: date };
+    return success({ ...current, changeRequest: undefined });
+  });
+  api.respond('POST', quoteRoute + '/share', () =>
+    success({ id: quoteId, url, quoteVersion: 6, expiresAt: '2040-01-01T00:00:00Z' }),
+  );
+
+  await page.goto('/quotes/' + quoteId);
+  const main = page.getByRole('main');
+  const revise = main.getByRole('button', { name: 'Criar revisão', exact: true });
+
+  await expect(main.getByText('Alteração solicitada', { exact: true })).toBeVisible();
+  await expect(main.getByRole('button', { name: /Registrar aprovação|Registrar recusa|Gerar link/ })).toHaveCount(0);
+  await revise.click();
+  const dialog = main.getByRole('alertdialog', { name: 'Criar revisão do orçamento?' });
+  await dialog.getByRole('button', { name: 'Cancelar', exact: true }).click();
+  expect(api.calls.filter((c) => c.path.endsWith('/revise'))).toHaveLength(0);
+
+  await revise.click();
+  await dialog.getByRole('button', { name: 'Criar revisão', exact: true }).click();
+  await expect(main.getByRole('heading', { name: 'Revisão em andamento' })).toBeVisible();
+  await main.getByRole('button', { name: 'Editar', exact: true }).click();
+  const form = main.locator('form').filter({ has: page.locator('#edit-quote-title') });
+  await form.getByLabel('Desconto', { exact: true }).fill('5,50');
+  await form.getByRole('button', { name: 'Salvar alterações', exact: true }).click();
+  await expect(form).toBeHidden();
+  await expect(main.getByRole('heading', { name: 'Revisão em andamento' })).toBeVisible();
+  await main.getByText(/Ver proposta da versão 3/).click();
+  await expect(main.getByText('Total anterior', { exact: true })).toBeVisible();
+  await expect(main.locator('details').getByText(/R\$\s*125,50/).first()).toBeVisible();
+
+  // Keep the handoff inside this page. No real WhatsApp window or request is made.
+  await page.evaluate(() => {
+    window.open = () => ({
+      location: {
+        set href(value) {
+          document.body.dataset.whatsapp = value;
+        },
+      },
+      close() {},
+    });
+  });
+  await main.getByRole('button', { name: 'Reenviar orçamento' }).click();
+  await expect(main.getByRole('button', { name: 'Registrar aprovação', exact: true })).toBeVisible();
+  await expect(page.locator('body')).toHaveAttribute('data-whatsapp', /wa\.me/);
+  const message = new URL(await page.locator('body').getAttribute('data-whatsapp')).searchParams.get('text');
+  expect(message).toContain(url);
+  expect(message).toMatch(/R\$\s*120,00/);
+
+  const writes = api.calls.filter((c) => c.path.startsWith(quoteRoute) && c.method !== 'GET');
+  expect(writes.map((c) => [c.path.slice(quoteRoute.length), c.body.version])).toEqual([
+    ['/revise', 3],
+    ['', 4],
+    ['/send', 5],
+    ['/share', 6],
+  ]);
+});
+
+test('keeps a conflicting revision pending and never retries it silently', async ({ page, api }) => {
+  await installAuthenticatedApp(page, api);
+  const current = quoteDetails({
+    status: 'SENT',
+    sentAt: date,
+    changeRequest: { quoteVersion: 1, message: 'Change the scope', requestedAt: date },
+  });
+  installQuoteDetails(api, () => current);
+  api.respond('POST', quoteRoute + '/revise', () => ({ status: 409, json: { success: false } }));
+
+  await page.goto('/quotes/' + quoteId);
+  const main = page.getByRole('main');
+  await main.getByRole('button', { name: 'Criar revisão' }).click();
+  await main.getByRole('alertdialog').getByRole('button', { name: 'Criar revisão' }).click();
+  await expect(main.getByRole('alert').filter({ hasText: 'Recarregue os dados' })).toBeVisible();
+  await expect(main.getByRole('button', { name: 'Editar', exact: true })).toHaveCount(0);
+  expect(api.calls.filter((c) => c.path.endsWith('/revise'))).toHaveLength(1);
+});
