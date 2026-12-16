@@ -6,8 +6,8 @@ import { useRouter } from 'next/navigation';
 import { useEffect, useState } from 'react';
 
 import { ListPagination } from '@/components/listPagination';
-import { ResponsiveTable } from '@/components/responsiveTable';
 import { RequestErrorState } from '@/components/requestErrorState';
+import { ResponsiveTable } from '@/components/responsiveTable';
 import { Button } from '@/components/ui/button';
 import { useApp } from '@/modules/app/components/appProvider';
 import { SessionError } from '@/modules/auth/services/session.service';
