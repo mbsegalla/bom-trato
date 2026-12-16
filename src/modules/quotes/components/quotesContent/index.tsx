@@ -3,16 +3,16 @@
 import { useRouter, useSearchParams } from 'next/navigation';
 import { useEffect, useState } from 'react';
 
-import { ListContentSkeleton } from '@/components/skeletons/dataLoadingSkeletons';
 import { FilteredListEmptyState } from '@/components/filteredListEmptyState';
 import { RequestErrorState } from '@/components/requestErrorState';
-import { getRequestErrorMessage } from '@/shared/http/requestError';
+import { ListContentSkeleton } from '@/components/skeletons/dataLoadingSkeletons';
 import { useApp } from '@/modules/app/components/appProvider';
 import { SessionError } from '@/modules/auth/services/session.service';
 import { QuoteCreatePanel } from '@/modules/quotes/components/quoteCreatePanel';
 import { QuoteExpressCreatePanel } from '@/modules/quotes/components/quoteExpressCreatePanel';
 import { listQuotes } from '@/modules/quotes/services/quote.service';
 import type { QuoteListStatus, QuotePage } from '@/modules/quotes/types/quote.types';
+import { getRequestErrorMessage } from '@/shared/http/requestError';
 
 import { QuotesEmptyState } from './components/quotesEmptyState';
 import { QuotesFilters } from './components/quotesFilters';

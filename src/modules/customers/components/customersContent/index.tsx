@@ -4,14 +4,14 @@ import { useRouter } from 'next/navigation';
 import type { ComponentProps } from 'react';
 import { useEffect, useState } from 'react';
 
-import { ListContentSkeleton } from '@/components/skeletons/dataLoadingSkeletons';
 import { RequestErrorState } from '@/components/requestErrorState';
-import { getRequestErrorMessage } from '@/shared/http/requestError';
+import { ListContentSkeleton } from '@/components/skeletons/dataLoadingSkeletons';
 import { useApp } from '@/modules/app/components/appProvider';
 import { SessionError } from '@/modules/auth/services/session.service';
 import { CustomerFormPanel } from '@/modules/customers/components/customerFormPanel';
 import { listCustomers } from '@/modules/customers/services/customer.service';
 import type { CustomerPage, CustomerStatus } from '@/modules/customers/types/customer.types';
+import { getRequestErrorMessage } from '@/shared/http/requestError';
 
 import { CustomersEmptyState } from './components/customersEmptyState';
 import { CustomersHeader } from './components/customersHeader';
