@@ -117,7 +117,11 @@ function OrganizationCatalogProductsContent({ organizationId }: { organizationId
         />
 
         {error ? (
-          <RequestErrorState message={error} onRetry={() => setRefreshVersion((value) => value + 1)} className="rounded-none border-0 border-b bg-transparent" />
+          <RequestErrorState
+            message={error}
+            onRetry={() => setRefreshVersion((value) => value + 1)}
+            className="rounded-none border-0 border-b bg-transparent"
+          />
         ) : !data ? (
           <ListContentSkeleton columns={6} rows={6} label="Carregando catálogo de produtos" />
         ) : data.items.length === 0 ? (

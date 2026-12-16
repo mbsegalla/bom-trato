@@ -68,7 +68,10 @@ export function MemberList({ organizationId, currentUserId, members, isOwner, on
           const isMemberOwner = member.role === 'OWNER';
 
           return (
-            <div key={member.id} className="flex flex-col gap-3 p-4 sm:flex-row sm:p-5 sm:items-center sm:justify-between">
+            <div
+              key={member.id}
+              className="flex flex-col gap-3 p-4 sm:flex-row sm:items-center sm:justify-between sm:p-5"
+            >
               <div className="flex min-w-0 items-center gap-3">
                 <div className="flex size-11 shrink-0 items-center justify-center rounded-full bg-brand-muted text-primary">
                   {isMemberOwner ? (

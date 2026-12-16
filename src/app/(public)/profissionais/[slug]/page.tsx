@@ -175,7 +175,10 @@ export default async function ProfessionalPage({ params }: ProfessionalPageProps
             Voltar para profissionais
           </Link>
 
-          <section aria-labelledby="professional-name" className="mt-4 rounded-2xl border border-border bg-card p-4 sm:p-8">
+          <section
+            aria-labelledby="professional-name"
+            className="mt-4 rounded-2xl border border-border bg-card p-4 sm:p-8"
+          >
             <div className="flex flex-col gap-6 lg:flex-row lg:items-start lg:justify-between">
               <div className="flex min-w-0 flex-1 flex-col gap-4 sm:flex-row sm:items-start">
                 <OrganizationLogo
@@ -187,7 +190,10 @@ export default async function ProfessionalPage({ params }: ProfessionalPageProps
                 <div className="min-w-0 flex-1">
                   <p className="text-xs font-semibold tracking-wide text-primary uppercase">Perfil profissional</p>
 
-                  <h1 id="professional-name" className="mt-2 font-heading text-3xl font-semibold tracking-tight wrap-anywhere sm:text-4xl">
+                  <h1
+                    id="professional-name"
+                    className="mt-2 font-heading text-3xl font-semibold tracking-tight wrap-anywhere sm:text-4xl"
+                  >
                     {professional.name}
                   </h1>
 
@@ -237,23 +243,45 @@ export default async function ProfessionalPage({ params }: ProfessionalPageProps
 
           <nav aria-label="Seções do perfil" className="mt-5 flex flex-wrap gap-x-5 gap-y-1 border-b border-border">
             {professional.description && (
-              <a href="#sobre" className="inline-flex min-h-11 items-center text-sm font-medium text-muted-foreground hover:text-primary">Sobre</a>
+              <a
+                href="#sobre"
+                className="inline-flex min-h-11 items-center text-sm font-medium text-muted-foreground hover:text-primary"
+              >
+                Sobre
+              </a>
             )}
 
             {professional.services.length > 0 && (
-              <a href="#servicos" className="inline-flex min-h-11 items-center text-sm font-medium text-muted-foreground hover:text-primary">Serviços</a>
+              <a
+                href="#servicos"
+                className="inline-flex min-h-11 items-center text-sm font-medium text-muted-foreground hover:text-primary"
+              >
+                Serviços
+              </a>
             )}
 
             {professional.portfolio.length > 0 && (
-              <a href="#trabalhos" className="inline-flex min-h-11 items-center text-sm font-medium text-muted-foreground hover:text-primary">Trabalhos</a>
+              <a
+                href="#trabalhos"
+                className="inline-flex min-h-11 items-center text-sm font-medium text-muted-foreground hover:text-primary"
+              >
+                Trabalhos
+              </a>
             )}
 
-            <a href="#avaliacoes" className="inline-flex min-h-11 items-center text-sm font-medium text-muted-foreground hover:text-primary">Avaliações</a>
+            <a
+              href="#avaliacoes"
+              className="inline-flex min-h-11 items-center text-sm font-medium text-muted-foreground hover:text-primary"
+            >
+              Avaliações
+            </a>
           </nav>
 
           {professional.description && (
             <section id="sobre" aria-labelledby="professional-about" className="scroll-mt-28 py-8">
-              <h2 id="professional-about" className="font-heading text-xl font-semibold">Sobre o profissional</h2>
+              <h2 id="professional-about" className="font-heading text-xl font-semibold">
+                Sobre o profissional
+              </h2>
 
               <p className="mt-4 max-w-3xl leading-relaxed wrap-anywhere whitespace-pre-line text-muted-foreground">
                 {professional.description}
@@ -262,11 +290,17 @@ export default async function ProfessionalPage({ params }: ProfessionalPageProps
           )}
 
           {professional.services.length > 0 && (
-            <section id="servicos" aria-labelledby="professional-services" className="scroll-mt-28 border-t border-border py-8">
+            <section
+              id="servicos"
+              aria-labelledby="professional-services"
+              className="scroll-mt-28 border-t border-border py-8"
+            >
               <div className="flex items-center gap-2">
                 <Wrench aria-hidden="true" className="size-5 shrink-0 text-primary" />
 
-                <h2 id="professional-services" className="font-heading text-xl font-semibold">Serviços oferecidos</h2>
+                <h2 id="professional-services" className="font-heading text-xl font-semibold">
+                  Serviços oferecidos
+                </h2>
               </div>
 
               <p className="mt-2 text-sm text-muted-foreground">
@@ -291,14 +325,22 @@ export default async function ProfessionalPage({ params }: ProfessionalPageProps
 
           <ProfessionalPortfolio slug={professional.slug} photos={professional.portfolio} />
 
-          <section id="avaliacoes" aria-labelledby="professional-reviews" className="scroll-mt-28 border-t border-border py-8">
-            <h2 id="professional-reviews" className="font-heading text-xl font-semibold">Avaliações</h2>
+          <section
+            id="avaliacoes"
+            aria-labelledby="professional-reviews"
+            className="scroll-mt-28 border-t border-border py-8"
+          >
+            <h2 id="professional-reviews" className="font-heading text-xl font-semibold">
+              Avaliações
+            </h2>
 
             <div className="mt-3">
               <RatingSummary average={professional.ratingAverage} count={professional.ratingCount} />
             </div>
 
-            <p className="mt-2 text-sm text-muted-foreground">Avaliações de atendimentos verificados pela plataforma.</p>
+            <p className="mt-2 text-sm text-muted-foreground">
+              Avaliações de atendimentos verificados pela plataforma.
+            </p>
 
             {professional.reviews.length === 0 ? (
               <p className="mt-5 rounded-xl border border-border bg-muted/20 p-4 text-sm text-muted-foreground">

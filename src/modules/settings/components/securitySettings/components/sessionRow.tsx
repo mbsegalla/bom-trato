@@ -16,7 +16,7 @@ export function SessionRow({ session, disabled, onRevoke }: SessionRowProps) {
   const DeviceIcon = device.mobile ? Smartphone : Monitor;
 
   return (
-    <div className="flex flex-col gap-3 p-4 sm:flex-row sm:p-5 sm:items-center sm:justify-between">
+    <div className="flex flex-col gap-3 p-4 sm:flex-row sm:items-center sm:justify-between sm:p-5">
       <div className="flex min-w-0 items-start gap-4">
         <div className="flex size-11 shrink-0 items-center justify-center rounded-xl bg-muted text-muted-foreground">
           <DeviceIcon aria-hidden="true" className="size-5" />

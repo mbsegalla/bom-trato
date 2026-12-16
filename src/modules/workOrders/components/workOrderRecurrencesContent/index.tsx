@@ -200,7 +200,11 @@ function OrganizationRecurrencesContent({ organizationId }: { organizationId: st
         />
 
         {current?.kind === 'error' ? (
-          <RequestErrorState message={current.message} onRetry={refresh} className="rounded-none border-0 border-b bg-transparent" />
+          <RequestErrorState
+            message={current.message}
+            onRetry={refresh}
+            className="rounded-none border-0 border-b bg-transparent"
+          />
         ) : current?.kind === 'ready' ? (
           <>
             {!current.data.canConfigure && (

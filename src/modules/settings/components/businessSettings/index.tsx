@@ -156,9 +156,7 @@ function OrganizationBusinessSettings({
   if (!profile && !error) return <BusinessSettingsSkeleton />;
 
   if (!profile && error) {
-    return (
-      <RequestErrorState message={error} onRetry={() => setRefreshVersion((value) => value + 1)} />
-    );
+    return <RequestErrorState message={error} onRetry={() => setRefreshVersion((value) => value + 1)} />;
   }
 
   if (!profile) return null;

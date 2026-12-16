@@ -172,7 +172,6 @@ export function QuoteCreatePanel({ organizationId, onClose, onCreated }: QuoteCr
       submitting={submitting}
       onClose={onClose}
     >
-
       <form onSubmit={handleSubmit} className="flex min-h-0 min-w-0 flex-1 flex-col">
         <fieldset disabled={submitting} className="flex min-h-0 min-w-0 flex-1 flex-col">
           <FormPanelBody>
@@ -377,13 +376,7 @@ export function QuoteCreatePanel({ organizationId, onClose, onCreated }: QuoteCr
           </FormPanelBody>
 
           <FormPanelFooter>
-            <Button
-              type="button"
-              variant="outline"
-              disabled={submitting}
-              onClick={onClose}
-              className="cursor-pointer"
-            >
+            <Button type="button" variant="outline" disabled={submitting} onClick={onClose} className="cursor-pointer">
               Cancelar
             </Button>
 

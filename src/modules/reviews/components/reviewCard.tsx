@@ -34,7 +34,11 @@ export function ReviewCard({ reviewerDisplayName, rating, comment, createdAt }: 
         </div>
       </div>
 
-      {comment && <p className="mt-4 text-sm leading-relaxed wrap-anywhere whitespace-pre-line text-muted-foreground">{comment}</p>}
+      {comment && (
+        <p className="mt-4 text-sm leading-relaxed wrap-anywhere whitespace-pre-line text-muted-foreground">
+          {comment}
+        </p>
+      )}
 
       <p className="mt-4 text-xs text-muted-foreground">{formatDate(createdAt)}</p>
     </article>

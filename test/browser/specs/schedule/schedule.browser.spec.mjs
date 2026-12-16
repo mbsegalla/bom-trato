@@ -1,5 +1,10 @@
 import { expect, success, test } from '../../support/api.fixture.mjs';
-import { customerId, installAuthenticatedApp, organizationId, organizationRoute } from '../../support/authenticatedApp.fixture.mjs';
+import {
+  customerId,
+  installAuthenticatedApp,
+  organizationId,
+  organizationRoute,
+} from '../../support/authenticatedApp.fixture.mjs';
 import { pageResult, workOrderId } from '../../support/operationalRecords.fixture.mjs';
 import { membersRoute, ownerMember } from '../../support/settings.fixture.mjs';
 
@@ -33,14 +38,16 @@ test('keeps scheduled visits readable in the daily and monthly layouts', async (
   api.respond('GET', membersRoute, () => success(pageResult([ownerMember])));
   let unavailable = true;
   api.respond('GET', route, ({ query }) =>
-    unavailable ? { status: 503, json: { success: false } } : success({
-      items: [item],
-      page: 1,
-      hasMore: false,
-      generatedAt: scheduledStartAt,
-      from: query.from,
-      to: query.to,
-    }),
+    unavailable
+      ? { status: 503, json: { success: false } }
+      : success({
+          items: [item],
+          page: 1,
+          hasMore: false,
+          generatedAt: scheduledStartAt,
+          from: query.from,
+          to: query.to,
+        }),
   );
 
   await page.goto('/schedule');

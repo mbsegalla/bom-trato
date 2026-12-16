@@ -110,13 +110,14 @@ export function CustomerFormPanel({ organizationId, customer, onClose, onSaved }
   return (
     <FormPanel
       title={editing ? 'Editar cliente' : 'Novo cliente'}
-      description={editing
-        ? 'Atualize os dados de contato e as observações do cliente.'
-        : 'Cadastre as informações principais para começar.'}
+      description={
+        editing
+          ? 'Atualize os dados de contato e as observações do cliente.'
+          : 'Cadastre as informações principais para começar.'
+      }
       submitting={submitting}
       onClose={onClose}
     >
-
       <form onSubmit={handleSubmit} className="flex min-h-0 min-w-0 flex-1 flex-col">
         <fieldset disabled={submitting} className="flex min-h-0 min-w-0 flex-1 flex-col">
           <FormPanelBody>

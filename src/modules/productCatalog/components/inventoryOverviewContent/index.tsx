@@ -220,11 +220,21 @@ function OrganizationInventoryOverview({ organizationId }: { organizationId: str
                     <caption className="sr-only">Estoque</caption>
                     <thead>
                       <tr className="border-b border-border bg-muted/30 text-xs text-muted-foreground">
-                        <th scope="col" className="px-4 py-3 text-left">Produto</th>
-                        <th scope="col" className="px-4 py-3 text-left">Unidade</th>
-                        <th scope="col" className="px-4 py-3 text-right tabular-nums">Saldo</th>
-                        <th scope="col" className="px-4 py-3 text-right tabular-nums">Mínimo</th>
-                        <th scope="col" className="px-4 py-3 text-left">Situação</th>
+                        <th scope="col" className="px-4 py-3 text-left">
+                          Produto
+                        </th>
+                        <th scope="col" className="px-4 py-3 text-left">
+                          Unidade
+                        </th>
+                        <th scope="col" className="px-4 py-3 text-right tabular-nums">
+                          Saldo
+                        </th>
+                        <th scope="col" className="px-4 py-3 text-right tabular-nums">
+                          Mínimo
+                        </th>
+                        <th scope="col" className="px-4 py-3 text-left">
+                          Situação
+                        </th>
                       </tr>
                     </thead>
                     <tbody className="divide-y divide-border">

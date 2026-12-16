@@ -2,10 +2,10 @@
 
 ## Verified merged application candidate
 
-| Repository | Merged revision | Tested head | Evidence |
-| --- | --- | --- | --- |
-| Frontend | `fa807424bb34ec2f0fe8de93e27ba49f75ce941b` | `4b394b60432323adeb9e12ebd967eef4aea51f40` | [CI](https://github.com/mbsegalla/bom-trato/actions/runs/46891638239), [browser](https://github.com/mbsegalla/bom-trato/actions/runs/46891638365) |
-| Backend | `1e33919b9b29b1e36e1f9ee83636f2149b7203d3` | `aac287dcbcbfdd707db55a4796a25b499d3fb9ee` | [CI](https://github.com/mbsegalla/bom-trato-api/actions/runs/46725469846) |
+| Repository | Merged revision                            | Tested head                                | Evidence                                                                                                                                          |
+| ---------- | ------------------------------------------ | ------------------------------------------ | ------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Frontend   | `fa807424bb34ec2f0fe8de93e27ba49f75ce941b` | `4b394b60432323adeb9e12ebd967eef4aea51f40` | [CI](https://github.com/mbsegalla/bom-trato/actions/runs/46891638239), [browser](https://github.com/mbsegalla/bom-trato/actions/runs/46891638365) |
+| Backend    | `1e33919b9b29b1e36e1f9ee83636f2149b7203d3` | `aac287dcbcbfdd707db55a4796a25b499d3fb9ee` | [CI](https://github.com/mbsegalla/bom-trato-api/actions/runs/46725469846)                                                                         |
 
 Verified exact Git tree equality between the merged application revisions and
 their respective tested heads. Frontend PR 160 was merged after all checks

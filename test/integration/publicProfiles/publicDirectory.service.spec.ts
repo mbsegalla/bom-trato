@@ -43,7 +43,9 @@ describe('public directory HTTP service', () => {
   it('sends only normalized directory filters and keeps the page within the API limit', async (t) => {
     const calls = mockHttp(t, () => success({ items: [], page: 10000, hasMore: false }));
 
-    await getPublicProfessionals(parsePublicDirectoryQuery({ search: 'a'.repeat(101), city: ' Uberlândia ', state: ' mg ', page: '10001' }));
+    await getPublicProfessionals(
+      parsePublicDirectoryQuery({ search: 'a'.repeat(101), city: ' Uberlândia ', state: ' mg ', page: '10001' }),
+    );
 
     const url = new URL(calls[0]!.path, 'https://api.example.invalid');
     assert.equal(url.searchParams.get('search')?.length, 100);

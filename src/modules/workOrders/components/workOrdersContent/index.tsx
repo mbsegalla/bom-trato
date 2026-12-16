@@ -80,7 +80,11 @@ function OrganizationWorkOrdersContent({ organizationId }: { organizationId: str
         <WorkOrdersFilters status={status} onStatusChange={changeStatus} />
 
         {error ? (
-          <RequestErrorState message={error} onRetry={() => setRefreshVersion((value) => value + 1)} className="rounded-none border-0 border-b bg-transparent" />
+          <RequestErrorState
+            message={error}
+            onRetry={() => setRefreshVersion((value) => value + 1)}
+            className="rounded-none border-0 border-b bg-transparent"
+          />
         ) : !current ? (
           <ListContentSkeleton columns={6} rows={6} label="Carregando ordens de serviço" />
         ) : current.data.items.length === 0 ? (

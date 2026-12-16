@@ -140,9 +140,7 @@ function OrganizationPublicProfileSettings({ organizationId, owner }: { organiza
   }
 
   if (!state && loadError) {
-    return (
-      <RequestErrorState message={loadError} onRetry={() => window.location.reload()} />
-    );
+    return <RequestErrorState message={loadError} onRetry={() => window.location.reload()} />;
   }
 
   if (!state) {

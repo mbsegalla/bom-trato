@@ -324,12 +324,7 @@ export function QuoteExpressCreatePanel({
                         />
                       </div>
 
-                      <Button
-                        type="button"
-                        variant="outline"
-                        onClick={handleCustomerSearch}
-                        className="cursor-pointer"
-                      >
+                      <Button type="button" variant="outline" onClick={handleCustomerSearch} className="cursor-pointer">
                         Buscar
                       </Button>
                     </div>
@@ -651,13 +646,7 @@ export function QuoteExpressCreatePanel({
           </FormPanelBody>
 
           <FormPanelFooter spread>
-            <Button
-              type="button"
-              variant="ghost"
-              disabled={submitting}
-              onClick={onStandard}
-              className="cursor-pointer"
-            >
+            <Button type="button" variant="ghost" disabled={submitting} onClick={onStandard} className="cursor-pointer">
               <FileText aria-hidden="true" className="size-4" />
               Modo detalhado
             </Button>

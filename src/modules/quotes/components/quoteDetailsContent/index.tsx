@@ -326,7 +326,11 @@ function OrganizationQuoteDetails({ organizationId, quoteId }: { organizationId:
           Voltar para orçamentos
         </Link>
 
-        <RequestErrorState message={loadError} onRetry={() => setRefreshVersion((value) => value + 1)} className="mt-6" />
+        <RequestErrorState
+          message={loadError}
+          onRetry={() => setRefreshVersion((value) => value + 1)}
+          className="mt-6"
+        />
       </div>
     );
   if (!quote) return <DetailContentSkeleton label="Carregando orçamento" />;

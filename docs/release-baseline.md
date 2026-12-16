@@ -69,12 +69,12 @@ See [release candidate acceptance](release-candidate.md) for the staged handoff,
 
 ## Verified UI, showcase and SEO candidate — 2026-12-02
 
-| Suite | Run | Result |
-| --- | --- | --- |
-| Backend CI | [46725469846](https://github.com/mbsegalla/bom-trato-api/actions/runs/46725469846) | 2,622 tests passed |
-| Frontend CI | [46891638239](https://github.com/mbsegalla/bom-trato/actions/runs/46891638239) | 617 tests passed |
-| Browser | [46891638365](https://github.com/mbsegalla/bom-trato/actions/runs/46891638365) | 254 passed |
-| Full stack and synthetic restore | [46891627446](https://github.com/mbsegalla/bom-trato/actions/runs/46891627446) | 13 desktop and 13 mobile passed; both restorations passed |
+| Suite                            | Run                                                                                | Result                                                    |
+| -------------------------------- | ---------------------------------------------------------------------------------- | --------------------------------------------------------- |
+| Backend CI                       | [46725469846](https://github.com/mbsegalla/bom-trato-api/actions/runs/46725469846) | 2,622 tests passed                                        |
+| Frontend CI                      | [46891638239](https://github.com/mbsegalla/bom-trato/actions/runs/46891638239)     | 617 tests passed                                          |
+| Browser                          | [46891638365](https://github.com/mbsegalla/bom-trato/actions/runs/46891638365)     | 254 passed                                                |
+| Full stack and synthetic restore | [46891627446](https://github.com/mbsegalla/bom-trato/actions/runs/46891627446)     | 13 desktop and 13 mobile passed; both restorations passed |
 
 Frontend tested head: `4b394b60432323adeb9e12ebd967eef4aea51f40` (PR 160,
 merged `fa807424bb34ec2f0fe8de93e27ba49f75ce941b`). Backend tested CI head:

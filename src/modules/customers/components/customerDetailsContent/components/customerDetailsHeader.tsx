@@ -32,7 +32,9 @@ export function CustomerDetailsHeader({
                   Arquivado
                 </span>
               ) : (
-                <span className="rounded-full bg-success-surface px-3 py-1 text-xs font-medium text-success">Ativo</span>
+                <span className="rounded-full bg-success-surface px-3 py-1 text-xs font-medium text-success">
+                  Ativo
+                </span>
               )}
             </>
           }

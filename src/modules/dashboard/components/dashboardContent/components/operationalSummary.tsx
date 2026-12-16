@@ -34,14 +34,17 @@ export function OperationalSummary({ data }: OperationalSummaryProps) {
 
         <div className="min-w-0 bg-card p-4">
           <p className="text-sm text-muted-foreground">Valor em atraso</p>
-          <p className="mt-2 text-xl font-semibold tabular-nums text-warning">
+          <p className="mt-2 text-xl font-semibold text-warning tabular-nums">
             {formatBrlCurrency(data.financial.currentReceivables.overdueAmountInCents)}
           </p>
         </div>
       </div>
 
       <div className="mt-4 flex flex-wrap items-center justify-between gap-3 text-xs text-muted-foreground">
-        <Link href="/work-orders" className="inline-flex min-h-11 items-center font-medium text-primary hover:underline">
+        <Link
+          href="/work-orders"
+          className="inline-flex min-h-11 items-center font-medium text-primary hover:underline"
+        >
           Ver ordens de serviço
         </Link>
 

@@ -161,7 +161,11 @@ function OrganizationScheduleContent({ organizationId }: { organizationId: strin
 
         <div className="pt-6">
           {error ? (
-            <RequestErrorState message={error} onRetry={() => setRefreshVersion((value) => value + 1)} className="border-0 bg-transparent" />
+            <RequestErrorState
+              message={error}
+              onRetry={() => setRefreshVersion((value) => value + 1)}
+              className="border-0 bg-transparent"
+            />
           ) : !data ? (
             <ScheduleCalendarSkeleton />
           ) : (

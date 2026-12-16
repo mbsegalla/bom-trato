@@ -106,13 +106,14 @@ export function CatalogProductFormPanel({ organizationId, product, onClose, onSa
   return (
     <FormPanel
       title={editing ? 'Editar produto' : 'Novo produto'}
-      description={editing
-        ? 'Atualize os dados e valores do produto.'
-        : 'Cadastre um produto ou material utilizado no seu negócio.'}
+      description={
+        editing
+          ? 'Atualize os dados e valores do produto.'
+          : 'Cadastre um produto ou material utilizado no seu negócio.'
+      }
       submitting={submitting}
       onClose={onClose}
     >
-
       <form onSubmit={handleSubmit} className="flex min-h-0 min-w-0 flex-1 flex-col">
         <fieldset disabled={submitting} className="flex min-h-0 min-w-0 flex-1 flex-col">
           <FormPanelBody>

@@ -22,27 +22,42 @@ export function QuotesTable({ data, page, onPrevious, onNext }: QuotesTableProps
           <caption className="sr-only">Orçamentos</caption>
           <thead>
             <tr className="border-b border-border bg-muted/30 text-xs font-medium text-muted-foreground">
-              <th scope="col" className="px-3 py-3 sm:px-4 text-left">Orçamento</th>
-              <th scope="col" className="px-3 py-3 sm:px-4 text-center">Cliente</th>
-              <th scope="col" className="px-3 py-3 sm:px-4 text-center">Status</th>
-              <th scope="col" className="px-3 py-3 sm:px-4 text-center">Validade</th>
-              <th scope="col" className="px-3 py-3 sm:px-4 text-right">Valor</th>
-              <th scope="col" className="px-3 py-3 sm:px-4 text-center">Atualizado</th>
+              <th scope="col" className="px-3 py-3 text-left sm:px-4">
+                Orçamento
+              </th>
+              <th scope="col" className="px-3 py-3 text-center sm:px-4">
+                Cliente
+              </th>
+              <th scope="col" className="px-3 py-3 text-center sm:px-4">
+                Status
+              </th>
+              <th scope="col" className="px-3 py-3 text-center sm:px-4">
+                Validade
+              </th>
+              <th scope="col" className="px-3 py-3 text-right sm:px-4">
+                Valor
+              </th>
+              <th scope="col" className="px-3 py-3 text-center sm:px-4">
+                Atualizado
+              </th>
             </tr>
           </thead>
 
           <tbody className="divide-y divide-border">
             {data.items.map((quote) => (
               <tr key={quote.id} className="transition-colors hover:bg-muted/30">
-                <td className="px-3 py-3 sm:px-4 align-middle">
-                  <Link href={`/quotes/${quote.id}`} className="font-medium wrap-break-word hover:text-primary hover:underline focus-visible:rounded-sm focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring">
+                <td className="px-3 py-3 align-middle sm:px-4">
+                  <Link
+                    href={`/quotes/${quote.id}`}
+                    className="font-medium wrap-break-word hover:text-primary hover:underline focus-visible:rounded-sm focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring"
+                  >
                     {quote.title}
                   </Link>
                 </td>
 
-                <td className="px-3 py-3 sm:px-4 text-center align-middle text-sm">{quote.customerName}</td>
+                <td className="px-3 py-3 text-center align-middle text-sm sm:px-4">{quote.customerName}</td>
 
-                <td className="px-3 py-3 sm:px-4 text-center align-middle">
+                <td className="px-3 py-3 text-center align-middle sm:px-4">
                   <QuoteStatusBadge
                     status={quote.status}
                     validUntil={quote.validUntil}
@@ -50,15 +65,15 @@ export function QuotesTable({ data, page, onPrevious, onNext }: QuotesTableProps
                   />
                 </td>
 
-                <td className="px-3 py-3 sm:px-4 text-center align-middle text-sm text-muted-foreground">
+                <td className="px-3 py-3 text-center align-middle text-sm text-muted-foreground sm:px-4">
                   {formatDate(quote.validUntil)}
                 </td>
 
-                <td className="px-3 py-3 sm:px-4 text-right align-middle font-medium tabular-nums whitespace-nowrap">
+                <td className="px-3 py-3 text-right align-middle font-medium whitespace-nowrap tabular-nums sm:px-4">
                   {formatBrlCurrency(quote.totalInCents)}
                 </td>
 
-                <td className="px-3 py-3 sm:px-4 text-center align-middle text-sm text-muted-foreground">
+                <td className="px-3 py-3 text-center align-middle text-sm text-muted-foreground sm:px-4">
                   {formatDate(quote.updatedAt)}
                 </td>
               </tr>

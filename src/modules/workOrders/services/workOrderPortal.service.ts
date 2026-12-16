@@ -133,18 +133,22 @@ export async function resolvePublicWorkOrder(token: string): Promise<PublicWorkO
 
   const { baseUrl, timeoutMs } = getApiConfig();
 
-  const response = await apiFetch(new URL('/api/public/work-orders/resolve', baseUrl), {
-    method: 'POST',
-    credentials: 'omit',
-    cache: 'no-store',
-    redirect: 'error',
-    referrerPolicy: 'no-referrer',
-    headers: {
-      'Content-Type': 'application/json',
+  const response = await apiFetch(
+    new URL('/api/public/work-orders/resolve', baseUrl),
+    {
+      method: 'POST',
+      credentials: 'omit',
+      cache: 'no-store',
+      redirect: 'error',
+      referrerPolicy: 'no-referrer',
+      headers: {
+        'Content-Type': 'application/json',
+      },
+      body: JSON.stringify({ token }),
+      signal: AbortSignal.timeout(timeoutMs),
     },
-    body: JSON.stringify({ token }),
-    signal: AbortSignal.timeout(timeoutMs),
-  }, true);
+    true,
+  );
 
   if (response.status === 400 || response.status === 404) {
     throw new PublicWorkOrderError(

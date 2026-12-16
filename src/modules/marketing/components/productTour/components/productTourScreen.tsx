@@ -241,9 +241,15 @@ function LeadsScreen() {
               className="grid min-w-0 grid-cols-[minmax(0,1fr)_auto] gap-x-2 gap-y-1 px-3 py-3 text-xs sm:grid-cols-[minmax(0,1.1fr)_minmax(0,1fr)_minmax(0,1.2fr)_auto]"
             >
               <span className="min-w-0 font-medium wrap-anywhere">{item.name}</span>
-              <span className="col-span-2 min-w-0 text-[10px] wrap-anywhere text-muted-foreground sm:col-span-1 sm:text-xs">{item.source}</span>
-              <span className="col-span-2 min-w-0 text-[10px] wrap-anywhere text-muted-foreground sm:col-span-1 sm:text-xs">{item.interest}</span>
-              <span className="col-start-2 row-start-1 text-right text-[10px] whitespace-nowrap text-primary sm:col-auto sm:row-auto sm:text-xs">{item.status}</span>
+              <span className="col-span-2 min-w-0 text-[10px] wrap-anywhere text-muted-foreground sm:col-span-1 sm:text-xs">
+                {item.source}
+              </span>
+              <span className="col-span-2 min-w-0 text-[10px] wrap-anywhere text-muted-foreground sm:col-span-1 sm:text-xs">
+                {item.interest}
+              </span>
+              <span className="col-start-2 row-start-1 text-right text-[10px] whitespace-nowrap text-primary sm:col-auto sm:row-auto sm:text-xs">
+                {item.status}
+              </span>
             </div>
           ))}
         </div>
@@ -284,7 +290,10 @@ function CustomersScreen() {
 
         <div className="divide-y divide-border">
           {customers.map((customer) => (
-            <div key={customer.name} className="grid min-w-0 grid-cols-[minmax(0,1fr)_auto] gap-x-3 gap-y-2 px-3 py-3 sm:grid-cols-[minmax(0,1fr)_minmax(0,1.4fr)_auto]">
+            <div
+              key={customer.name}
+              className="grid min-w-0 grid-cols-[minmax(0,1fr)_auto] gap-x-3 gap-y-2 px-3 py-3 sm:grid-cols-[minmax(0,1fr)_minmax(0,1.4fr)_auto]"
+            >
               <div>
                 <p className="text-xs font-medium wrap-anywhere">{customer.name}</p>
               </div>
@@ -301,7 +310,7 @@ function CustomersScreen() {
                 </p>
               </div>
 
-              <span className="col-start-2 row-start-1 justify-self-end self-start rounded-full bg-success-surface px-2 py-1 text-[10px] font-medium text-success sm:col-auto sm:row-auto">
+              <span className="col-start-2 row-start-1 self-start justify-self-end rounded-full bg-success-surface px-2 py-1 text-[10px] font-medium text-success sm:col-auto sm:row-auto">
                 Ativo
               </span>
             </div>
@@ -401,13 +410,19 @@ function QuotesScreen() {
               className="grid min-w-0 grid-cols-[minmax(0,1fr)_auto] items-start gap-x-2 gap-y-1 px-3 py-3 text-xs sm:grid-cols-[minmax(0,1.3fr)_minmax(0,1fr)_minmax(0,1fr)_auto] sm:items-center"
             >
               <span className="min-w-0 font-medium wrap-anywhere">{quote.title}</span>
-              <span className="col-start-1 row-start-2 min-w-0 text-[10px] wrap-anywhere text-muted-foreground sm:col-auto sm:row-auto sm:text-xs">{quote.customer}</span>
+              <span className="col-start-1 row-start-2 min-w-0 text-[10px] wrap-anywhere text-muted-foreground sm:col-auto sm:row-auto sm:text-xs">
+                {quote.customer}
+              </span>
 
-              <span className={`col-start-2 row-start-2 min-w-0 justify-self-end rounded-lg px-2 py-1 text-center text-[10px] font-medium wrap-anywhere sm:col-auto sm:row-auto sm:justify-self-start ${quote.className}`}>
+              <span
+                className={`col-start-2 row-start-2 min-w-0 justify-self-end rounded-lg px-2 py-1 text-center text-[10px] font-medium wrap-anywhere sm:col-auto sm:row-auto sm:justify-self-start ${quote.className}`}
+              >
                 {quote.status}
               </span>
 
-              <span className="col-start-2 row-start-1 text-right font-medium whitespace-nowrap sm:col-auto sm:row-auto">{quote.value}</span>
+              <span className="col-start-2 row-start-1 text-right font-medium whitespace-nowrap sm:col-auto sm:row-auto">
+                {quote.value}
+              </span>
             </div>
           ))}
         </div>
@@ -476,10 +491,16 @@ function WorkOrdersScreen() {
                 <p className="mt-1 text-[10px] text-muted-foreground">{order.value}</p>
               </div>
 
-              <span className="col-span-2 min-w-0 text-[10px] wrap-anywhere text-muted-foreground sm:col-span-1 sm:text-xs">{order.customer}</span>
-              <span className="col-span-2 min-w-0 text-[10px] wrap-anywhere text-muted-foreground sm:col-span-1 sm:text-xs">{order.responsible}</span>
+              <span className="col-span-2 min-w-0 text-[10px] wrap-anywhere text-muted-foreground sm:col-span-1 sm:text-xs">
+                {order.customer}
+              </span>
+              <span className="col-span-2 min-w-0 text-[10px] wrap-anywhere text-muted-foreground sm:col-span-1 sm:text-xs">
+                {order.responsible}
+              </span>
 
-              <span className="col-start-2 row-start-1 text-right text-[10px] whitespace-nowrap text-primary sm:col-auto sm:row-auto sm:text-xs">{order.status}</span>
+              <span className="col-start-2 row-start-1 text-right text-[10px] whitespace-nowrap text-primary sm:col-auto sm:row-auto sm:text-xs">
+                {order.status}
+              </span>
             </div>
           ))}
         </div>
@@ -525,7 +546,10 @@ function ScheduleScreen() {
 
       <div className="mt-4 divide-y divide-border rounded-xl border border-border px-4">
         {schedule.map((item) => (
-          <div key={`${item.time}-${item.title}`} className="grid grid-cols-[3rem_minmax(0,1fr)_auto] items-center gap-3 py-3">
+          <div
+            key={`${item.time}-${item.title}`}
+            className="grid grid-cols-[3rem_minmax(0,1fr)_auto] items-center gap-3 py-3"
+          >
             <p className="text-xs font-semibold">{item.time}</p>
 
             <div>
@@ -611,8 +635,8 @@ function ReceivablesScreen() {
       </div>
 
       <div className="mt-4 flex items-center gap-2 border-t border-border pt-4 text-[10px] text-muted-foreground">
-        <ReceiptText aria-hidden="true" className="size-3.5 shrink-0 text-primary" />O serviço concluído continua até o pagamento
-        ser registrado.
+        <ReceiptText aria-hidden="true" className="size-3.5 shrink-0 text-primary" />O serviço concluído continua até o
+        pagamento ser registrado.
       </div>
     </>
   );

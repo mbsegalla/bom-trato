@@ -1,5 +1,10 @@
 import { expect, success, test } from '../../support/api.fixture.mjs';
-import { date, installAuthenticatedApp, organizationId, organizationRoute } from '../../support/authenticatedApp.fixture.mjs';
+import {
+  date,
+  installAuthenticatedApp,
+  organizationId,
+  organizationRoute,
+} from '../../support/authenticatedApp.fixture.mjs';
 import { installQuoteDetails, quoteDetails, quoteRoute } from '../../support/operationalDetails.fixture.mjs';
 import { quoteId } from '../../support/operationalRecords.fixture.mjs';
 
@@ -234,7 +239,12 @@ test('revises a customer request, keeps the original terms and resends the edite
   await expect(main.getByRole('heading', { name: 'Revisão em andamento' })).toBeVisible();
   await main.getByText(/Ver proposta da versão 3/).click();
   await expect(main.getByText('Total anterior', { exact: true })).toBeVisible();
-  await expect(main.locator('details').getByText(/R\$\s*125,50/).first()).toBeVisible();
+  await expect(
+    main
+      .locator('details')
+      .getByText(/R\$\s*125,50/)
+      .first(),
+  ).toBeVisible();
 
   // Keep the handoff inside this page. No real WhatsApp window or request is made.
   await page.evaluate(() => {

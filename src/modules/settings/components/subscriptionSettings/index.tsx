@@ -163,9 +163,7 @@ function OrganizationSubscriptionSettings({ organizationId, owner }: { organizat
   }
 
   if (!data && error) {
-    return (
-      <RequestErrorState message={error} onRetry={refresh} />
-    );
+    return <RequestErrorState message={error} onRetry={refresh} />;
   }
 
   if (!data) return null;

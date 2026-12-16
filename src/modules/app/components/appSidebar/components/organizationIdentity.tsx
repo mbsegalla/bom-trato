@@ -12,7 +12,9 @@ export function OrganizationIdentity({ organization }: OrganizationIdentityProps
         <OrganizationLogo name={organization.name} logoUrl={organization.logoUrl} variant="store" />
 
         <div className="min-w-0">
-          <p title={organization.name} className="truncate text-sm font-semibold">{organization.name}</p>
+          <p title={organization.name} className="truncate text-sm font-semibold">
+            {organization.name}
+          </p>
           <p className="mt-0.5 text-xs text-muted-foreground">Empresa</p>
         </div>
       </div>

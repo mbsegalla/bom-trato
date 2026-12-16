@@ -108,10 +108,7 @@ function OrganizationTeamSettings({ organizationId, isOwner, currentUserId }: Or
     return <TeamSettingsSkeleton />;
   }
 
-  if (!data && error)
-    return (
-      <RequestErrorState message={error} onRetry={refresh} />
-    );
+  if (!data && error) return <RequestErrorState message={error} onRetry={refresh} />;
 
   if (!data) return null;
 
@@ -168,7 +165,12 @@ function OrganizationTeamSettings({ organizationId, isOwner, currentUserId }: Or
           </div>
 
           {isOwner && (
-            <Button type="button" disabled={!entitlements.canAddMember} onClick={openInvite} className="min-h-11 cursor-pointer">
+            <Button
+              type="button"
+              disabled={!entitlements.canAddMember}
+              onClick={openInvite}
+              className="min-h-11 cursor-pointer"
+            >
               <Plus aria-hidden="true" className="size-4" />
               Convidar membro
             </Button>

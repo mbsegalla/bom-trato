@@ -115,9 +115,7 @@ function OrganizationReceivingSettings({
   }
 
   if (current.kind === 'error') {
-    return (
-      <RequestErrorState message={current.message} onRetry={reload} />
-    );
+    return <RequestErrorState message={current.message} onRetry={reload} />;
   }
 
   return (

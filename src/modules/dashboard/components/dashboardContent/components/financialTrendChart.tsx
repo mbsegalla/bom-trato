@@ -55,7 +55,7 @@ export function FinancialTrendChart({ trend }: FinancialTrendChartProps) {
         <div className="sm:text-right">
           <p className="text-xs text-muted-foreground">Total no período</p>
 
-          <p className="mt-1 text-lg font-semibold tabular-nums text-primary">{formatBrlCurrency(totalInCents)}</p>
+          <p className="mt-1 text-lg font-semibold text-primary tabular-nums">{formatBrlCurrency(totalInCents)}</p>
         </div>
       </div>
 

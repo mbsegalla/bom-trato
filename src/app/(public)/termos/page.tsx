@@ -255,9 +255,10 @@ export default function TermsPage() {
               </p>
 
               <p className="mt-3">
-                O processamento de pagamentos poderá ser realizado por prestadores especializados, como a Stripe. Dados completos de
-                cartão podem ser fornecidos diretamente ao processador de pagamentos, enquanto o Bom Trato recebe apenas
-                as informações necessárias para identificar a assinatura, o pagamento e a situação da cobrança.
+                O processamento de pagamentos poderá ser realizado por prestadores especializados, como a Stripe. Dados
+                completos de cartão podem ser fornecidos diretamente ao processador de pagamentos, enquanto o Bom Trato
+                recebe apenas as informações necessárias para identificar a assinatura, o pagamento e a situação da
+                cobrança.
               </p>
 
               <p className="mt-3">

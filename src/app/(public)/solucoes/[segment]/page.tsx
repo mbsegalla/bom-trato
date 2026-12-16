@@ -73,10 +73,17 @@ export default async function SegmentPage({ params }: SegmentPageProps) {
       <main id="main-content">
         <section className="border-b border-border bg-muted/20 px-6 py-10 sm:py-16 lg:px-10">
           <div className="mx-auto max-w-7xl">
-            <nav aria-label="Localização na página" className="flex flex-wrap items-center gap-2 text-sm text-muted-foreground">
-              <Link href="/" className="hover:text-primary hover:underline">Início</Link>
+            <nav
+              aria-label="Localização na página"
+              className="flex flex-wrap items-center gap-2 text-sm text-muted-foreground"
+            >
+              <Link href="/" className="hover:text-primary hover:underline">
+                Início
+              </Link>
               <span aria-hidden="true">/</span>
-              <Link href="/solucoes" className="hover:text-primary hover:underline">Soluções</Link>
+              <Link href="/solucoes" className="hover:text-primary hover:underline">
+                Soluções
+              </Link>
               <span aria-hidden="true">/</span>
               <span aria-current="page">{segment.label}</span>
             </nav>
@@ -87,7 +94,9 @@ export default async function SegmentPage({ params }: SegmentPageProps) {
               {segment.title}
             </h1>
 
-            <p className="mt-4 max-w-3xl text-lg leading-relaxed font-medium text-primary sm:text-xl">{segment.headline}</p>
+            <p className="mt-4 max-w-3xl text-lg leading-relaxed font-medium text-primary sm:text-xl">
+              {segment.headline}
+            </p>
 
             <p className="mt-5 max-w-2xl leading-relaxed text-muted-foreground">{segment.description}</p>
 
@@ -115,7 +124,10 @@ export default async function SegmentPage({ params }: SegmentPageProps) {
 
         <section aria-labelledby="segment-workflow" className="px-6 py-12 sm:py-16 lg:px-10">
           <div className="mx-auto max-w-7xl">
-            <h2 id="segment-workflow" className="max-w-3xl font-heading text-2xl font-semibold tracking-tight sm:text-3xl">
+            <h2
+              id="segment-workflow"
+              className="max-w-3xl font-heading text-2xl font-semibold tracking-tight sm:text-3xl"
+            >
               {segment.workflowTitle}
             </h2>
 
@@ -129,14 +141,20 @@ export default async function SegmentPage({ params }: SegmentPageProps) {
               ))}
             </ol>
 
-            <Link href="/#features" className="mt-6 inline-flex min-h-11 items-center gap-2 text-sm font-semibold text-primary hover:underline">
+            <Link
+              href="/#features"
+              className="mt-6 inline-flex min-h-11 items-center gap-2 text-sm font-semibold text-primary hover:underline"
+            >
               Conhecer todos os recursos
               <ArrowRight aria-hidden="true" className="size-4" />
             </Link>
           </div>
         </section>
 
-        <section aria-labelledby="segment-faq" className="border-y border-border bg-muted/20 px-6 py-12 sm:py-16 lg:px-10">
+        <section
+          aria-labelledby="segment-faq"
+          className="border-y border-border bg-muted/20 px-6 py-12 sm:py-16 lg:px-10"
+        >
           <div className="mx-auto max-w-7xl">
             <h2 id="segment-faq" className="font-heading text-2xl font-semibold tracking-tight sm:text-3xl">
               Dúvidas sobre a sua rotina
@@ -153,7 +171,10 @@ export default async function SegmentPage({ params }: SegmentPageProps) {
               ))}
             </div>
 
-            <Link href="/#pricing" className="mt-6 inline-flex min-h-11 items-center gap-2 text-sm font-semibold text-primary hover:underline">
+            <Link
+              href="/#pricing"
+              className="mt-6 inline-flex min-h-11 items-center gap-2 text-sm font-semibold text-primary hover:underline"
+            >
               Comparar planos e recursos
               <ArrowRight aria-hidden="true" className="size-4" />
             </Link>
@@ -165,11 +186,17 @@ export default async function SegmentPage({ params }: SegmentPageProps) {
             <h2 className="font-heading text-xl font-semibold">Outras áreas de atuação</h2>
 
             <div className="mt-4 flex flex-wrap gap-4">
-              {marketingSegments.filter((item) => item.slug !== segment.slug).map((item) => (
-                <Link key={item.slug} href={marketingSegmentHref(item.slug)} className="inline-flex min-h-11 items-center rounded-lg border border-border px-4 text-sm font-medium hover:bg-muted">
-                  {item.label}
-                </Link>
-              ))}
+              {marketingSegments
+                .filter((item) => item.slug !== segment.slug)
+                .map((item) => (
+                  <Link
+                    key={item.slug}
+                    href={marketingSegmentHref(item.slug)}
+                    className="inline-flex min-h-11 items-center rounded-lg border border-border px-4 text-sm font-medium hover:bg-muted"
+                  >
+                    {item.label}
+                  </Link>
+                ))}
             </div>
           </div>
         </section>

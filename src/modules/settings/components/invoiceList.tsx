@@ -63,7 +63,10 @@ export function InvoiceList({ organizationId, initialPage }: InvoiceListProps) {
       </header>
 
       {error && (
-        <p role="alert" className="m-5 rounded-xl border border-destructive/20 bg-destructive/5 p-3 text-sm text-destructive">
+        <p
+          role="alert"
+          className="m-5 rounded-xl border border-destructive/20 bg-destructive/5 p-3 text-sm text-destructive"
+        >
           {error}
         </p>
       )}
@@ -77,7 +80,10 @@ export function InvoiceList({ organizationId, initialPage }: InvoiceListProps) {
       ) : (
         <div className="divide-y divide-border">
           {items.map((invoice) => (
-            <div key={invoice.id} className="flex flex-col gap-3 p-4 sm:p-5 lg:flex-row lg:items-center lg:justify-between">
+            <div
+              key={invoice.id}
+              className="flex flex-col gap-3 p-4 sm:p-5 lg:flex-row lg:items-center lg:justify-between"
+            >
               <div className="min-w-0">
                 <div className="flex flex-wrap items-center gap-3">
                   <p className="font-medium wrap-anywhere">{invoice.number ? `Fatura ${invoice.number}` : 'Fatura'}</p>

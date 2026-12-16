@@ -19,7 +19,10 @@ export function DashboardSkeleton() {
 
         <div className="mt-6 grid overflow-hidden rounded-xl border border-border bg-card sm:grid-cols-3">
           {Array.from({ length: 3 }, (_, index) => (
-            <div key={index} className="border-border p-4 not-first:border-t sm:p-5 sm:not-first:border-t-0 sm:not-first:border-l">
+            <div
+              key={index}
+              className="border-border p-4 not-first:border-t sm:p-5 sm:not-first:border-t-0 sm:not-first:border-l"
+            >
               <Skeleton className="h-4 w-28 max-w-full motion-reduce:animate-none" />
               <Skeleton className="mt-3 h-7 w-32 max-w-full motion-reduce:animate-none" />
               <Skeleton className="mt-2 h-4 w-40 max-w-full motion-reduce:animate-none" />

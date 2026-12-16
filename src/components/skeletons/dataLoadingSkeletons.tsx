@@ -29,7 +29,10 @@ export function ListContentSkeleton({ columns = 5, rows = 6, label = 'Carregando
       </span>
 
       <div aria-hidden="true" className="overflow-hidden">
-        <div className="grid min-w-176 gap-4 border-b border-border bg-muted/40 px-3 py-3 sm:px-4" style={{ gridTemplateColumns }}>
+        <div
+          className="grid min-w-176 gap-4 border-b border-border bg-muted/40 px-3 py-3 sm:px-4"
+          style={{ gridTemplateColumns }}
+        >
           {Array.from({ length: columns }, (_, index) => (
             <Skeleton key={index} className="h-3 w-20 max-w-full motion-reduce:animate-none" />
           ))}
@@ -37,7 +40,11 @@ export function ListContentSkeleton({ columns = 5, rows = 6, label = 'Carregando
 
         <div className="divide-y divide-border">
           {Array.from({ length: rows }, (_, rowIndex) => (
-            <div key={rowIndex} className="grid min-h-16 min-w-176 items-center gap-4 px-3 py-3 sm:px-4" style={{ gridTemplateColumns }}>
+            <div
+              key={rowIndex}
+              className="grid min-h-16 min-w-176 items-center gap-4 px-3 py-3 sm:px-4"
+              style={{ gridTemplateColumns }}
+            >
               {Array.from({ length: columns }, (_, columnIndex) => (
                 <div key={columnIndex}>
                   <Skeleton

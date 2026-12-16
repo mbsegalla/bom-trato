@@ -32,15 +32,23 @@ for (const [slug, title] of segments) {
     await expect(page).toHaveTitle(title + ' | Bom Trato');
     await expect(page.locator('link[rel="canonical"]')).toHaveAttribute('href', new RegExp('/solucoes/' + slug + '$'));
     await expect(page.locator('meta[name="robots"]')).toHaveAttribute('content', /noindex/);
-    await expect(main.getByRole('link', { name: 'Começar meus 14 dias grátis', exact: true }).first()).toHaveAttribute('href', '/register');
-    await expect(main.getByRole('link', { name: 'Comparar planos e recursos', exact: true })).toHaveAttribute('href', '/#pricing');
+    await expect(main.getByRole('link', { name: 'Começar meus 14 dias grátis', exact: true }).first()).toHaveAttribute(
+      'href',
+      '/register',
+    );
+    await expect(main.getByRole('link', { name: 'Comparar planos e recursos', exact: true })).toHaveAttribute(
+      'href',
+      '/#pricing',
+    );
 
     const question = main.locator('details').first();
     await question.locator('summary').click();
     await expect(question).toHaveAttribute('open', '');
     await expect(question.locator('p')).toBeVisible();
 
-    expect(await page.evaluate(() => document.documentElement.scrollWidth - document.documentElement.clientWidth)).toBeLessThanOrEqual(1);
+    expect(
+      await page.evaluate(() => document.documentElement.scrollWidth - document.documentElement.clientWidth),
+    ).toBeLessThanOrEqual(1);
   });
 }
 

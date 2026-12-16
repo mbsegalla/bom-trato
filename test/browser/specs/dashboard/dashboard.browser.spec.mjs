@@ -44,7 +44,10 @@ test('renders financial and operational indicators with actionable links and ten
 
   await expect.poll(() => api.calls.filter((call) => call.path === quoteRoute).length).toBe(1);
   await expect(main.getByRole('link', { name: 'Criar primeiro orçamento', exact: true })).toHaveCount(0);
-  await expect(main.getByRole('link', { name: 'Novo orçamento', exact: true })).toHaveAttribute('href', '/quotes?new=1');
+  await expect(main.getByRole('link', { name: 'Novo orçamento', exact: true })).toHaveAttribute(
+    'href',
+    '/quotes?new=1',
+  );
   await expect(main.locator('a[href="/quotes?new=1"]')).toHaveCount(1);
 
   const reads = api.calls.filter((call) => call.path.startsWith(route + '/'));
@@ -181,10 +184,7 @@ test('keeps mobile navigation hidden until opened and restores keyboard focus af
 
   await expect(drawer).toBeVisible();
   await expect(drawer.getByRole('button', { name: 'Fechar navegação' })).toBeFocused();
-  await expect(drawer.getByRole('link', { name: 'Visão geral', exact: true })).toHaveAttribute(
-    'aria-current',
-    'page',
-  );
+  await expect(drawer.getByRole('link', { name: 'Visão geral', exact: true })).toHaveAttribute('aria-current', 'page');
 
   await page.keyboard.press('Escape');
   await expect(drawer).toHaveCount(0);

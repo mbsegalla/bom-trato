@@ -450,16 +450,20 @@ export async function revokeQuoteShare(organizationId: string, quoteId: string):
 async function publicQuoteFetch(path: string, body: object): Promise<Response> {
   const { baseUrl, timeoutMs } = getApiConfig();
 
-  return apiFetch(new URL(path, baseUrl), {
-    method: 'POST',
-    cache: 'no-store',
-    headers: {
-      Accept: 'application/json',
-      'Content-Type': 'application/json',
+  return apiFetch(
+    new URL(path, baseUrl),
+    {
+      method: 'POST',
+      cache: 'no-store',
+      headers: {
+        Accept: 'application/json',
+        'Content-Type': 'application/json',
+      },
+      body: JSON.stringify(body),
+      signal: AbortSignal.timeout(timeoutMs),
     },
-    body: JSON.stringify(body),
-    signal: AbortSignal.timeout(timeoutMs),
-  }, path === '/api/public/quotes/resolve');
+    path === '/api/public/quotes/resolve',
+  );
 }
 
 export async function resolvePublicQuote(token: string): Promise<PublicQuote> {

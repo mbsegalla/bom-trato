@@ -137,13 +137,14 @@ export function CatalogServiceFormPanel({ organizationId, service, onClose, onSa
   return (
     <FormPanel
       title={editing ? 'Editar serviço' : 'Novo serviço'}
-      description={editing
-        ? 'Atualize as informações usadas nos próximos orçamentos.'
-        : 'Cadastre um serviço para reutilizar nos seus orçamentos.'}
+      description={
+        editing
+          ? 'Atualize as informações usadas nos próximos orçamentos.'
+          : 'Cadastre um serviço para reutilizar nos seus orçamentos.'
+      }
       submitting={submitting}
       onClose={onClose}
     >
-
       <form onSubmit={handleSubmit} className="flex min-h-0 min-w-0 flex-1 flex-col">
         <fieldset disabled={submitting} className="flex min-h-0 min-w-0 flex-1 flex-col">
           <FormPanelBody>

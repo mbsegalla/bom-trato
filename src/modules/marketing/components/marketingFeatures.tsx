@@ -11,7 +11,13 @@ const pillars = [
     icon: CalendarCheck2,
     title: 'Organize seu trabalho',
     description: 'Planeje e execute cada atendimento com mais organização.',
-    features: ['Ordens de serviço e fotos', 'Agenda e recorrência', 'Catálogo de produtos e serviços', 'Controle de estoque', 'Gestão de equipes'],
+    features: [
+      'Ordens de serviço e fotos',
+      'Agenda e recorrência',
+      'Catálogo de produtos e serviços',
+      'Controle de estoque',
+      'Gestão de equipes',
+    ],
   },
   {
     icon: Wallet,

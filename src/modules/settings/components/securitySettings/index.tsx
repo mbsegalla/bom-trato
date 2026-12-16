@@ -126,9 +126,7 @@ export function SecuritySettings() {
   }
 
   if (!sessions && error) {
-    return (
-      <RequestErrorState message={error} onRetry={() => setRefreshVersion((value) => value + 1)} />
-    );
+    return <RequestErrorState message={error} onRetry={() => setRefreshVersion((value) => value + 1)} />;
   }
   if (!sessions) return null;
 

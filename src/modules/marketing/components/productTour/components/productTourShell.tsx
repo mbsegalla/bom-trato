@@ -33,18 +33,14 @@ export function ProductTourShell({ activeId, onSelect }: ProductTourShellProps) 
         </aside>
 
         {/* All panels share a grid cell, so the largest sets the natural height at each viewport. */}
-        <div
-          role="region"
-          aria-label="Tela da demonstração"
-          className="grid min-w-0 p-3 sm:p-5 xl:p-6"
-        >
+        <div role="region" aria-label="Tela da demonstração" className="grid min-w-0 p-3 sm:p-5 xl:p-6">
           {productTourItems.map(({ id }) => (
             <div
               key={id}
               aria-hidden={id !== activeId}
               className={cn(
                 'col-start-1 row-start-1 min-w-0 self-start',
-                id === activeId ? 'motion-safe:animate-in motion-safe:fade-in motion-safe:duration-200' : 'invisible',
+                id === activeId ? 'motion-safe:animate-in motion-safe:duration-200 motion-safe:fade-in' : 'invisible',
               )}
             >
               <ProductTourScreen activeId={id} />

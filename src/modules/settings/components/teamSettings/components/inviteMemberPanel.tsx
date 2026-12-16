@@ -102,13 +102,7 @@ export function InviteMemberPanel({ organizationId, onClose, onSent }: InviteMem
           </FormPanelBody>
 
           <FormPanelFooter>
-            <Button
-              type="button"
-              variant="outline"
-              disabled={submitting}
-              onClick={onClose}
-              className="cursor-pointer"
-            >
+            <Button type="button" variant="outline" disabled={submitting} onClick={onClose} className="cursor-pointer">
               Cancelar
             </Button>
             <Button type="submit" disabled={submitting} className="cursor-pointer">

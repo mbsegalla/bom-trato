@@ -101,15 +101,19 @@ export async function resolveReceivablePaymentLink(token: string): Promise<Publi
   }
 
   const { baseUrl, timeoutMs } = getApiConfig();
-  const response = await apiFetch(new URL('/api/public/receivable-payment-links/resolve', baseUrl), {
-    method: 'POST',
-    headers: { 'Content-Type': 'application/json', Accept: 'application/json' },
-    body: JSON.stringify({ token }),
-    cache: 'no-store',
-    credentials: 'omit',
-    referrerPolicy: 'no-referrer',
-    signal: AbortSignal.timeout(timeoutMs),
-  }, true);
+  const response = await apiFetch(
+    new URL('/api/public/receivable-payment-links/resolve', baseUrl),
+    {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json', Accept: 'application/json' },
+      body: JSON.stringify({ token }),
+      cache: 'no-store',
+      credentials: 'omit',
+      referrerPolicy: 'no-referrer',
+      signal: AbortSignal.timeout(timeoutMs),
+    },
+    true,
+  );
 
   if (!response.ok) {
     throw new Error(

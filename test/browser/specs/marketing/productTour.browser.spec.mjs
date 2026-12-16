@@ -38,15 +38,21 @@ test('keeps the product tour stable while every area is explored', async ({ page
     await expect(screen.getByRole('heading', { level: 3 })).toHaveCount(1);
 
     await expect
-      .poll(async () => Math.abs((await panel.evaluate((element) => element.getBoundingClientRect().height)) - initialHeight))
+      .poll(async () =>
+        Math.abs((await panel.evaluate((element) => element.getBoundingClientRect().height)) - initialHeight),
+      )
       .toBeLessThanOrEqual(1);
 
     expect(await screen.evaluate((element) => element.scrollWidth - element.clientWidth)).toBeLessThanOrEqual(1);
 
-    const clippedLists = await screen.locator('[aria-hidden="false"]').evaluate((element) =>
-      Array.from(element.querySelectorAll('.overflow-hidden')).filter((list) => list.scrollWidth > list.clientWidth + 1)
-        .length,
-    );
+    const clippedLists = await screen
+      .locator('[aria-hidden="false"]')
+      .evaluate(
+        (element) =>
+          Array.from(element.querySelectorAll('.overflow-hidden')).filter(
+            (list) => list.scrollWidth > list.clientWidth + 1,
+          ).length,
+      );
     expect(clippedLists).toBe(0);
   }
 
@@ -103,8 +109,14 @@ test('synchronizes the demo sidebar and keyboard navigation without scrolling th
   }
 
   if (await menu.isVisible()) {
-    await expect(menu.getByRole('button', { name: 'Visão geral', exact: true })).toHaveAttribute('aria-pressed', 'true');
-    await expect(menu.getByRole('button', { name: 'Recebíveis', exact: true })).toHaveAttribute('aria-pressed', 'false');
+    await expect(menu.getByRole('button', { name: 'Visão geral', exact: true })).toHaveAttribute(
+      'aria-pressed',
+      'true',
+    );
+    await expect(menu.getByRole('button', { name: 'Recebíveis', exact: true })).toHaveAttribute(
+      'aria-pressed',
+      'false',
+    );
   }
 });
 
@@ -117,6 +129,8 @@ test('disables decorative screen transitions when reduced motion is requested', 
   const heading = screen.getByRole('heading', { name: 'Recebíveis', exact: true });
 
   await expect(heading).toBeVisible();
-  const duration = await heading.evaluate((element) => getComputedStyle(element.closest('[aria-hidden="false"]')).animationName);
+  const duration = await heading.evaluate(
+    (element) => getComputedStyle(element.closest('[aria-hidden="false"]')).animationName,
+  );
   expect(duration).toBe('none');
 });

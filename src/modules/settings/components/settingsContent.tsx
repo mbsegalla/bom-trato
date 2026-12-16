@@ -113,7 +113,7 @@ export function SettingsContent({ initialTab }: SettingsContentProps) {
   }
 
   return (
-    <div className="mx-auto min-w-0 max-w-6xl">
+    <div className="mx-auto max-w-6xl min-w-0">
       <div>
         <h1 className="font-heading text-3xl font-semibold tracking-tight sm:text-4xl">Configurações</h1>
 
@@ -122,7 +122,10 @@ export function SettingsContent({ initialTab }: SettingsContentProps) {
         </p>
       </div>
 
-      <nav aria-label="Configurações" className="mt-6 grid grid-cols-2 gap-x-3 gap-y-1 border-b border-border sm:grid-cols-4 xl:flex xl:flex-wrap">
+      <nav
+        aria-label="Configurações"
+        className="mt-6 grid grid-cols-2 gap-x-3 gap-y-1 border-b border-border sm:grid-cols-4 xl:flex xl:flex-wrap"
+      >
         {tabs.map((item) => {
           const Icon = item.icon;
 

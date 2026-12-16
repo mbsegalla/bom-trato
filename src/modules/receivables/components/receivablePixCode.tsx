@@ -20,7 +20,9 @@ export function ReceivablePixCode({ code, qr, mode, onCopy }: ReceivablePixCodeP
     <div className="grid items-start gap-5 rounded-xl border border-border bg-background p-4 sm:grid-cols-[auto_minmax(0,1fr)]">
       <svg
         role="img"
-        aria-label={sandbox ? 'QR Code Pix de teste — não utilizar para pagamentos reais' : 'QR Code Pix para pagamento'}
+        aria-label={
+          sandbox ? 'QR Code Pix de teste — não utilizar para pagamentos reais' : 'QR Code Pix para pagamento'
+        }
         viewBox={`0 0 ${qr.size} ${qr.size}`}
         shapeRendering="crispEdges"
         className="mx-auto size-56 max-w-full bg-white sm:mx-0"

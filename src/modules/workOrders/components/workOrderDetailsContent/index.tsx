@@ -218,7 +218,11 @@ function OrganizationWorkOrderDetails({
           Voltar para ordens de serviço
         </Link>
 
-        <RequestErrorState message={loadError} onRetry={() => setRefreshVersion((value) => value + 1)} className="mt-6" />
+        <RequestErrorState
+          message={loadError}
+          onRetry={() => setRefreshVersion((value) => value + 1)}
+          className="mt-6"
+        />
       </div>
     );
   }

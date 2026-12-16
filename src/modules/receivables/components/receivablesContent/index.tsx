@@ -176,7 +176,11 @@ function OrganizationReceivablesContent({ organizationId, workOrderId }: Organiz
         />
 
         {error && !data ? (
-          <RequestErrorState message={error} onRetry={() => setRefreshVersion((value) => value + 1)} className="rounded-none border-0 border-b bg-transparent" />
+          <RequestErrorState
+            message={error}
+            onRetry={() => setRefreshVersion((value) => value + 1)}
+            className="rounded-none border-0 border-b bg-transparent"
+          />
         ) : !data ? (
           <ReceivableListSkeleton />
         ) : (

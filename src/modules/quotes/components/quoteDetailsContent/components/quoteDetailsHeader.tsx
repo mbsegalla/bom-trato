@@ -89,7 +89,13 @@ export function QuoteDetailsHeader({
       </div>
 
       <div className="mt-5 flex flex-wrap items-center gap-2 border-y border-border py-2">
-        <Button type="button" variant="ghost" disabled={downloadingPdf} onClick={onPdf} className="min-h-11 cursor-pointer">
+        <Button
+          type="button"
+          variant="ghost"
+          disabled={downloadingPdf}
+          onClick={onPdf}
+          className="min-h-11 cursor-pointer"
+        >
           {downloadingPdf ? (
             <LoaderCircle aria-hidden="true" className="size-4 animate-spin" />
           ) : (

@@ -434,9 +434,7 @@ function LivePixPanel({
             </form>
           )}
 
-          {code && qr && (
-            <ReceivablePixCode code={code} qr={qr} mode="live" onCopy={() => void copy()} />
-          )}
+          {code && qr && <ReceivablePixCode code={code} qr={qr} mode="live" onCopy={() => void copy()} />}
           {status === 'PENDING' && code && !qr && (
             <p role="alert" className="text-sm text-destructive">
               Não foi possível exibir o QR Code. Consulte a cobrança.

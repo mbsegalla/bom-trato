@@ -159,19 +159,25 @@ export default async function ProfessionalsPage({ searchParams }: ProfessionalsP
                       search ? `Serviço ou nome: ${search}` : '',
                       city ? `Cidade: ${city}` : '',
                       state ? `Estado: ${state}` : '',
-                    ].filter(Boolean).join(' · ')}
+                    ]
+                      .filter(Boolean)
+                      .join(' · ')}
                   </p>
                 )}
 
                 {result && result.items.length > 0 && (
                   <p className="mt-2 text-sm text-muted-foreground">
-                    {result.items.length} {result.items.length === 1 ? 'profissional nesta página' : 'profissionais nesta página'}
+                    {result.items.length}{' '}
+                    {result.items.length === 1 ? 'profissional nesta página' : 'profissionais nesta página'}
                   </p>
                 )}
               </div>
 
               {(filtered || page > 1) && (
-                <Link href="/profissionais" className="inline-flex min-h-11 items-center text-sm font-medium text-primary hover:underline">
+                <Link
+                  href="/profissionais"
+                  className="inline-flex min-h-11 items-center text-sm font-medium text-primary hover:underline"
+                >
                   Limpar filtros
                 </Link>
               )}
@@ -199,7 +205,9 @@ export default async function ProfessionalsPage({ searchParams }: ProfessionalsP
                 <h3 className="mt-3 font-heading text-lg font-semibold">Nenhum profissional encontrado</h3>
 
                 <p className="mt-2 text-sm text-muted-foreground">
-                  {filtered ? 'Tente outro serviço ou amplie a região da busca.' : 'Ainda não há profissionais nesta página.'}
+                  {filtered
+                    ? 'Tente outro serviço ou amplie a região da busca.'
+                    : 'Ainda não há profissionais nesta página.'}
                 </p>
               </div>
             ) : (
@@ -211,7 +219,10 @@ export default async function ProfessionalsPage({ searchParams }: ProfessionalsP
             )}
 
             {result && (page > 1 || canAdvanceDirectoryPage(query, result.hasMore)) && (
-              <nav aria-label="Paginação de profissionais" className="mt-8 flex flex-wrap items-center justify-between gap-3 border-t border-border pt-4">
+              <nav
+                aria-label="Paginação de profissionais"
+                className="mt-8 flex flex-wrap items-center justify-between gap-3 border-t border-border pt-4"
+              >
                 {page > 1 ? (
                   <Link
                     href={publicDirectoryHref({ ...query, page: page - 1 })}
@@ -224,7 +235,9 @@ export default async function ProfessionalsPage({ searchParams }: ProfessionalsP
                   <span />
                 )}
 
-                <span aria-current="page" className="text-sm text-muted-foreground">Página {page}</span>
+                <span aria-current="page" className="text-sm text-muted-foreground">
+                  Página {page}
+                </span>
 
                 {canAdvanceDirectoryPage(query, result.hasMore) ? (
                   <Link
