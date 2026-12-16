@@ -5,9 +5,9 @@ import type { ComponentProps } from 'react';
 import { useEffect, useRef, useState } from 'react';
 
 import { RequestErrorState } from '@/components/requestErrorState';
-import { getRequestErrorMessage } from '@/shared/http/requestError';
 import { useApp } from '@/modules/app/components/appProvider';
 import { SessionError } from '@/modules/auth/services/session.service';
+import { getRequestErrorMessage } from '@/shared/http/requestError';
 
 import { businessProfileFormSchema } from '../../schemas/business.schema';
 import { getBusinessProfile, updateBusinessProfile } from '../../services/business.service';

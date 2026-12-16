@@ -4,7 +4,6 @@ import { useRouter } from 'next/navigation';
 import { useEffect, useState } from 'react';
 
 import { RequestErrorState } from '@/components/requestErrorState';
-import { getRequestErrorMessage } from '@/shared/http/requestError';
 import { Skeleton } from '@/components/ui/skeleton';
 import { useApp } from '@/modules/app/components/appProvider';
 import { SessionError } from '@/modules/auth/services/session.service';
@@ -16,6 +15,7 @@ import type {
 } from '@/modules/publicProfiles/types/publicProfile.types';
 import { listCatalogServices } from '@/modules/serviceCatalog/services/catalogService.service';
 import type { CatalogService } from '@/modules/serviceCatalog/types/catalogService.types';
+import { getRequestErrorMessage } from '@/shared/http/requestError';
 
 import { PublicProfileForm } from './components/publicProfileForm';
 
