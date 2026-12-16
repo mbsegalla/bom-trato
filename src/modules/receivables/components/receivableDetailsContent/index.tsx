@@ -10,7 +10,7 @@ import { useApp } from '@/modules/app/components/appProvider';
 import { SessionError } from '@/modules/auth/services/session.service';
 import { ReceivableCancelDialog } from '@/modules/receivables/components/receivableCancelDialog';
 import { ReceivableEditPanel } from '@/modules/receivables/components/receivableEditPanel';
-import { ReceivablePaymentPanel } from '@/modules/receivables/components/ReceivablePaymentPanel';
+import { ReceivablePaymentPanel } from '@/modules/receivables/components/receivablePaymentPanel';
 import { ReceivablePayments } from '@/modules/receivables/components/receivablePayments';
 import { ReceivableDetailsSkeleton } from '@/modules/receivables/components/receivableSkeletons';
 import { canEditReceivable, canRecordReceivablePayment } from '@/modules/receivables/constants/receivable.constants';

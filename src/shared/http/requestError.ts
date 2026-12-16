@@ -1,5 +1,6 @@
 export const requestMessages = {
-  connection: 'Não foi possível conectar ao Bom Trato. Verifique sua conexão com a internet ou tente novamente em alguns instantes.',
+  connection:
+    'Não foi possível conectar ao Bom Trato. Verifique sua conexão com a internet ou tente novamente em alguns instantes.',
   offline: 'Você está sem conexão com a internet. Restabeleça a conexão e tente novamente.',
   timeout: 'A conexão está demorando mais que o esperado. Tente novamente em alguns instantes.',
   canceled: 'A solicitação foi interrompida. Tente novamente.',
@@ -61,7 +62,11 @@ export function getRequestErrorMessage(cause: unknown, fallback: string = reques
 
   if (cause.name === 'TimeoutError') return requestMessages.timeout;
   if (cause.name === 'AbortError') return requestMessages.canceled;
-  if (/^(failed to fetch|fetch failed|load failed|networkerror when attempting to fetch resource\.?|network request failed)$/i.test(cause.message.trim())) {
+  if (
+    /^(failed to fetch|fetch failed|load failed|networkerror when attempting to fetch resource\.?|network request failed)$/i.test(
+      cause.message.trim(),
+    )
+  ) {
     return requestMessages.connection;
   }
 
