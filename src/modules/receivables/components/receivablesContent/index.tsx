@@ -5,7 +5,6 @@ import { useEffect, useState } from 'react';
 
 import { FilteredListEmptyState } from '@/components/filteredListEmptyState';
 import { RequestErrorState } from '@/components/requestErrorState';
-import { getRequestErrorMessage } from '@/shared/http/requestError';
 import { Button } from '@/components/ui/button';
 import { Skeleton } from '@/components/ui/skeleton';
 import { useApp } from '@/modules/app/components/appProvider';
@@ -17,6 +16,7 @@ import type {
   ReceivableListStatus,
   ReceivablePage,
 } from '@/modules/receivables/types/receivable.types';
+import { getRequestErrorMessage } from '@/shared/http/requestError';
 
 import { type OverdueFilter, ReceivablesFilters } from './components/receivablesFilters';
 import { ReceivablesSummary } from './components/receivablesSummary';
@@ -176,7 +176,11 @@ function OrganizationReceivablesContent({ organizationId, workOrderId }: Organiz
         />
 
         {error && !data ? (
-          <RequestErrorState message={error} onRetry={() => setRefreshVersion((value) => value + 1)} className="rounded-none border-0 border-b bg-transparent" />
+          <RequestErrorState
+            message={error}
+            onRetry={() => setRefreshVersion((value) => value + 1)}
+            className="rounded-none border-0 border-b bg-transparent"
+          />
         ) : !data ? (
           <ReceivableListSkeleton />
         ) : (

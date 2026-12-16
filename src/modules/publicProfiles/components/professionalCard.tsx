@@ -15,11 +15,18 @@ export function ProfessionalCard({ professional }: ProfessionalCardProps) {
   return (
     <article className="flex h-full min-w-0 flex-col rounded-xl border border-border bg-card p-4 sm:p-5">
       <div className="flex min-w-0 items-start gap-3">
-        <OrganizationLogo name={professional.name} logoUrl={professional.logoUrl} className="size-12 rounded-xl sm:size-14" />
+        <OrganizationLogo
+          name={professional.name}
+          logoUrl={professional.logoUrl}
+          className="size-12 rounded-xl sm:size-14"
+        />
 
         <div className="min-w-0">
           <h3 className="text-lg font-semibold wrap-anywhere">
-            <Link href={`/profissionais/${professional.slug}`} className="rounded-sm hover:text-primary hover:underline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring">
+            <Link
+              href={`/profissionais/${professional.slug}`}
+              className="rounded-sm hover:text-primary hover:underline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring"
+            >
               {professional.name}
             </Link>
           </h3>
@@ -42,7 +49,10 @@ export function ProfessionalCard({ professional }: ProfessionalCardProps) {
       {professional.services.length > 0 && (
         <div className="mt-4 flex flex-wrap gap-2">
           {professional.services.map((service) => (
-            <span key={service.id} className="max-w-full rounded-full bg-secondary px-3 py-1.5 text-xs wrap-anywhere text-secondary-foreground">
+            <span
+              key={service.id}
+              className="max-w-full rounded-full bg-secondary px-3 py-1.5 text-xs wrap-anywhere text-secondary-foreground"
+            >
               {service.name}
             </span>
           ))}

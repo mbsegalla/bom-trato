@@ -42,13 +42,15 @@ test('shows global inventory and historical material results and filters repleni
 
   let unavailable = true;
   api.respond('GET', route, ({ query }) =>
-    unavailable ? { status: 503, json: { success: false } } : success({
-      summary,
-      profitability,
-      items: query.filter === 'UNTRACKED' ? [] : [item],
-      page: 1,
-      hasMore: false,
-    }),
+    unavailable
+      ? { status: 503, json: { success: false } }
+      : success({
+          summary,
+          profitability,
+          items: query.filter === 'UNTRACKED' ? [] : [item],
+          page: 1,
+          hasMore: false,
+        }),
   );
 
   await page.goto('/products-catalog/inventory');

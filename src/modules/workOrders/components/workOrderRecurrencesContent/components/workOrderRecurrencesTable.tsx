@@ -66,12 +66,24 @@ export function WorkOrderRecurrencesTable({
             <caption className="sr-only">Serviços recorrentes</caption>
             <thead>
               <tr className="border-b border-border bg-muted/30 text-xs font-medium text-muted-foreground">
-                <th scope="col" className="px-3 py-3 sm:px-4 text-left">Serviço</th>
-                <th scope="col" className="px-3 py-3 sm:px-4 text-left">Cliente</th>
-                <th scope="col" className="px-3 py-3 sm:px-4 text-center">Frequência</th>
-                <th scope="col" className="px-3 py-3 sm:px-4 text-center">Próxima visita</th>
-                <th scope="col" className="px-3 py-3 sm:px-4 text-center">Status</th>
-                <th scope="col" className="px-3 py-3 sm:px-4 text-right">Ações</th>
+                <th scope="col" className="px-3 py-3 text-left sm:px-4">
+                  Serviço
+                </th>
+                <th scope="col" className="px-3 py-3 text-left sm:px-4">
+                  Cliente
+                </th>
+                <th scope="col" className="px-3 py-3 text-center sm:px-4">
+                  Frequência
+                </th>
+                <th scope="col" className="px-3 py-3 text-center sm:px-4">
+                  Próxima visita
+                </th>
+                <th scope="col" className="px-3 py-3 text-center sm:px-4">
+                  Status
+                </th>
+                <th scope="col" className="px-3 py-3 text-right sm:px-4">
+                  Ações
+                </th>
               </tr>
             </thead>
             <tbody className="divide-y divide-border">
@@ -84,7 +96,7 @@ export function WorkOrderRecurrencesTable({
 
                 return (
                   <tr key={workOrderId} className="transition-colors hover:bg-muted/30">
-                    <td className="px-3 py-3 sm:px-4 align-middle">
+                    <td className="px-3 py-3 align-middle sm:px-4">
                       <Link
                         href={`/work-orders/${workOrderId}`}
                         className="font-medium wrap-break-word hover:text-primary hover:underline focus-visible:rounded-sm focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring"
@@ -101,16 +113,16 @@ export function WorkOrderRecurrencesTable({
                       )}
                     </td>
 
-                    <td className="px-3 py-3 sm:px-4 align-middle text-sm">{item.customerName}</td>
+                    <td className="px-3 py-3 align-middle text-sm sm:px-4">{item.customerName}</td>
 
-                    <td className="px-3 py-3 sm:px-4 text-center align-middle text-sm">
+                    <td className="px-3 py-3 text-center align-middle text-sm sm:px-4">
                       <p>{formatFrequency(recurrence)}</p>
                       <p className="mt-1 text-xs text-muted-foreground">
                         {recurrence.autoGenerateEnabled ? 'Geração automática configurada' : 'Geração manual'}
                       </p>
                     </td>
 
-                    <td className="px-3 py-3 sm:px-4 text-center align-middle text-sm">
+                    <td className="px-3 py-3 text-center align-middle text-sm sm:px-4">
                       <p>{recurrence.nextVisitOn.split('-').reverse().join('/')}</p>
                       {visitLabel && (
                         <p
@@ -124,7 +136,7 @@ export function WorkOrderRecurrencesTable({
                       )}
                     </td>
 
-                    <td className="px-3 py-3 sm:px-4 text-center align-middle">
+                    <td className="px-3 py-3 text-center align-middle sm:px-4">
                       <span
                         className={cn(
                           'inline-flex rounded-full px-3 py-1 text-xs font-medium',
@@ -139,7 +151,7 @@ export function WorkOrderRecurrencesTable({
                       </span>
                     </td>
 
-                    <td className="px-3 py-3 sm:px-4 text-right align-middle">
+                    <td className="px-3 py-3 text-right align-middle sm:px-4">
                       <div className="flex items-center justify-end gap-3">
                         <Link
                           href={`/work-orders/${workOrderId}#recurrence`}

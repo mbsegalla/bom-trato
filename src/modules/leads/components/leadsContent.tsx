@@ -175,10 +175,18 @@ function OrganizationLeadsContent({ organizationId }: { organizationId: string }
                 <caption className="sr-only">Oportunidades</caption>
                 <thead>
                   <tr className="border-b border-border bg-muted/30 text-left text-xs font-medium text-muted-foreground">
-                    <th scope="col" className="px-3 py-3 sm:px-4">Contato</th>
-                    <th scope="col" className="px-3 py-3 sm:px-4">Serviço</th>
-                    <th scope="col" className="px-3 py-3 sm:px-4">Status</th>
-                    <th scope="col" className="px-3 py-3 sm:px-4">Recebida em</th>
+                    <th scope="col" className="px-3 py-3 sm:px-4">
+                      Contato
+                    </th>
+                    <th scope="col" className="px-3 py-3 sm:px-4">
+                      Serviço
+                    </th>
+                    <th scope="col" className="px-3 py-3 sm:px-4">
+                      Status
+                    </th>
+                    <th scope="col" className="px-3 py-3 sm:px-4">
+                      Recebida em
+                    </th>
                     <th scope="col" className="w-14 px-3 py-3 sm:px-4">
                       <span className="sr-only">Abrir</span>
                     </th>
@@ -196,7 +204,7 @@ function OrganizationLeadsContent({ organizationId }: { organizationId: string }
                         <p className="mt-1 text-xs text-muted-foreground">{lead.email ?? lead.phone}</p>
                       </td>
 
-                      <td className="px-3 py-3 sm:px-4 text-sm text-muted-foreground">
+                      <td className="px-3 py-3 text-sm text-muted-foreground sm:px-4">
                         {lead.requestedServiceName ?? 'Não informado'}
                       </td>
 
@@ -211,9 +219,9 @@ function OrganizationLeadsContent({ organizationId }: { organizationId: string }
                         </span>
                       </td>
 
-                      <td className="px-3 py-3 sm:px-4 text-sm text-muted-foreground">{formatDate(lead.createdAt)}</td>
+                      <td className="px-3 py-3 text-sm text-muted-foreground sm:px-4">{formatDate(lead.createdAt)}</td>
 
-                      <td className="px-3 py-3 sm:px-4 text-right">
+                      <td className="px-3 py-3 text-right sm:px-4">
                         <Link
                           href={`/leads/${lead.id}`}
                           aria-label={`Abrir oportunidade de ${lead.name}`}

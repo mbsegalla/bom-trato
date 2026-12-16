@@ -290,8 +290,8 @@ export default function PrivacyPage() {
               <p className="mt-3">
                 Conforme as funcionalidades utilizadas, esses fornecedores podem incluir serviços como Google para
                 autenticação, Stripe para pagamentos de assinatura, Mercado Pago quando a integração de recebimentos for
-                habilitada e Resend para envio de comunicações, além de fornecedores de hospedagem, armazenamento, banco de dados e monitoramento utilizados pela infraestrutura
-                da plataforma.
+                habilitada e Resend para envio de comunicações, além de fornecedores de hospedagem, armazenamento, banco
+                de dados e monitoramento utilizados pela infraestrutura da plataforma.
               </p>
 
               <p className="mt-3">

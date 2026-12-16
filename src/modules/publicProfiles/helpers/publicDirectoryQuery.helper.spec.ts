@@ -11,7 +11,12 @@ import {
 
 describe('public directory query', () => {
   it('normalizes and preserves search and location filters across pagination', () => {
-    const query = parsePublicDirectoryQuery({ search: ' Instalação & reparo ', city: ' Uberlândia ', state: ' mg ', page: '2' });
+    const query = parsePublicDirectoryQuery({
+      search: ' Instalação & reparo ',
+      city: ' Uberlândia ',
+      state: ' mg ',
+      page: '2',
+    });
 
     assert.deepEqual(query, { search: 'Instalação & reparo', city: 'Uberlândia', state: 'MG', page: 2 });
     assert.equal(hasDirectoryFilters(query), true);
@@ -23,7 +28,12 @@ describe('public directory query', () => {
   });
 
   it('respects API filter and page constraints and rejects ambiguous parameter arrays', () => {
-    const query = parsePublicDirectoryQuery({ search: 'a'.repeat(101), city: ['a', 'b'], state: 'invalid', page: '10001' });
+    const query = parsePublicDirectoryQuery({
+      search: 'a'.repeat(101),
+      city: ['a', 'b'],
+      state: 'invalid',
+      page: '10001',
+    });
     assert.equal(query.search.length, 100);
     assert.equal(query.city, '');
     assert.equal(query.state, '');

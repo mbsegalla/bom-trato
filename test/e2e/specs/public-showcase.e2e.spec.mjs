@@ -3,7 +3,10 @@ import { randomUUID } from 'node:crypto';
 import { apiOrigin, apiResponse, appOrigin, expect, test } from '../support/fullStack.fixture.mjs';
 import { createOwner, password, register } from '../support/owner.fixture.mjs';
 
-test('publishes a real showcase, finds it by location and receives a private quote request', async ({ page, playwright }) => {
+test('publishes a real showcase, finds it by location and receives a private quote request', async ({
+  page,
+  playwright,
+}) => {
   const ownerClient = await playwright.request.newContext();
   const anonymous = await playwright.request.newContext();
   const marker = randomUUID();
@@ -53,7 +56,12 @@ test('publishes a real showcase, finds it by location and receives a private quo
       expect(profile.status()).toBe(200);
       const { data } = await profile.json();
 
-      expect(data).toMatchObject({ slug, city: 'Uberlândia', state: 'MG', services: [{ id: service.id, name: serviceName }] });
+      expect(data).toMatchObject({
+        slug,
+        city: 'Uberlândia',
+        state: 'MG',
+        services: [{ id: service.id, name: serviceName }],
+      });
       for (const field of ['organizationId', 'ownerId', 'whatsappPhone', 'addressLine1', 'document', 'email']) {
         expect(data).not.toHaveProperty(field);
       }
@@ -72,7 +80,9 @@ test('publishes a real showcase, finds it by location and receives a private quo
       await expect(state).toHaveValue('MG');
       await search.getByRole('button', { name: 'Buscar', exact: true }).click();
 
-      await expect(page).toHaveURL((url) => url.pathname === '/profissionais' && url.searchParams.get('state') === 'MG');
+      await expect(page).toHaveURL(
+        (url) => url.pathname === '/profissionais' && url.searchParams.get('state') === 'MG',
+      );
       await expect(state).toHaveValue('MG');
 
       const main = page.getByRole('main');
@@ -163,7 +173,9 @@ test('publishes a real showcase, finds it by location and receives a private quo
       });
       expect(unpublished.status()).toBe(200);
       expect((await anonymous.get(apiOrigin + publicPath)).status()).toBe(404);
-      const removed = await anonymous.get(apiOrigin + '/api/public/professionals?search=' + encodeURIComponent(businessName));
+      const removed = await anonymous.get(
+        apiOrigin + '/api/public/professionals?search=' + encodeURIComponent(businessName),
+      );
       expect(removed.status()).toBe(200);
       expect((await removed.json()).data.items).toEqual([]);
     });

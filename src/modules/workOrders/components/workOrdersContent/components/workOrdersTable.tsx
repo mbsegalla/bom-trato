@@ -22,19 +22,31 @@ export function WorkOrdersTable({ data, page, onPageChange }: WorkOrdersTablePro
           <caption className="sr-only">Ordens de serviço</caption>
           <thead>
             <tr className="border-b border-border bg-muted/30 text-xs font-medium text-muted-foreground">
-              <th scope="col" className="px-3 py-3 sm:px-4 text-left">Serviço</th>
-              <th scope="col" className="px-3 py-3 sm:px-4 text-center">Cliente</th>
-              <th scope="col" className="px-3 py-3 sm:px-4 text-center">Responsável</th>
-              <th scope="col" className="px-3 py-3 sm:px-4 text-center">Status</th>
-              <th scope="col" className="px-3 py-3 sm:px-4 text-center">Agendamento</th>
-              <th scope="col" className="px-3 py-3 sm:px-4 text-right">Valor</th>
+              <th scope="col" className="px-3 py-3 text-left sm:px-4">
+                Serviço
+              </th>
+              <th scope="col" className="px-3 py-3 text-center sm:px-4">
+                Cliente
+              </th>
+              <th scope="col" className="px-3 py-3 text-center sm:px-4">
+                Responsável
+              </th>
+              <th scope="col" className="px-3 py-3 text-center sm:px-4">
+                Status
+              </th>
+              <th scope="col" className="px-3 py-3 text-center sm:px-4">
+                Agendamento
+              </th>
+              <th scope="col" className="px-3 py-3 text-right sm:px-4">
+                Valor
+              </th>
             </tr>
           </thead>
 
           <tbody className="divide-y divide-border">
             {data.items.map((workOrder) => (
               <tr key={workOrder.id} className="transition-colors hover:bg-muted/30">
-                <td className="px-3 py-3 sm:px-4 align-middle">
+                <td className="px-3 py-3 align-middle sm:px-4">
                   <Link
                     href={`/work-orders/${workOrder.id}`}
                     className="font-medium wrap-break-word hover:text-primary hover:underline focus-visible:rounded-sm focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring"
@@ -43,21 +55,21 @@ export function WorkOrdersTable({ data, page, onPageChange }: WorkOrdersTablePro
                   </Link>
                 </td>
 
-                <td className="px-3 py-3 sm:px-4 text-center align-middle text-sm">{workOrder.customerName}</td>
+                <td className="px-3 py-3 text-center align-middle text-sm sm:px-4">{workOrder.customerName}</td>
 
-                <td className="px-3 py-3 sm:px-4 text-center align-middle text-sm text-muted-foreground">
+                <td className="px-3 py-3 text-center align-middle text-sm text-muted-foreground sm:px-4">
                   {workOrder.assignedToName ?? 'Sem responsável'}
                 </td>
 
-                <td className="px-3 py-3 sm:px-4 text-center align-middle">
+                <td className="px-3 py-3 text-center align-middle sm:px-4">
                   <WorkOrderStatusBadge status={workOrder.status} />
                 </td>
 
-                <td className="px-3 py-3 sm:px-4 text-center align-middle text-sm text-muted-foreground">
+                <td className="px-3 py-3 text-center align-middle text-sm text-muted-foreground sm:px-4">
                   {formatDateTime(workOrder.scheduledStartAt, 'Ainda não agendado')}
                 </td>
 
-                <td className="px-3 py-3 sm:px-4 text-right align-middle font-medium tabular-nums whitespace-nowrap">
+                <td className="px-3 py-3 text-right align-middle font-medium whitespace-nowrap tabular-nums sm:px-4">
                   {formatBrlCurrency(workOrder.totalInCents)}
                 </td>
               </tr>

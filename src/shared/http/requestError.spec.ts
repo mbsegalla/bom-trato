@@ -45,7 +45,10 @@ describe('request error presentation', () => {
     assert.equal(getRequestErrorMessage(new Error('Failed to fetch')), requestMessages.connection);
     assert.equal(getRequestErrorMessage(new TypeError('Load failed')), requestMessages.connection);
     assert.equal(getRequestErrorMessage(new SyntaxError('Unexpected token in JSON')), requestMessages.unexpected);
-    assert.equal(getRequestErrorMessage(new Error('Seu plano não inclui este recurso.')), 'Seu plano não inclui este recurso.');
+    assert.equal(
+      getRequestErrorMessage(new Error('Seu plano não inclui este recurso.')),
+      'Seu plano não inclui este recurso.',
+    );
     assert.equal(getRequestErrorMessage(null, 'Não foi possível carregar.'), 'Não foi possível carregar.');
     assert.equal(getRequestErrorTitle(requestMessages.unavailable), 'Indisponibilidade temporária');
   });

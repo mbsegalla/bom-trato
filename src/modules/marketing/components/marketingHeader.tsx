@@ -58,7 +58,10 @@ export function MarketingHeader() {
         </div>
 
         <div className="flex shrink-0 items-center gap-2 xl:hidden">
-          <MarketingLink href={marketingTrial.href} className="min-h-11 px-3 py-2 text-xs whitespace-nowrap sm:px-4 sm:text-sm">
+          <MarketingLink
+            href={marketingTrial.href}
+            className="min-h-11 px-3 py-2 text-xs whitespace-nowrap sm:px-4 sm:text-sm"
+          >
             {marketingTrial.shortLabel}
           </MarketingLink>
 

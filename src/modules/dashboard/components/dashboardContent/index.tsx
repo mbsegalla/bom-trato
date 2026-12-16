@@ -82,11 +82,7 @@ export function DashboardContent() {
           {error}
         </p>
 
-        <Button
-          type="button"
-          onClick={retry}
-          className="mt-6 min-h-11 cursor-pointer rounded-xl"
-        >
+        <Button type="button" onClick={retry} className="mt-6 min-h-11 cursor-pointer rounded-xl">
           Tentar novamente
         </Button>
       </div>

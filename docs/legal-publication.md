@@ -9,15 +9,15 @@ Development defaults to preview. Production builds default to live and require
 the following server-side environment variables. CI and browser test builds
 explicitly opt into preview.
 
-| Variable | Purpose |
-| --- | --- |
-| `LEGAL_PUBLICATION_MODE` | `live` for real public deployment; `preview` for isolated review |
-| `LEGAL_ENTITY_TYPE` | `INDIVIDUAL` or `COMPANY` |
-| `LEGAL_PROVIDER_NAME` | Actual legal name |
-| `LEGAL_PROVIDER_DOCUMENT` | Actual CPF or CNPJ, without label |
-| `LEGAL_PROVIDER_ADDRESS` | Actual address authorized for public disclosure |
-| `LEGAL_SUPPORT_EMAIL` | Active support email |
-| `LEGAL_PRIVACY_EMAIL` | Active privacy contact email |
+| Variable                  | Purpose                                                          |
+| ------------------------- | ---------------------------------------------------------------- |
+| `LEGAL_PUBLICATION_MODE`  | `live` for real public deployment; `preview` for isolated review |
+| `LEGAL_ENTITY_TYPE`       | `INDIVIDUAL` or `COMPANY`                                        |
+| `LEGAL_PROVIDER_NAME`     | Actual legal name                                                |
+| `LEGAL_PROVIDER_DOCUMENT` | Actual CPF or CNPJ, without label                                |
+| `LEGAL_PROVIDER_ADDRESS`  | Actual address authorized for public disclosure                  |
+| `LEGAL_SUPPORT_EMAIL`     | Active support email                                             |
+| `LEGAL_PRIVACY_EMAIL`     | Active privacy contact email                                     |
 
 These values are deliberately not prefixed with `NEXT_PUBLIC_`. However, live
 publication displays the legal identity and contacts in public HTML; the

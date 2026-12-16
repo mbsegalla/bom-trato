@@ -35,9 +35,12 @@ export function ResponsiveTable({ label, children, refreshing = false }: Respons
   }, []);
 
   return (
-    <div className="w-full min-w-0 max-w-full">
+    <div className="w-full max-w-full min-w-0">
       {overflowing && (
-        <p id={hintId} className="flex items-center gap-2 border-b border-border px-3 py-2 text-xs text-muted-foreground">
+        <p
+          id={hintId}
+          className="flex items-center gap-2 border-b border-border px-3 py-2 text-xs text-muted-foreground"
+        >
           <ArrowLeftRight aria-hidden="true" className="size-3.5 shrink-0" />
           Deslize a tabela ou use as setas do teclado para ver mais colunas.
         </p>
@@ -51,7 +54,7 @@ export function ResponsiveTable({ label, children, refreshing = false }: Respons
         aria-busy={refreshing || undefined}
         tabIndex={overflowing ? 0 : undefined}
         className={cn(
-          'relative w-full min-w-0 max-w-full overflow-x-auto overscroll-x-contain focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-ring',
+          'relative w-full max-w-full min-w-0 overflow-x-auto overscroll-x-contain focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-ring',
           refreshing && 'opacity-60 motion-safe:transition-opacity',
         )}
       >

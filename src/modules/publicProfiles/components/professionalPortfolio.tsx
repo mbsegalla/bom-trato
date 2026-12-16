@@ -24,10 +24,16 @@ export function ProfessionalPortfolio({ slug, photos }: ProfessionalPortfolioPro
   }
 
   return (
-    <section id="trabalhos" aria-labelledby="professional-portfolio" className="scroll-mt-28 border-t border-border py-8">
+    <section
+      id="trabalhos"
+      aria-labelledby="professional-portfolio"
+      className="scroll-mt-28 border-t border-border py-8"
+    >
       <div className="flex items-center gap-3">
         <Camera aria-hidden="true" className="size-5 text-primary" />
-        <h2 id="professional-portfolio" className="font-heading text-xl font-semibold">Trabalhos realizados</h2>
+        <h2 id="professional-portfolio" className="font-heading text-xl font-semibold">
+          Trabalhos realizados
+        </h2>
       </div>
 
       <p className="mt-3 text-sm leading-relaxed text-muted-foreground">

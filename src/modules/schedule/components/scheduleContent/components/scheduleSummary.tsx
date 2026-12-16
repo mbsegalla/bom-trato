@@ -23,9 +23,7 @@ export function ScheduleSummary({ data }: { data: ScheduleData }) {
           <div key={metric.label} className="min-w-0 bg-card p-4 sm:p-5">
             <dt className="text-sm text-muted-foreground">{metric.label}</dt>
 
-            <dd className={`mt-2 text-xl font-semibold tabular-nums sm:text-2xl ${metric.color}`}>
-              {metric.value}
-            </dd>
+            <dd className={`mt-2 text-xl font-semibold tabular-nums sm:text-2xl ${metric.color}`}>{metric.value}</dd>
           </div>
         ))}
       </dl>

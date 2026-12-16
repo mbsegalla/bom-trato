@@ -10,7 +10,10 @@ interface UpcomingScheduleCardProps {
 
 export function UpcomingScheduleCard({ items }: UpcomingScheduleCardProps) {
   return (
-    <section aria-labelledby="dashboard-schedule-title" className="min-w-0 rounded-xl border border-border bg-card p-4 sm:p-6">
+    <section
+      aria-labelledby="dashboard-schedule-title"
+      className="min-w-0 rounded-xl border border-border bg-card p-4 sm:p-6"
+    >
       <div className="flex flex-wrap items-center justify-between gap-2 border-b border-border pb-4">
         <div className="flex items-center gap-3">
           <CalendarDays aria-hidden="true" className="size-5 shrink-0 text-primary" />
@@ -19,7 +22,10 @@ export function UpcomingScheduleCard({ items }: UpcomingScheduleCardProps) {
           </h2>
         </div>
 
-        <Link href="/schedule" className="inline-flex min-h-11 shrink-0 items-center gap-1 text-sm font-medium text-primary hover:underline">
+        <Link
+          href="/schedule"
+          className="inline-flex min-h-11 shrink-0 items-center gap-1 text-sm font-medium text-primary hover:underline"
+        >
           Ver todos
           <ArrowRight aria-hidden="true" className="size-4" />
         </Link>

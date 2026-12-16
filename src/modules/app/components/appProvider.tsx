@@ -281,7 +281,13 @@ export function AppProvider({ children }: AppProviderProps) {
   if (error) {
     return (
       <div className="flex min-h-dvh items-center justify-center bg-background px-6">
-        <RequestErrorState message={error} onRetry={() => window.location.reload()} title="Não conseguimos carregar sua conta" headingLevel="h1" className="w-full max-w-md" />
+        <RequestErrorState
+          message={error}
+          onRetry={() => window.location.reload()}
+          title="Não conseguimos carregar sua conta"
+          headingLevel="h1"
+          className="w-full max-w-md"
+        />
       </div>
     );
   }

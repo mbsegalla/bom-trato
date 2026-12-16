@@ -6,8 +6,8 @@ import { useRouter } from 'next/navigation';
 import { useEffect, useState } from 'react';
 import { toast } from 'sonner';
 
-import { DetailContentSkeleton } from '@/components/skeletons/dataLoadingSkeletons';
 import { RequestErrorState } from '@/components/requestErrorState';
+import { DetailContentSkeleton } from '@/components/skeletons/dataLoadingSkeletons';
 import { ConfirmationDialog } from '@/components/ui/confirmationDialog';
 import { useApp } from '@/modules/app/components/appProvider';
 import { SessionError } from '@/modules/auth/services/session.service';
@@ -218,7 +218,11 @@ function OrganizationWorkOrderDetails({
           Voltar para ordens de serviço
         </Link>
 
-        <RequestErrorState message={loadError} onRetry={() => setRefreshVersion((value) => value + 1)} className="mt-6" />
+        <RequestErrorState
+          message={loadError}
+          onRetry={() => setRefreshVersion((value) => value + 1)}
+          className="mt-6"
+        />
       </div>
     );
   }

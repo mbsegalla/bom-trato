@@ -109,8 +109,11 @@ export function PublicLeadRequest({ slug, professionalName, services }: PublicLe
       onClose={() => setOpen(false)}
     >
       {submitted ? (
-        <div role="status" className="flex min-h-0 flex-1 items-center justify-center overflow-y-auto p-5 text-center sm:p-8">
-          <div className="min-w-0 max-w-sm">
+        <div
+          role="status"
+          className="flex min-h-0 flex-1 items-center justify-center overflow-y-auto p-5 text-center sm:p-8"
+        >
+          <div className="max-w-sm min-w-0">
             <span className="mx-auto flex size-14 items-center justify-center rounded-full bg-success-surface text-success">
               <CheckCircle2 aria-hidden="true" className="size-7" />
             </span>
@@ -138,7 +141,14 @@ export function PublicLeadRequest({ slug, professionalName, services }: PublicLe
               <div className="grid gap-5 sm:grid-cols-2">
                 <div className="space-y-2">
                   <Label htmlFor="lead-email">E-mail</Label>
-                  <Input id="lead-email" name="email" type="email" autoComplete="email" maxLength={254} className="h-12 rounded-xl" />
+                  <Input
+                    id="lead-email"
+                    name="email"
+                    type="email"
+                    autoComplete="email"
+                    maxLength={254}
+                    className="h-12 rounded-xl"
+                  />
                 </div>
 
                 <div className="space-y-2">
@@ -215,7 +225,13 @@ export function PublicLeadRequest({ slug, professionalName, services }: PublicLe
             </FormPanelBody>
 
             <FormPanelFooter>
-              <Button type="button" variant="outline" disabled={submitting} onClick={() => setOpen(false)} className="cursor-pointer">
+              <Button
+                type="button"
+                variant="outline"
+                disabled={submitting}
+                onClick={() => setOpen(false)}
+                className="cursor-pointer"
+              >
                 Cancelar
               </Button>
 

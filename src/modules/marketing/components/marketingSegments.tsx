@@ -5,13 +5,20 @@ import { marketingSegmentHref, marketingSegments } from '../data/marketingSegmen
 
 export function MarketingSegments() {
   return (
-    <section id="solucoes" aria-labelledby="marketing-segments-title" className="scroll-mt-24 px-6 py-12 sm:py-16 lg:px-10">
+    <section
+      id="solucoes"
+      aria-labelledby="marketing-segments-title"
+      className="scroll-mt-24 px-6 py-12 sm:py-16 lg:px-10"
+    >
       <div className="mx-auto max-w-7xl">
         <div className="flex flex-col gap-4 sm:flex-row sm:items-end sm:justify-between">
           <div className="max-w-2xl">
             <p className="text-xs font-semibold tracking-widest text-primary uppercase">Para o seu tipo de negócio</p>
 
-            <h2 id="marketing-segments-title" className="mt-3 font-heading text-3xl font-semibold tracking-tight sm:text-4xl">
+            <h2
+              id="marketing-segments-title"
+              className="mt-3 font-heading text-3xl font-semibold tracking-tight sm:text-4xl"
+            >
               Conheça o Bom Trato na sua rotina.
             </h2>
 

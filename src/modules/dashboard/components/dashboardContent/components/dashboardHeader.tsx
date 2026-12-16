@@ -6,7 +6,9 @@ export function DashboardHeader({ showCreate }: { showCreate: boolean }) {
     <div className="flex flex-col gap-6 sm:flex-row sm:items-start sm:justify-between">
       <div>
         <h1 className="font-heading text-2xl font-semibold tracking-tight sm:text-3xl">Seu dia, mais organizado.</h1>
-        <p className="mt-2 text-muted-foreground">Acompanhe seus recebimentos, serviços e prioridades em um só lugar.</p>
+        <p className="mt-2 text-muted-foreground">
+          Acompanhe seus recebimentos, serviços e prioridades em um só lugar.
+        </p>
       </div>
 
       {showCreate && (

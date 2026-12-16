@@ -22,11 +22,19 @@ export function CustomersTable({ data, page, onPreviousPage, onNextPage }: Custo
           <caption className="sr-only">Clientes</caption>
           <thead>
             <tr className="border-b border-border bg-muted/30 text-xs font-medium text-muted-foreground">
-              <th scope="col" className="px-3 py-3 sm:px-4 text-left">Cliente</th>
-              <th scope="col" className="px-3 py-3 sm:px-4 text-center">Contato</th>
-              <th scope="col" className="px-3 py-3 sm:px-4 text-center">Status</th>
-              <th scope="col" className="px-3 py-3 sm:px-4 text-center">Criado em</th>
-              <th scope="col" className="w-14 px-3 py-3 sm:px-4 text-center">
+              <th scope="col" className="px-3 py-3 text-left sm:px-4">
+                Cliente
+              </th>
+              <th scope="col" className="px-3 py-3 text-center sm:px-4">
+                Contato
+              </th>
+              <th scope="col" className="px-3 py-3 text-center sm:px-4">
+                Status
+              </th>
+              <th scope="col" className="px-3 py-3 text-center sm:px-4">
+                Criado em
+              </th>
+              <th scope="col" className="w-14 px-3 py-3 text-center sm:px-4">
                 <span className="sr-only">Abrir</span>
               </th>
             </tr>
@@ -35,13 +43,16 @@ export function CustomersTable({ data, page, onPreviousPage, onNextPage }: Custo
           <tbody className="divide-y divide-border">
             {data.items.map((customer) => (
               <tr key={customer.id} className="transition-colors hover:bg-muted/30">
-                <td className="px-3 py-3 sm:px-4 align-middle">
-                  <Link href={`/customers/${customer.id}`} className="font-medium wrap-break-word hover:text-primary hover:underline focus-visible:rounded-sm focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring">
+                <td className="px-3 py-3 align-middle sm:px-4">
+                  <Link
+                    href={`/customers/${customer.id}`}
+                    className="font-medium wrap-break-word hover:text-primary hover:underline focus-visible:rounded-sm focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring"
+                  >
                     {customer.name}
                   </Link>
                 </td>
 
-                <td className="px-3 py-3 sm:px-4 text-center align-middle">
+                <td className="px-3 py-3 text-center align-middle sm:px-4">
                   <div className="inline-block space-y-1 text-left text-sm">
                     {customer.email && (
                       <div className="flex items-center gap-2 text-muted-foreground">
@@ -61,7 +72,7 @@ export function CustomersTable({ data, page, onPreviousPage, onNextPage }: Custo
                   </div>
                 </td>
 
-                <td className="px-3 py-3 sm:px-4 text-center align-middle">
+                <td className="px-3 py-3 text-center align-middle sm:px-4">
                   {customer.archivedAt ? (
                     <span className="inline-flex rounded-full bg-muted px-3 py-1 text-xs font-medium text-muted-foreground">
                       Arquivado
@@ -73,11 +84,11 @@ export function CustomersTable({ data, page, onPreviousPage, onNextPage }: Custo
                   )}
                 </td>
 
-                <td className="px-3 py-3 sm:px-4 text-center align-middle text-sm text-muted-foreground">
+                <td className="px-3 py-3 text-center align-middle text-sm text-muted-foreground sm:px-4">
                   {formatDate(customer.createdAt)}
                 </td>
 
-                <td className="px-3 py-3 sm:px-4 text-center align-middle">
+                <td className="px-3 py-3 text-center align-middle sm:px-4">
                   <Link
                     href={`/customers/${customer.id}`}
                     aria-label={`Abrir ${customer.name}`}

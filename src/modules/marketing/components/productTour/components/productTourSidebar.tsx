@@ -22,7 +22,7 @@ export function ProductTourSidebar({ activeId, onSelect }: ProductTourSidebarPro
                 aria-controls="product-tour-panel"
                 onClick={() => onSelect(id)}
                 className={cn(
-                  'grid min-h-10 w-full cursor-pointer grid-cols-[1rem_minmax(0,1fr)] items-center gap-2 rounded-lg px-2.5 py-2 text-left text-xs motion-safe:transition-colors focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-ring',
+                  'grid min-h-10 w-full cursor-pointer grid-cols-[1rem_minmax(0,1fr)] items-center gap-2 rounded-lg px-2.5 py-2 text-left text-xs focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-ring motion-safe:transition-colors',
                   active
                     ? 'bg-secondary font-medium text-secondary-foreground'
                     : 'text-muted-foreground hover:bg-muted hover:text-foreground',

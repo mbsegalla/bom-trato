@@ -49,7 +49,13 @@ test('validates the outstanding balance, records a partial payment and reverses 
   await expect(main.getByText('Nenhum pagamento registrado.', { exact: true })).toBeVisible();
   await main.getByRole('button', { name: 'Registrar pagamento', exact: true }).click();
 
-  const form = main.locator('form').filter({ has: page.locator('#payment-amount') });
+  const dialog = main.getByRole('dialog', { name: 'Registrar pagamento', exact: true });
+
+  await expect(dialog).toBeVisible();
+  await expect(dialog.getByRole('button', { name: 'Fechar', exact: true })).toBeVisible();
+  await expect(dialog.getByRole('button', { name: 'Cancelar', exact: true })).toBeVisible();
+
+  const form = dialog.locator('form');
   const submit = form.getByRole('button', { name: 'Registrar pagamento', exact: true });
 
   await form.getByLabel('Valor recebido *', { exact: true }).fill('999,99');
@@ -63,7 +69,7 @@ test('validates the outstanding balance, records a partial payment and reverses 
   await form.getByLabel('Observações', { exact: true }).fill('  Fixture receipt  ');
   await submit.click();
 
-  await expect(form).toBeHidden();
+  await expect(dialog).toHaveCount(0);
   await expect(main.getByText('Parcialmente pago', { exact: true })).toBeVisible();
   await expect(main.getByText(/R\$\s*95,50/)).toBeVisible();
   await expect(main.getByText('Fixture receipt', { exact: true })).toBeVisible();

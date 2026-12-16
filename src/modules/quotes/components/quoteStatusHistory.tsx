@@ -10,14 +10,14 @@ import { formatDateTime } from '@/shared/formatters/date.formatter';
 
 import { getQuoteStatusLabel } from '../constants/quote.constants';
 import { getQuoteStatusHistory } from '../services/quote.service';
-import type { QuoteStatusHistory as QuoteStatusHistoryItem } from '../types/quote.types';
-
+import type { Quote, QuoteStatusHistory as QuoteStatusHistoryItem } from '../types/quote.types';
 import { QuoteRevisionDetails } from './quoteRevisionDetails';
 
 interface QuoteStatusHistoryProps {
   organizationId: string;
   quoteId: string;
   quoteVersion: number;
+  previousRequest: Quote['changeRequest'];
 }
 
 interface HistoryState {
@@ -25,7 +25,12 @@ interface HistoryState {
   data: QuoteStatusHistoryItem[];
 }
 
-export function QuoteStatusHistory({ organizationId, quoteId, quoteVersion }: QuoteStatusHistoryProps) {
+export function QuoteStatusHistory({
+  organizationId,
+  quoteId,
+  quoteVersion,
+  previousRequest,
+}: QuoteStatusHistoryProps) {
   const router = useRouter();
 
   const [state, setState] = useState<HistoryState | null>(null);
@@ -68,6 +73,8 @@ export function QuoteStatusHistory({ organizationId, quoteId, quoteVersion }: Qu
   }, [organizationId, quoteId, quoteVersion, requestKey, router]);
 
   const history = state?.requestKey === requestKey ? state.data : null;
+  const requestInHistory =
+    previousRequest && history?.some((entry) => entry.previousProposal?.version === previousRequest.quoteVersion);
 
   return (
     <section>
@@ -82,6 +89,14 @@ export function QuoteStatusHistory({ organizationId, quoteId, quoteVersion }: Qu
         <HistoryRowsSkeleton label="Carregando histórico do orçamento" />
       ) : (
         <div className="mt-5 space-y-5">
+          {previousRequest && !requestInHistory && (
+            <div className="rounded-xl border border-border p-4 text-sm">
+              <p className="font-medium">Solicitação de alteração da versão {previousRequest.quoteVersion}</p>
+              <p className="mt-1 text-xs text-muted-foreground">{formatDateTime(previousRequest.requestedAt)}</p>
+              <p className="mt-2 wrap-break-word whitespace-pre-wrap">{previousRequest.message}</p>
+            </div>
+          )}
+
           {history.map((entry) => (
             <div key={entry.id} className="relative pl-5">
               <span className="absolute top-1.5 left-0 size-2 rounded-full bg-primary" />

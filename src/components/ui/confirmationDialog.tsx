@@ -35,7 +35,7 @@ export function ConfirmationDialog({
         aria-labelledby={titleId}
         aria-describedby={descriptionId}
         aria-busy={loading || undefined}
-        className="relative max-h-[calc(100dvh-2rem)] w-full min-w-0 max-w-md overflow-y-auto overscroll-y-contain rounded-2xl border border-border bg-background p-4 shadow-xl sm:p-6"
+        className="relative max-h-[calc(100dvh-2rem)] w-full max-w-md min-w-0 overflow-y-auto overscroll-y-contain rounded-2xl border border-border bg-background p-4 shadow-xl sm:p-6"
       >
         <div className="flex items-start justify-between gap-3">
           <div className="min-w-0">
@@ -62,7 +62,13 @@ export function ConfirmationDialog({
         </div>
 
         <div className="mt-6 flex flex-col-reverse gap-2 sm:flex-row sm:flex-wrap sm:justify-end">
-          <Button type="button" variant="outline" disabled={loading} onClick={onCancel} className="min-h-11 cursor-pointer whitespace-normal">
+          <Button
+            type="button"
+            variant="outline"
+            disabled={loading}
+            onClick={onCancel}
+            className="min-h-11 cursor-pointer whitespace-normal"
+          >
             Cancelar
           </Button>
 

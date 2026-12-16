@@ -4,10 +4,10 @@ import { useRouter } from 'next/navigation';
 import { useEffect, useState } from 'react';
 
 import { RequestErrorState } from '@/components/requestErrorState';
-import { getRequestErrorMessage } from '@/shared/http/requestError';
 import { ConfirmationDialog } from '@/components/ui/confirmationDialog';
 import { listSessions, logoutAll, revokeSession, SessionError } from '@/modules/auth/services/session.service';
 import type { AuthSession } from '@/modules/auth/types/auth.types';
+import { getRequestErrorMessage } from '@/shared/http/requestError';
 
 import { SecuritySettingsSkeleton } from '../securitySettingsSkeleton';
 import { GoogleAccountCard } from './components/googleAccountCard';
@@ -126,9 +126,7 @@ export function SecuritySettings() {
   }
 
   if (!sessions && error) {
-    return (
-      <RequestErrorState message={error} onRetry={() => setRefreshVersion((value) => value + 1)} />
-    );
+    return <RequestErrorState message={error} onRetry={() => setRefreshVersion((value) => value + 1)} />;
   }
   if (!sessions) return null;
 

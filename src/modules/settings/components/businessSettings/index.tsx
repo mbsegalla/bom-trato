@@ -5,9 +5,9 @@ import type { ComponentProps } from 'react';
 import { useEffect, useRef, useState } from 'react';
 
 import { RequestErrorState } from '@/components/requestErrorState';
-import { getRequestErrorMessage } from '@/shared/http/requestError';
 import { useApp } from '@/modules/app/components/appProvider';
 import { SessionError } from '@/modules/auth/services/session.service';
+import { getRequestErrorMessage } from '@/shared/http/requestError';
 
 import { businessProfileFormSchema } from '../../schemas/business.schema';
 import { getBusinessProfile, updateBusinessProfile } from '../../services/business.service';
@@ -156,9 +156,7 @@ function OrganizationBusinessSettings({
   if (!profile && !error) return <BusinessSettingsSkeleton />;
 
   if (!profile && error) {
-    return (
-      <RequestErrorState message={error} onRetry={() => setRefreshVersion((value) => value + 1)} />
-    );
+    return <RequestErrorState message={error} onRetry={() => setRefreshVersion((value) => value + 1)} />;
   }
 
   if (!profile) return null;

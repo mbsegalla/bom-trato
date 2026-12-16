@@ -23,13 +23,25 @@ export function CatalogProductsTable({ data, page, onPreviousPage, onNextPage }:
           <caption className="sr-only">Produtos</caption>
           <thead>
             <tr className="border-b border-border bg-muted/30 text-xs font-medium text-muted-foreground">
-              <th scope="col" className="px-3 py-3 sm:px-4 text-left">Produto</th>
-              <th scope="col" className="px-3 py-3 sm:px-4 text-center">Unidade</th>
-              <th scope="col" className="px-3 py-3 sm:px-4 text-right">Custo</th>
-              <th scope="col" className="px-3 py-3 sm:px-4 text-right">Venda</th>
-              <th scope="col" className="px-3 py-3 sm:px-4 text-right">Margem bruta</th>
-              <th scope="col" className="px-3 py-3 sm:px-4 text-center">Status</th>
-              <th scope="col" className="w-14 px-3 py-3 sm:px-4 text-center">
+              <th scope="col" className="px-3 py-3 text-left sm:px-4">
+                Produto
+              </th>
+              <th scope="col" className="px-3 py-3 text-center sm:px-4">
+                Unidade
+              </th>
+              <th scope="col" className="px-3 py-3 text-right sm:px-4">
+                Custo
+              </th>
+              <th scope="col" className="px-3 py-3 text-right sm:px-4">
+                Venda
+              </th>
+              <th scope="col" className="px-3 py-3 text-right sm:px-4">
+                Margem bruta
+              </th>
+              <th scope="col" className="px-3 py-3 text-center sm:px-4">
+                Status
+              </th>
+              <th scope="col" className="w-14 px-3 py-3 text-center sm:px-4">
                 <span className="sr-only">Abrir</span>
               </th>
             </tr>
@@ -46,10 +58,14 @@ export function CatalogProductsTable({ data, page, onPreviousPage, onNextPage }:
                   </Link>
                   {product.sku && <p className="mt-1 text-xs text-muted-foreground">SKU: {product.sku}</p>}
                 </td>
-                <td className="px-3 py-3 sm:px-4 text-center text-sm">{getProductUnitLabel(product.unit)}</td>
-                <td className="px-3 py-3 sm:px-4 text-right text-sm tabular-nums whitespace-nowrap">{formatBrlCurrency(product.costAmountInCents)}</td>
-                <td className="px-3 py-3 sm:px-4 text-right font-medium tabular-nums whitespace-nowrap">{formatBrlCurrency(product.amountInCents)}</td>
-                <td className="px-3 py-3 sm:px-4 text-right text-sm tabular-nums whitespace-nowrap">
+                <td className="px-3 py-3 text-center text-sm sm:px-4">{getProductUnitLabel(product.unit)}</td>
+                <td className="px-3 py-3 text-right text-sm whitespace-nowrap tabular-nums sm:px-4">
+                  {formatBrlCurrency(product.costAmountInCents)}
+                </td>
+                <td className="px-3 py-3 text-right font-medium whitespace-nowrap tabular-nums sm:px-4">
+                  {formatBrlCurrency(product.amountInCents)}
+                </td>
+                <td className="px-3 py-3 text-right text-sm whitespace-nowrap tabular-nums sm:px-4">
                   {formatProductMargin(product.amountInCents, product.costAmountInCents)}
                 </td>
                 <td className="px-3 py-3 text-center sm:px-4">
@@ -63,7 +79,7 @@ export function CatalogProductsTable({ data, page, onPreviousPage, onNextPage }:
                     </span>
                   )}
                 </td>
-                <td className="px-3 py-3 sm:px-4 text-center">
+                <td className="px-3 py-3 text-center sm:px-4">
                   <Link
                     href={`/products-catalog/${product.id}`}
                     aria-label={`Abrir ${product.name}`}

@@ -75,7 +75,10 @@ export function ActionCenterCard({ data }: { data: DashboardData }) {
   const actions = buildActions(data);
 
   return (
-    <section aria-labelledby="dashboard-actions-title" className="min-w-0 rounded-xl border border-border bg-card p-4 sm:p-6">
+    <section
+      aria-labelledby="dashboard-actions-title"
+      className="min-w-0 rounded-xl border border-border bg-card p-4 sm:p-6"
+    >
       <div className="border-b border-border pb-4">
         <div className="flex flex-wrap items-center gap-2">
           <h2 id="dashboard-actions-title" className="font-heading text-lg font-semibold">

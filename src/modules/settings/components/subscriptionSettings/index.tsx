@@ -4,10 +4,10 @@ import { useRouter } from 'next/navigation';
 import { useEffect, useState } from 'react';
 
 import { RequestErrorState } from '@/components/requestErrorState';
-import { getRequestErrorMessage } from '@/shared/http/requestError';
 import { ConfirmationDialog } from '@/components/ui/confirmationDialog';
 import { useApp } from '@/modules/app/components/appProvider';
 import { SessionError } from '@/modules/auth/services/session.service';
+import { getRequestErrorMessage } from '@/shared/http/requestError';
 
 import {
   cancelBillingSubscription,
@@ -163,9 +163,7 @@ function OrganizationSubscriptionSettings({ organizationId, owner }: { organizat
   }
 
   if (!data && error) {
-    return (
-      <RequestErrorState message={error} onRetry={refresh} />
-    );
+    return <RequestErrorState message={error} onRetry={refresh} />;
   }
 
   if (!data) return null;

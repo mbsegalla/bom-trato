@@ -44,7 +44,9 @@ function response(url: string, init?: RequestInit, live = false): Response {
   if (path.startsWith('/api/health/')) {
     body = envelope({ status: 'ok' });
   } else if (path === '/api/plans') {
-    body = envelope([{ code: 'fixture', prices: [{ currency: 'brl', amountInCents: 4900, interval: 'MONTH', intervalCount: 1 }] }]);
+    body = envelope([
+      { code: 'fixture', prices: [{ currency: 'brl', amountInCents: 4900, interval: 'MONTH', intervalCount: 1 }] },
+    ]);
   } else if (path === '/api/legal/current') {
     body = envelope({
       terms: { version: '1.0', effectiveAt: '2026-10-10T00:00:00.000Z', path: '/termos' },
@@ -56,7 +58,10 @@ function response(url: string, init?: RequestInit, live = false): Response {
     body = 'User-agent: *\nAllow: /\nDisallow: /dashboard\nDisallow: /api/\n';
     if (live) body += 'Sitemap: ' + frontend + '/sitemap.xml\n';
   } else if (path === '/sitemap.xml') {
-    body = '<urlset>' + (live ? publicPaths.map((entry) => '<url><loc>' + frontend + entry + '</loc></url>').join('') : '') + '</urlset>';
+    body =
+      '<urlset>' +
+      (live ? publicPaths.map((entry) => '<url><loc>' + frontend + entry + '</loc></url>').join('') : '') +
+      '</urlset>';
   } else if (publicPaths.includes(path)) {
     const robots = live ? (parsed.search ? 'noindex, follow' : 'index, follow') : 'noindex, nofollow';
     body = '<meta name="robots" content="' + robots + '"><link rel="canonical" href="' + frontend + path + '">';
@@ -108,7 +113,10 @@ describe('read-only release smoke checks', () => {
       const results = await runReleaseSmoke(frontend, api, transport, mode);
 
       assert.equal(results.length, 20);
-      assert.deepEqual(results.filter((result) => !result.ok), []);
+      assert.deepEqual(
+        results.filter((result) => !result.ok),
+        [],
+      );
       assert.equal(calls.length, 20);
     });
   }
@@ -165,7 +173,10 @@ describe('read-only release smoke checks', () => {
       if (url === frontend + '/solucoes') {
         body = '<link rel="canonical" href="https://private-fixture.invalid/solucoes">';
       } else if (url.endsWith('/sitemap.xml')) {
-        body = (await original.text()).replace('</urlset>', '<url><loc>' + frontend + '/dashboard</loc></url></urlset>');
+        body = (await original.text()).replace(
+          '</urlset>',
+          '<url><loc>' + frontend + '/dashboard</loc></url></urlset>',
+        );
       } else if (url.endsWith('/api/plans')) {
         body = envelope([]);
       } else if (url.endsWith('/api/legal/current')) {

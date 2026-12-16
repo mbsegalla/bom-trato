@@ -18,7 +18,9 @@ export function QuoteRevisionDetails({ proposal }: { proposal: PreviousProposal 
       <div className="space-y-3 border-t border-border py-4 wrap-break-word">
         <p className="font-semibold">{proposal.title}</p>
         <div>
-          <p className="text-xs text-muted-foreground">Alteração solicitada em {formatDateTime(proposal.requestedAt)}</p>
+          <p className="text-xs text-muted-foreground">
+            Alteração solicitada em {formatDateTime(proposal.requestedAt)}
+          </p>
           <p className="mt-1 whitespace-pre-wrap">{proposal.message}</p>
         </div>
 

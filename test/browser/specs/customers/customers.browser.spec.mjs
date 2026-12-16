@@ -239,9 +239,7 @@ test('keeps wide customer tables contained and exposes the search and scroll aff
   }
 
   await expect
-    .poll(() =>
-      page.evaluate(() => document.documentElement.scrollWidth - document.documentElement.clientWidth),
-    )
+    .poll(() => page.evaluate(() => document.documentElement.scrollWidth - document.documentElement.clientWidth))
     .toBeLessThanOrEqual(1);
 
   await region.evaluate((element) => {
@@ -249,8 +247,6 @@ test('keeps wide customer tables contained and exposes the search and scroll aff
   });
 
   await expect
-    .poll(() =>
-      page.evaluate(() => document.documentElement.scrollWidth - document.documentElement.clientWidth),
-    )
+    .poll(() => page.evaluate(() => document.documentElement.scrollWidth - document.documentElement.clientWidth))
     .toBeLessThanOrEqual(1);
 });

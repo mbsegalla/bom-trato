@@ -5,9 +5,9 @@ import { useRouter } from 'next/navigation';
 import { useEffect, useState } from 'react';
 
 import { RequestErrorState } from '@/components/requestErrorState';
-import { getRequestErrorMessage } from '@/shared/http/requestError';
 import { useApp } from '@/modules/app/components/appProvider';
 import { SessionError } from '@/modules/auth/services/session.service';
+import { getRequestErrorMessage } from '@/shared/http/requestError';
 
 import { getReceivingSettings } from '../../services/receivingSettings.service';
 import type { ReceivingSettingsView } from '../../types/receivingSettings.types';
@@ -115,9 +115,7 @@ function OrganizationReceivingSettings({
   }
 
   if (current.kind === 'error') {
-    return (
-      <RequestErrorState message={current.message} onRetry={reload} />
-    );
+    return <RequestErrorState message={current.message} onRetry={reload} />;
   }
 
   return (

@@ -6,8 +6,8 @@ import type { ComponentProps } from 'react';
 import { useEffect, useRef, useState } from 'react';
 import { toast } from 'sonner';
 
-import { InlineOptionsSkeleton } from '@/components/skeletons/dataLoadingSkeletons';
 import { FormPanel, FormPanelBody, FormPanelFooter } from '@/components/formPanel';
+import { InlineOptionsSkeleton } from '@/components/skeletons/dataLoadingSkeletons';
 import { Button } from '@/components/ui/button';
 import { DateTimePicker } from '@/components/ui/datePicker';
 import { Input } from '@/components/ui/input';
@@ -324,12 +324,7 @@ export function QuoteExpressCreatePanel({
                         />
                       </div>
 
-                      <Button
-                        type="button"
-                        variant="outline"
-                        onClick={handleCustomerSearch}
-                        className="cursor-pointer"
-                      >
+                      <Button type="button" variant="outline" onClick={handleCustomerSearch} className="cursor-pointer">
                         Buscar
                       </Button>
                     </div>
@@ -651,13 +646,7 @@ export function QuoteExpressCreatePanel({
           </FormPanelBody>
 
           <FormPanelFooter spread>
-            <Button
-              type="button"
-              variant="ghost"
-              disabled={submitting}
-              onClick={onStandard}
-              className="cursor-pointer"
-            >
+            <Button type="button" variant="ghost" disabled={submitting} onClick={onStandard} className="cursor-pointer">
               <FileText aria-hidden="true" className="size-4" />
               Modo detalhado
             </Button>

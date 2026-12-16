@@ -7,8 +7,8 @@ import type { ComponentProps } from 'react';
 import { useEffect, useRef, useState } from 'react';
 import { toast } from 'sonner';
 
-import { InlineOptionsSkeleton } from '@/components/skeletons/dataLoadingSkeletons';
 import { FormPanel, FormPanelBody, FormPanelFooter } from '@/components/formPanel';
+import { InlineOptionsSkeleton } from '@/components/skeletons/dataLoadingSkeletons';
 import { Button } from '@/components/ui/button';
 import { DateTimePicker } from '@/components/ui/datePicker';
 import { Input } from '@/components/ui/input';
@@ -172,7 +172,6 @@ export function QuoteCreatePanel({ organizationId, onClose, onCreated }: QuoteCr
       submitting={submitting}
       onClose={onClose}
     >
-
       <form onSubmit={handleSubmit} className="flex min-h-0 min-w-0 flex-1 flex-col">
         <fieldset disabled={submitting} className="flex min-h-0 min-w-0 flex-1 flex-col">
           <FormPanelBody>
@@ -377,13 +376,7 @@ export function QuoteCreatePanel({ organizationId, onClose, onCreated }: QuoteCr
           </FormPanelBody>
 
           <FormPanelFooter>
-            <Button
-              type="button"
-              variant="outline"
-              disabled={submitting}
-              onClick={onClose}
-              className="cursor-pointer"
-            >
+            <Button type="button" variant="outline" disabled={submitting} onClick={onClose} className="cursor-pointer">
               Cancelar
             </Button>
 

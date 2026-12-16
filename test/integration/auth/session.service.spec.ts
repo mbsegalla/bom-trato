@@ -165,9 +165,14 @@ describe('authenticated HTTP session', () => {
     await assert.rejects(
       restoreSession(),
       (error: unknown) =>
-        error instanceof SessionError && error.status === 0 && error.message === requestMessages.connection && !error.uncertain,
+        error instanceof SessionError &&
+        error.status === 0 &&
+        error.message === requestMessages.connection &&
+        !error.uncertain,
     );
-    assert.deepEqual(calls.map((call) => call.path), ['/api/auth/csrf']);
+    assert.deepEqual(
+      calls.map((call) => call.path),
+      ['/api/auth/csrf'],
+    );
   });
-
 });

@@ -45,7 +45,9 @@ export function ScheduleToolbar({
         >
           <ChevronRight aria-hidden="true" className="size-4" />
         </Button>
-        <h2 aria-live="polite" className="ml-1 min-w-0 font-heading text-lg font-semibold capitalize sm:text-xl">{formatMonthYear(month)}</h2>
+        <h2 aria-live="polite" className="ml-1 min-w-0 font-heading text-lg font-semibold capitalize sm:text-xl">
+          {formatMonthYear(month)}
+        </h2>
       </div>
 
       <div className="flex gap-2">

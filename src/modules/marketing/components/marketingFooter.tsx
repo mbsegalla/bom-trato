@@ -89,7 +89,9 @@ export function MarketingFooter() {
             <p>Ambiente de demonstração. Identificação jurídica pendente de publicação comercial.</p>
           ) : (
             <>
-              <p>{legalIdentity.providerName} · {legalIdentity.document}</p>
+              <p>
+                {legalIdentity.providerName} · {legalIdentity.document}
+              </p>
               <p className="mt-1">{legalIdentity.address}</p>
             </>
           )}

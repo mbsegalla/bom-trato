@@ -200,7 +200,10 @@ test('does not request invitations or offer membership mutations to ordinary mem
   expect(api.calls.filter((call) => call.path === invitationsRoute)).toHaveLength(0);
 });
 
-test('shows a friendly connection failure, distinguishes service unavailability and recovers on retry', async ({ page, api }) => {
+test('shows a friendly connection failure, distinguishes service unavailability and recovers on retry', async ({
+  page,
+  api,
+}) => {
   await installAuthenticatedApp(page, api);
   installTeam(
     api,

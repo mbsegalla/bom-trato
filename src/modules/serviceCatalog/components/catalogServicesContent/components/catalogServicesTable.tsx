@@ -24,13 +24,25 @@ export function CatalogServicesTable({ data, page, onPreviousPage, onNextPage }:
           <caption className="sr-only">Serviços</caption>
           <thead>
             <tr className="border-b border-border bg-muted/30 text-xs font-medium text-muted-foreground">
-              <th scope="col" className="px-3 py-3 sm:px-4 text-left">Serviço</th>
-              <th scope="col" className="px-3 py-3 sm:px-4 text-center">Unidade</th>
-              <th scope="col" className="px-3 py-3 sm:px-4 text-right">Valor padrão</th>
-              <th scope="col" className="px-3 py-3 sm:px-4 text-center">Duração estimada</th>
-              <th scope="col" className="px-3 py-3 sm:px-4 text-center">Status</th>
-              <th scope="col" className="px-3 py-3 sm:px-4 text-center">Atualizado em</th>
-              <th scope="col" className="w-14 px-3 py-3 sm:px-4 text-center">
+              <th scope="col" className="px-3 py-3 text-left sm:px-4">
+                Serviço
+              </th>
+              <th scope="col" className="px-3 py-3 text-center sm:px-4">
+                Unidade
+              </th>
+              <th scope="col" className="px-3 py-3 text-right sm:px-4">
+                Valor padrão
+              </th>
+              <th scope="col" className="px-3 py-3 text-center sm:px-4">
+                Duração estimada
+              </th>
+              <th scope="col" className="px-3 py-3 text-center sm:px-4">
+                Status
+              </th>
+              <th scope="col" className="px-3 py-3 text-center sm:px-4">
+                Atualizado em
+              </th>
+              <th scope="col" className="w-14 px-3 py-3 text-center sm:px-4">
                 <span className="sr-only">Abrir</span>
               </th>
             </tr>
@@ -39,7 +51,7 @@ export function CatalogServicesTable({ data, page, onPreviousPage, onNextPage }:
           <tbody className="divide-y divide-border">
             {data.items.map((service) => (
               <tr key={service.id} className="transition-colors hover:bg-muted/30">
-                <td className="px-3 py-3 sm:px-4 align-middle">
+                <td className="px-3 py-3 align-middle sm:px-4">
                   <Link
                     href={`/services-catalog/${service.id}`}
                     className="font-medium wrap-break-word hover:text-primary hover:underline focus-visible:rounded-sm focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring"
@@ -52,19 +64,19 @@ export function CatalogServicesTable({ data, page, onPreviousPage, onNextPage }:
                   )}
                 </td>
 
-                <td className="px-3 py-3 sm:px-4 text-center align-middle text-sm text-muted-foreground">
+                <td className="px-3 py-3 text-center align-middle text-sm text-muted-foreground sm:px-4">
                   {getServiceUnitLabel(service.unit)}
                 </td>
 
-                <td className="px-3 py-3 sm:px-4 text-right align-middle font-medium tabular-nums whitespace-nowrap">
+                <td className="px-3 py-3 text-right align-middle font-medium whitespace-nowrap tabular-nums sm:px-4">
                   {formatBrlCurrency(service.amountInCents)}
                 </td>
 
-                <td className="px-3 py-3 sm:px-4 text-center align-middle text-sm text-muted-foreground">
+                <td className="px-3 py-3 text-center align-middle text-sm text-muted-foreground sm:px-4">
                   {formatDurationMinutes(service.estimatedDurationMinutes)}
                 </td>
 
-                <td className="px-3 py-3 sm:px-4 text-center align-middle">
+                <td className="px-3 py-3 text-center align-middle sm:px-4">
                   {service.archivedAt ? (
                     <span className="inline-flex rounded-full bg-muted px-3 py-1 text-xs font-medium text-muted-foreground">
                       Arquivado
@@ -76,11 +88,11 @@ export function CatalogServicesTable({ data, page, onPreviousPage, onNextPage }:
                   )}
                 </td>
 
-                <td className="px-3 py-3 sm:px-4 text-center align-middle text-sm text-muted-foreground">
+                <td className="px-3 py-3 text-center align-middle text-sm text-muted-foreground sm:px-4">
                   {formatDate(service.updatedAt)}
                 </td>
 
-                <td className="px-3 py-3 sm:px-4 text-center align-middle">
+                <td className="px-3 py-3 text-center align-middle sm:px-4">
                   <Link
                     href={`/services-catalog/${service.id}`}
                     aria-label={`Abrir ${service.name}`}

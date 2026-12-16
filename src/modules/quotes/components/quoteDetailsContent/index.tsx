@@ -6,15 +6,15 @@ import { useRouter } from 'next/navigation';
 import { useEffect, useState } from 'react';
 import { toast } from 'sonner';
 
-import { DetailContentSkeleton } from '@/components/skeletons/dataLoadingSkeletons';
 import { RequestErrorState } from '@/components/requestErrorState';
+import { DetailContentSkeleton } from '@/components/skeletons/dataLoadingSkeletons';
 import { ConfirmationDialog } from '@/components/ui/confirmationDialog';
 import { useApp } from '@/modules/app/components/appProvider';
 import { SessionError } from '@/modules/auth/services/session.service';
 import { QuoteDetailsFormPanel } from '@/modules/quotes/components/quoteDetailsFormPanel';
 import { QuoteItemFormPanel } from '@/modules/quotes/components/quoteItemFormPanel';
 import { QuoteStatusHistory } from '@/modules/quotes/components/quoteStatusHistory';
-import { isQuoteExpired } from '@/modules/quotes/constants/quote.constants';
+import { isQuoteExpired, isQuoteValidityExpired } from '@/modules/quotes/constants/quote.constants';
 import type { QuoteConfirmation } from '@/modules/quotes/helpers/quoteConfirmation.helper';
 import { getQuoteConfirmationContent } from '@/modules/quotes/helpers/quoteConfirmation.helper';
 import { createQuoteWhatsAppMessage, createQuoteWhatsAppUrl } from '@/modules/quotes/helpers/quoteWhatsapp.helper';
@@ -326,7 +326,11 @@ function OrganizationQuoteDetails({ organizationId, quoteId }: { organizationId:
           Voltar para orçamentos
         </Link>
 
-        <RequestErrorState message={loadError} onRetry={() => setRefreshVersion((value) => value + 1)} className="mt-6" />
+        <RequestErrorState
+          message={loadError}
+          onRetry={() => setRefreshVersion((value) => value + 1)}
+          className="mt-6"
+        />
       </div>
     );
   if (!quote) return <DetailContentSkeleton label="Carregando orçamento" />;
@@ -336,7 +340,7 @@ function OrganizationQuoteDetails({ organizationId, quoteId }: { organizationId:
   const sent = quote.status === 'SENT';
   const changeRequested = sent && quote.changeRequest?.quoteVersion === quote.version;
   const revising = draft && quote.changeRequest !== null;
-  const needsNewValidity = revising && quote.validUntil !== null && quote.validUntil.getTime() <= Date.now();
+  const needsNewValidity = revising && isQuoteValidityExpired(quote.validUntil);
   const expired = isQuoteExpired(quote.status, quote.validUntil);
   const confirmationContent = getQuoteConfirmationContent(confirmation);
 
@@ -414,7 +418,12 @@ function OrganizationQuoteDetails({ organizationId, quoteId }: { organizationId:
       </div>
 
       <div className="mt-10 border-t border-border pt-8">
-        <QuoteStatusHistory organizationId={organizationId} quoteId={quote.id} quoteVersion={quote.version} />
+        <QuoteStatusHistory
+          organizationId={organizationId}
+          quoteId={quote.id}
+          quoteVersion={quote.version}
+          previousRequest={changeRequested || revising ? null : quote.changeRequest}
+        />
       </div>
 
       {editingDetails && (

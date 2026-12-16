@@ -2,7 +2,11 @@ import { Skeleton } from '@/components/ui/skeleton';
 
 export function ScheduleSummarySkeleton() {
   return (
-    <div aria-busy="true" aria-label="Carregando resumo da agenda" className="overflow-hidden rounded-xl border border-border bg-border">
+    <div
+      aria-busy="true"
+      aria-label="Carregando resumo da agenda"
+      className="overflow-hidden rounded-xl border border-border bg-border"
+    >
       <span role="status" className="sr-only">
         Carregando resumo da agenda...
       </span>

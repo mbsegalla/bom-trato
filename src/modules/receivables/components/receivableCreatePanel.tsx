@@ -78,13 +78,7 @@ export function ReceivableCreatePanel({
   };
 
   return (
-    <FormPanel
-      title="Criar recebível"
-      description={title}
-      submitting={submitting}
-      onClose={onClose}
-    >
-
+    <FormPanel title="Criar recebível" description={title} submitting={submitting} onClose={onClose}>
       <form onSubmit={handleSubmit} className="flex min-h-0 min-w-0 flex-1 flex-col">
         <fieldset disabled={submitting} className="flex min-h-0 min-w-0 flex-1 flex-col">
           <FormPanelBody>
@@ -105,7 +99,11 @@ export function ReceivableCreatePanel({
               <Textarea id="create-receivable-notes" name="notes" maxLength={2000} className="min-h-32 rounded-xl" />
             </div>
 
-            {error && <p role="alert" className="text-sm text-destructive">{error}</p>}
+            {error && (
+              <p role="alert" className="text-sm text-destructive">
+                {error}
+              </p>
+            )}
           </FormPanelBody>
 
           <FormPanelFooter>

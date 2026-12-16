@@ -31,14 +31,19 @@ describe('public SEO publication policy', () => {
       calls.push(page);
       return page === 1
         ? { items: [{ slug: 'first-professional' }], hasMore: true }
-        : { items: [{ slug: 'first-professional' }, { slug: 'second-professional' }, { slug: '../invalid' }], hasMore: false };
+        : {
+            items: [{ slug: 'first-professional' }, { slug: 'second-professional' }, { slug: '../invalid' }],
+            hasMore: false,
+          };
     });
 
     const urls = pages.map(({ url }) => url);
     assert.deepEqual(calls, [1, 2]);
     assert.equal(new Set(urls).size, urls.length);
     assert.ok(urls.includes(new URL('/solucoes', siteUrl).toString()));
-    assert.ok(marketingSegments.every(({ slug }) => urls.includes(new URL(marketingSegmentHref(slug), siteUrl).toString())));
+    assert.ok(
+      marketingSegments.every(({ slug }) => urls.includes(new URL(marketingSegmentHref(slug), siteUrl).toString())),
+    );
     assert.ok(urls.includes(new URL('/profissionais/first-professional', siteUrl).toString()));
     assert.ok(urls.includes(new URL('/profissionais/second-professional', siteUrl).toString()));
     assert.ok(!urls.includes(new URL('/profissionais/../invalid', siteUrl).toString()));

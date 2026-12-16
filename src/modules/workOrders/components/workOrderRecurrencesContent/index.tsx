@@ -5,8 +5,8 @@ import { useRouter } from 'next/navigation';
 import { useEffect, useRef, useState } from 'react';
 import { toast } from 'sonner';
 
-import { ListContentSkeleton } from '@/components/skeletons/dataLoadingSkeletons';
 import { RequestErrorState } from '@/components/requestErrorState';
+import { ListContentSkeleton } from '@/components/skeletons/dataLoadingSkeletons';
 import { Button } from '@/components/ui/button';
 import { useApp } from '@/modules/app/components/appProvider';
 import { SessionError } from '@/modules/auth/services/session.service';
@@ -200,7 +200,11 @@ function OrganizationRecurrencesContent({ organizationId }: { organizationId: st
         />
 
         {current?.kind === 'error' ? (
-          <RequestErrorState message={current.message} onRetry={refresh} className="rounded-none border-0 border-b bg-transparent" />
+          <RequestErrorState
+            message={current.message}
+            onRetry={refresh}
+            className="rounded-none border-0 border-b bg-transparent"
+          />
         ) : current?.kind === 'ready' ? (
           <>
             {!current.data.canConfigure && (

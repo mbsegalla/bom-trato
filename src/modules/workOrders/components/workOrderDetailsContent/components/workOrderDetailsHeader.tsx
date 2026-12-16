@@ -47,10 +47,7 @@ export function WorkOrderDetailsHeader({
   return (
     <header className="mt-6">
       <div className="flex flex-col gap-5 xl:flex-row xl:items-start xl:justify-between">
-        <DetailHeading
-          title={workOrder.title}
-          status={<WorkOrderStatusBadge status={workOrder.status} />}
-        >
+        <DetailHeading title={workOrder.title} status={<WorkOrderStatusBadge status={workOrder.status} />}>
           {workOrder.customerName} · criada em {formatDate(workOrder.createdAt)}
         </DetailHeading>
 

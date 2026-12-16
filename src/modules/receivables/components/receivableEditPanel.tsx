@@ -76,7 +76,6 @@ export function ReceivableEditPanel({ receivable, onClose, onSaved }: Receivable
       submitting={submitting}
       onClose={onClose}
     >
-
       <form onSubmit={handleSubmit} className="flex min-h-0 min-w-0 flex-1 flex-col">
         <fieldset disabled={submitting} className="flex min-h-0 min-w-0 flex-1 flex-col">
           <FormPanelBody>
@@ -103,7 +102,11 @@ export function ReceivableEditPanel({ receivable, onClose, onSaved }: Receivable
               />
             </div>
 
-            {error && <p role="alert" className="text-sm text-destructive">{error}</p>}
+            {error && (
+              <p role="alert" className="text-sm text-destructive">
+                {error}
+              </p>
+            )}
           </FormPanelBody>
 
           <FormPanelFooter>

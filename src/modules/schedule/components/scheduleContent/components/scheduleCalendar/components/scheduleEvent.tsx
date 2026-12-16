@@ -42,7 +42,9 @@ export function ScheduleEvent({ item, compact = false }: ScheduleEventProps) {
             <span className="min-w-0 wrap-anywhere">{item.customerName}</span>
           </div>
 
-          <p className="mt-1 text-sm wrap-anywhere text-muted-foreground">Responsável: {item.assignedToName ?? 'Não definido'}</p>
+          <p className="mt-1 text-sm wrap-anywhere text-muted-foreground">
+            Responsável: {item.assignedToName ?? 'Não definido'}
+          </p>
 
           {item.serviceAddress && (
             <div className="mt-2 flex items-start gap-2 text-sm text-muted-foreground">

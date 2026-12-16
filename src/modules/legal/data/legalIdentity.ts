@@ -59,7 +59,9 @@ export function resolveLegalIdentity(env: LegalEnvironment): LegalIdentity {
     throw new Error('LEGAL_ENTITY_TYPE must be INDIVIDUAL or COMPANY.');
   }
 
-  const document = required(env, 'LEGAL_PROVIDER_DOCUMENT').replace(/[.\/-]/g, '').toUpperCase();
+  const document = required(env, 'LEGAL_PROVIDER_DOCUMENT')
+    .replace(/[.\/-]/g, '')
+    .toUpperCase();
   const validDocument = entityType === 'INDIVIDUAL' ? /^\d{11}$/.test(document) : /^[A-Z0-9]{12}\d{2}$/.test(document);
 
   if (!validDocument || /^(.)\1+$/.test(document) || /^0{12}\d{2}$/.test(document)) {

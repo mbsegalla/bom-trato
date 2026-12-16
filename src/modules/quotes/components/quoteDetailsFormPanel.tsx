@@ -129,7 +129,6 @@ export function QuoteDetailsFormPanel({ quote, onClose, onSaved }: QuoteDetailsF
       submitting={submitting}
       onClose={onClose}
     >
-
       <form onSubmit={handleSubmit} className="flex min-h-0 min-w-0 flex-1 flex-col">
         <fieldset disabled={submitting} className="flex min-h-0 min-w-0 flex-1 flex-col">
           <FormPanelBody>
@@ -180,9 +179,7 @@ export function QuoteDetailsFormPanel({ quote, onClose, onSaved }: QuoteDetailsF
                 />
               </div>
 
-              {fieldErrors.discountInCents && (
-                <p className="text-sm text-destructive">{fieldErrors.discountInCents}</p>
-              )}
+              {fieldErrors.discountInCents && <p className="text-sm text-destructive">{fieldErrors.discountInCents}</p>}
             </div>
 
             <div className="space-y-3 rounded-xl border border-border bg-muted/20 p-4">
@@ -193,9 +190,7 @@ export function QuoteDetailsFormPanel({ quote, onClose, onSaved }: QuoteDetailsF
                   id="edit-quote-payment-condition"
                   name="paymentCondition"
                   value={paymentCondition}
-                  onChange={(event) =>
-                    handlePaymentConditionChange(event.currentTarget.value as QuotePaymentCondition)
-                  }
+                  onChange={(event) => handlePaymentConditionChange(event.currentTarget.value as QuotePaymentCondition)}
                   className="h-12 w-full cursor-pointer rounded-xl border border-input bg-background px-3 text-sm outline-none focus-visible:border-ring focus-visible:ring-3 focus-visible:ring-ring/50"
                 >
                   {quotePaymentConditionOptions.map((option) => (

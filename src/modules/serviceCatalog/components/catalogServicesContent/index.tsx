@@ -4,14 +4,14 @@ import { useRouter } from 'next/navigation';
 import type { ComponentProps } from 'react';
 import { useEffect, useState } from 'react';
 
-import { ListContentSkeleton } from '@/components/skeletons/dataLoadingSkeletons';
 import { RequestErrorState } from '@/components/requestErrorState';
-import { getRequestErrorMessage } from '@/shared/http/requestError';
+import { ListContentSkeleton } from '@/components/skeletons/dataLoadingSkeletons';
 import { useApp } from '@/modules/app/components/appProvider';
 import { SessionError } from '@/modules/auth/services/session.service';
 import { CatalogServiceFormPanel } from '@/modules/serviceCatalog/components/catalogServiceFormPanel';
 import { listCatalogServices } from '@/modules/serviceCatalog/services/catalogService.service';
 import type { CatalogServicePage, CatalogServiceStatus } from '@/modules/serviceCatalog/types/catalogService.types';
+import { getRequestErrorMessage } from '@/shared/http/requestError';
 
 import { CatalogServicesEmptyState } from './components/catalogServicesEmptyState';
 import { CatalogServicesHeader } from './components/catalogServicesHeader';
@@ -117,7 +117,11 @@ function OrganizationCatalogServicesContent({ organizationId }: { organizationId
         />
 
         {error ? (
-          <RequestErrorState message={error} onRetry={() => setRefreshVersion((value) => value + 1)} className="rounded-none border-0 border-b bg-transparent" />
+          <RequestErrorState
+            message={error}
+            onRetry={() => setRefreshVersion((value) => value + 1)}
+            className="rounded-none border-0 border-b bg-transparent"
+          />
         ) : !data ? (
           <ListContentSkeleton columns={6} rows={6} label="Carregando catálogo de serviços" />
         ) : data.items.length === 0 ? (

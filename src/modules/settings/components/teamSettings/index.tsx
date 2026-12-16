@@ -5,12 +5,12 @@ import { useRouter } from 'next/navigation';
 import { useEffect, useState } from 'react';
 
 import { RequestErrorState } from '@/components/requestErrorState';
-import { getRequestErrorMessage } from '@/shared/http/requestError';
 import { Button } from '@/components/ui/button';
 import { useApp } from '@/modules/app/components/appProvider';
 import { SessionError } from '@/modules/auth/services/session.service';
 import { listOrganizationMembers } from '@/modules/organizations/services/organization.service';
 import { formatUserUsage, hasUnlimitedUsers } from '@/shared/formatters/userLimit.formatter';
+import { getRequestErrorMessage } from '@/shared/http/requestError';
 
 import { getTeamEntitlements, listOrganizationInvitations } from '../../services/team.service';
 import type { TeamData } from '../../types/team.types';
@@ -108,10 +108,7 @@ function OrganizationTeamSettings({ organizationId, isOwner, currentUserId }: Or
     return <TeamSettingsSkeleton />;
   }
 
-  if (!data && error)
-    return (
-      <RequestErrorState message={error} onRetry={refresh} />
-    );
+  if (!data && error) return <RequestErrorState message={error} onRetry={refresh} />;
 
   if (!data) return null;
 
@@ -168,7 +165,12 @@ function OrganizationTeamSettings({ organizationId, isOwner, currentUserId }: Or
           </div>
 
           {isOwner && (
-            <Button type="button" disabled={!entitlements.canAddMember} onClick={openInvite} className="min-h-11 cursor-pointer">
+            <Button
+              type="button"
+              disabled={!entitlements.canAddMember}
+              onClick={openInvite}
+              className="min-h-11 cursor-pointer"
+            >
               <Plus aria-hidden="true" className="size-4" />
               Convidar membro
             </Button>

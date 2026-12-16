@@ -21,7 +21,7 @@ export function AutomationSettingsSkeleton() {
           {Array.from({ length: 4 }, (_, index) => (
             <div key={index} className="flex items-start justify-between gap-3 py-4 sm:gap-5">
               <div className="flex min-w-0 flex-1 items-start gap-3">
-                <Skeleton className="mt-0.5 hidden size-9 shrink-0 rounded-xl sm:block motion-reduce:animate-none" />
+                <Skeleton className="mt-0.5 hidden size-9 shrink-0 rounded-xl motion-reduce:animate-none sm:block" />
 
                 <div className="min-w-0 flex-1">
                   <Skeleton className="h-4 w-64 max-w-full motion-reduce:animate-none" />

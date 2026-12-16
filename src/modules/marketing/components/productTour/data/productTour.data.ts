@@ -55,7 +55,8 @@ export const productTourItems: ProductTourItem[] = [
     label: 'Oportunidades',
     eyebrow: 'Novos trabalhos',
     title: 'Acompanhe oportunidades antes de virarem clientes.',
-    description: 'Organize os contatos interessados, saiba de onde vieram e identifique quem ainda precisa de retorno para não perder oportunidades.',
+    description:
+      'Organize os contatos interessados, saiba de onde vieram e identifique quem ainda precisa de retorno para não perder oportunidades.',
     icon: Inbox,
   },
   {

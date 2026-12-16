@@ -102,7 +102,13 @@ export function PublicProfileForm({
             <div className="flex flex-wrap items-center gap-2">
               <h2 className="font-heading text-xl font-semibold">Sua vitrine</h2>
 
-              <span className={profile.published ? 'rounded-full bg-success-surface px-3 py-1 text-xs font-medium text-success' : 'rounded-full bg-muted px-3 py-1 text-xs font-medium text-muted-foreground'}>
+              <span
+                className={
+                  profile.published
+                    ? 'rounded-full bg-success-surface px-3 py-1 text-xs font-medium text-success'
+                    : 'rounded-full bg-muted px-3 py-1 text-xs font-medium text-muted-foreground'
+                }
+              >
                 {profile.published ? 'Perfil publicado' : 'Perfil não publicado'}
               </span>
             </div>
@@ -139,7 +145,9 @@ export function PublicProfileForm({
             <Label htmlFor="public-profile-slug">Endereço público</Label>
 
             <div className="flex h-12 min-w-0 overflow-hidden rounded-xl border border-input focus-within:border-ring focus-within:ring-3 focus-within:ring-ring/50">
-              <span className="flex shrink-0 items-center bg-muted/50 px-2 text-xs sm:px-3 sm:text-sm text-muted-foreground">/profissionais/</span>
+              <span className="flex shrink-0 items-center bg-muted/50 px-2 text-xs text-muted-foreground sm:px-3 sm:text-sm">
+                /profissionais/
+              </span>
 
               <input
                 id="public-profile-slug"
