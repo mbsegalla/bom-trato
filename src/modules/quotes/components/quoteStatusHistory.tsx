@@ -11,7 +11,6 @@ import { formatDateTime } from '@/shared/formatters/date.formatter';
 import { getQuoteStatusLabel } from '../constants/quote.constants';
 import { getQuoteStatusHistory } from '../services/quote.service';
 import type { Quote, QuoteStatusHistory as QuoteStatusHistoryItem } from '../types/quote.types';
-
 import { QuoteRevisionDetails } from './quoteRevisionDetails';
 
 interface QuoteStatusHistoryProps {

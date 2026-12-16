@@ -1,7 +1,6 @@
 import { randomUUID } from 'node:crypto';
 
-import { apiOrigin, appOrigin, expect, expireAccount, inspectAccount, test } from '../support/fullStack.fixture.mjs';
-
+import { apiOrigin, expect, expireAccount, inspectAccount, test } from '../support/fullStack.fixture.mjs';
 import { actionToken, createOwner, mutate, password, register } from '../support/owner.fixture.mjs';
 
 test('rejects expired email verification and password recovery tokens', async ({ playwright }) => {

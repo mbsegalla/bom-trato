@@ -7,8 +7,8 @@ import type { ComponentProps } from 'react';
 import { useEffect, useRef, useState } from 'react';
 import { toast } from 'sonner';
 
-import { InlineOptionsSkeleton } from '@/components/skeletons/dataLoadingSkeletons';
 import { FormPanel, FormPanelBody, FormPanelFooter } from '@/components/formPanel';
+import { InlineOptionsSkeleton } from '@/components/skeletons/dataLoadingSkeletons';
 import { Button } from '@/components/ui/button';
 import { DateTimePicker } from '@/components/ui/datePicker';
 import { Input } from '@/components/ui/input';
