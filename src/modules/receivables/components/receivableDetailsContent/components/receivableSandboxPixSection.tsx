@@ -1,6 +1,6 @@
 'use client';
 
-import { Clipboard, LoaderCircle, QrCode, RefreshCw, ShieldCheck } from 'lucide-react';
+import { LoaderCircle, QrCode, RefreshCw, ShieldCheck } from 'lucide-react';
 import Link from 'next/link';
 import { useRouter } from 'next/navigation';
 import type { ComponentProps } from 'react';
@@ -9,11 +9,11 @@ import { toast } from 'sonner';
 
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
-import { Textarea } from '@/components/ui/textarea';
 import { useApp } from '@/modules/app/components/appProvider';
 import { SessionError } from '@/modules/auth/services/session.service';
 import { formatBrlCurrency } from '@/shared/formatters/currency.formatter';
 import { formatDateTime } from '@/shared/formatters/date.formatter';
+import { getRequestErrorMessage } from '@/shared/http/requestError';
 
 import { createReceivablePixQrCode } from '../../../helpers/receivablePixQrCode.helper';
 import { createReceivableSandboxPixSchema } from '../../../schemas/receivableSandboxPix.schema';
@@ -28,6 +28,7 @@ import type {
   ReceivableSandboxPixRecovery,
   SandboxPixRecoveryStatus,
 } from '../../../types/receivableSandboxPixRecovery.types';
+import { ReceivablePixCode } from '../../receivablePixCode';
 
 interface Props {
   receivable: Receivable;
@@ -114,7 +115,7 @@ function SandboxPixPanel({
         }
         setFailure({
           key: requestKey,
-          message: cause instanceof Error ? cause.message : 'Não foi possível consultar o Pix integrado.',
+          message: getRequestErrorMessage(cause, 'Não foi possível consultar o Pix integrado.'),
         });
       });
 
@@ -149,7 +150,7 @@ function SandboxPixPanel({
         setReviewFailure({
           key: requestKey,
           issuanceId,
-          message: cause instanceof Error ? cause.message : 'Não foi possível consultar a revisão.',
+          message: getRequestErrorMessage(cause, 'Não foi possível consultar a revisão.'),
         });
       });
 
@@ -227,7 +228,7 @@ function SandboxPixPanel({
         router.replace('/login');
         return;
       }
-      setError(cause instanceof Error ? cause.message : 'Resultado incerto. Consulte o status.');
+      setError(getRequestErrorMessage(cause, 'Resultado incerto. Consulte o status.'));
       // Force a fresh read before another submission. The server reservation is authoritative.
       setRequestKey((value) => value + 1);
     } finally {
@@ -259,7 +260,7 @@ function SandboxPixPanel({
         router.replace('/login');
         return;
       }
-      setError(cause instanceof Error ? cause.message : 'Consulta indisponível. Atualize o status.');
+      setError(getRequestErrorMessage(cause, 'Consulta indisponível. Atualize o status.'));
     } finally {
       busyRef.current = false;
       if (mounted.current) {
@@ -420,33 +421,7 @@ function SandboxPixPanel({
           )}
 
           {code && qr && (
-            <div className="grid items-start gap-5 rounded-xl border border-border bg-background p-4 sm:grid-cols-[auto_minmax(0,1fr)]">
-              <svg
-                role="img"
-                aria-label="QR Code Pix de teste — não utilizar para pagamentos reais"
-                viewBox={`0 0 ${qr.size} ${qr.size}`}
-                shapeRendering="crispEdges"
-                className="mx-auto size-56 max-w-full bg-white sm:mx-0"
-              >
-                <rect width={qr.size} height={qr.size} fill="#fff" />
-                <path d={qr.path} fill="#000" />
-              </svg>
-              <div className="min-w-0">
-                <label htmlFor="sandbox-pix-code" className="block text-sm font-medium">
-                  Pix Copia e Cola — somente teste
-                </label>
-                <Textarea
-                  id="sandbox-pix-code"
-                  value={code}
-                  readOnly
-                  spellCheck={false}
-                  className="mt-2 min-h-24 font-mono text-xs break-all"
-                />
-                <Button type="button" variant="outline" onClick={() => void copy()} className="mt-3 cursor-pointer">
-                  <Clipboard aria-hidden="true" className="size-4" /> Copiar código de teste
-                </Button>
-              </div>
-            </div>
+            <ReceivablePixCode code={code} qr={qr} mode="sandbox" onCopy={() => void copy()} />
           )}
           {status === 'PENDING' && code && !qr && (
             <p role="alert" className="text-sm text-destructive">
