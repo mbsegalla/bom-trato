@@ -1,7 +1,6 @@
-import { CircleCheck, Gift, LoaderCircle } from 'lucide-react';
+import { CircleCheck, Gift } from 'lucide-react';
 import Link from 'next/link';
 
-import { Button } from '@/components/ui/button';
 import { Skeleton } from '@/components/ui/skeleton';
 import { storeActiveOrganizationId } from '@/modules/organizations/services/activeOrganization.storage';
 
@@ -11,15 +10,14 @@ import { BillingRecovery } from '../../billingRecovery';
 import { OnboardingBusinessForm } from '../../onboardingBusinessForm';
 import { OnboardingPayment } from '../../onboardingPayment';
 import { OnboardingPlanSelection } from '../../onboardingPlanSelection';
+import { PaymentConfirmation } from '../../paymentConfirmation';
 
 interface OnboardingStepContentProps {
   state: OnboardingState;
-  refreshing: boolean;
   onStateChange(state: OnboardingState): void;
-  onRefresh(): void;
 }
 
-export function OnboardingStepContent({ state, refreshing, onStateChange, onRefresh }: OnboardingStepContentProps) {
+export function OnboardingStepContent({ state, onStateChange }: OnboardingStepContentProps) {
   const { organizationId, selectedPlanPriceId } = state;
 
   switch (state.step) {
@@ -47,27 +45,18 @@ export function OnboardingStepContent({ state, refreshing, onStateChange, onRefr
       if (!organizationId || !selectedPlanPriceId) return null;
 
       return (
-        <>
-          <h1 className="font-heading text-3xl font-semibold tracking-tight">
-            Revise seu plano e conclua a assinatura
-          </h1>
-
-          <p className="mt-3 leading-relaxed text-muted-foreground">
-            Confira a opção escolhida e finalize o pagamento para liberar sua conta.
-          </p>
-
-          <div className="mt-8">
-            <OnboardingPayment
-              organizationId={organizationId}
-              planPriceId={selectedPlanPriceId}
-              onStateChange={onStateChange}
-            />
-          </div>
-        </>
+        <OnboardingPayment
+          organizationId={organizationId}
+          planPriceId={selectedPlanPriceId}
+          onStateChange={onStateChange}
+          showHeading
+        />
       );
 
     case 'PAYMENT_PENDING':
-      return <PaymentPendingStep refreshing={refreshing} onRefresh={onRefresh} />;
+      if (!organizationId) return null;
+
+      return <PaymentConfirmation organizationId={organizationId} onStateChange={onStateChange} />;
 
     case 'CREATE_BUSINESS':
       if (!organizationId) return null;
@@ -108,34 +97,6 @@ function ProvisioningStep() {
       <Skeleton className="h-4 w-full motion-reduce:animate-none" />
       <Skeleton className="h-4 w-4/5 motion-reduce:animate-none" />
     </div>
-  );
-}
-
-interface PaymentPendingStepProps {
-  refreshing: boolean;
-  onRefresh(): void;
-}
-
-function PaymentPendingStep({ refreshing, onRefresh }: PaymentPendingStepProps) {
-  return (
-    <>
-      <h1 className="font-heading text-3xl font-semibold tracking-tight">Confirmando seu pagamento</h1>
-
-      <p className="mt-3 leading-relaxed text-muted-foreground">
-        Recebemos o retorno da Stripe e estamos aguardando a confirmação da assinatura. Não inicie outro pagamento.
-      </p>
-
-      <Button type="button" disabled={refreshing} onClick={onRefresh} className="mt-7 min-h-12 rounded-xl">
-        {refreshing ? (
-          <>
-            <LoaderCircle aria-hidden="true" className="size-4 animate-spin" />
-            Verificando...
-          </>
-        ) : (
-          'Verificar pagamento'
-        )}
-      </Button>
-    </>
   );
 }
 

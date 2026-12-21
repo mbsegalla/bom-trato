@@ -2,7 +2,11 @@ import assert from 'node:assert/strict';
 import { describe, it } from 'node:test';
 
 import { restoreSession } from '@/modules/auth/services/session.service';
-import { startCheckout } from '@/modules/billing/services/checkout.service';
+import {
+  CheckoutRequestError,
+  requiresCheckoutConfirmation,
+  startCheckout,
+} from '@/modules/billing/services/checkout.service';
 
 import {
   issuanceId,
@@ -61,6 +65,45 @@ describe('subscription checkout HTTP service', () => {
     assert.deepEqual(await startCheckout(organizationId, 'price-a'), result);
     assert.equal(calls.filter((call) => call.path.endsWith('/billing/checkout')).length, 3);
   });
+  for (const [code, status, needsConfirmation] of [
+    ['SUBSCRIPTION_EXISTS', 409, true],
+    ['MULTIPLE_SUBSCRIPTIONS', 409, true],
+    ['BILLING_RECONCILIATION_REQUIRED', 503, true],
+    ['CHECKOUT_IN_PROGRESS', 409, false],
+    ['CHECKOUT_EXPIRED', 409, false],
+    ['PLAN_UNAVAILABLE', 409, false],
+    ['PRICE_MISMATCH', 409, false],
+  ] as const) {
+    it('preserves the checkout error code ' + code + ' without starting another checkout', async (t) => {
+      const calls = mockHttp(t, (call) => {
+        if (call.path === '/api/auth/csrf') return success({ csrfToken: 'fixture-csrf' });
+        if (call.path === '/api/auth/refresh') return sessionResponse();
+
+        return new Response(JSON.stringify({ statusCode: status, success: false, error: { code, message: 'fixture' } }), {
+          status,
+          headers: { 'Content-Type': 'application/json' },
+        });
+      });
+
+      await restoreSession();
+      await assert.rejects(startCheckout(organizationId, 'price-a'), (cause: unknown) => {
+        assert.ok(cause instanceof CheckoutRequestError);
+        assert.equal(cause.code, code);
+        assert.equal(cause.status, status);
+        assert.equal(requiresCheckoutConfirmation(cause), needsConfirmation);
+
+        return true;
+      });
+      assert.equal(calls.filter((call) => call.path.endsWith('/billing/checkout')).length, 1);
+    });
+  }
+
+  it('requires a status check for an unclassified checkout conflict', () => {
+    assert.equal(requiresCheckoutConfirmation(new CheckoutRequestError('fixture', 409, null)), true);
+    assert.equal(requiresCheckoutConfirmation(new CheckoutRequestError('fixture', 503, null)), false);
+    assert.equal(requiresCheckoutConfirmation(new Error('fixture')), false);
+  });
+
   for (const [status, message] of [
     [400, /dados do pagamento são inválidos/],
     [403, /permissão/],
