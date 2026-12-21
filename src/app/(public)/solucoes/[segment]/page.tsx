@@ -188,6 +188,10 @@ export default async function SegmentPage({ params }: SegmentPageProps) {
             <div className="mt-4 flex flex-wrap gap-4">
               {marketingSegments
                 .filter((item) => item.slug !== segment.slug)
+                .sort(
+                  (left, right) =>
+                    Number(right.categoryId === segment.categoryId) - Number(left.categoryId === segment.categoryId),
+                )
                 .map((item) => (
                   <Link
                     key={item.slug}
@@ -198,6 +202,14 @@ export default async function SegmentPage({ params }: SegmentPageProps) {
                   </Link>
                 ))}
             </div>
+
+            <Link
+              href="/solucoes"
+              className="mt-5 inline-flex min-h-11 items-center gap-2 text-sm font-semibold text-primary hover:underline"
+            >
+              Explorar todas as áreas de atuação
+              <ArrowRight aria-hidden="true" className="size-4" />
+            </Link>
           </div>
         </section>
 

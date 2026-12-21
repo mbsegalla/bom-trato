@@ -5,15 +5,15 @@ const pillars = [
     icon: Users,
     title: 'Conquiste clientes',
     description: 'Do primeiro contato à aprovação da proposta.',
-    features: ['Clientes e histórico', 'Orçamentos digitais', 'Vitrine profissional e avaliações'],
+    features: ['Clientes e histórico', 'Propostas e orçamentos digitais', 'Vitrine profissional e avaliações'],
   },
   {
     icon: CalendarCheck2,
     title: 'Organize seu trabalho',
     description: 'Planeje e execute cada atendimento com mais organização.',
     features: [
-      'Ordens de serviço e fotos',
       'Agenda e recorrência',
+      'Atendimentos, ordens de serviço e fotos',
       'Catálogo de produtos e serviços',
       'Controle de estoque',
       'Gestão de equipes',
@@ -46,7 +46,7 @@ export function MarketingFeatures() {
           </h2>
 
           <p className="mt-4 leading-relaxed text-muted-foreground">
-            Para profissionais autônomos, técnicos, prestadores de manutenção e pequenas equipes de serviços.
+            Para quem atende clientes, executa serviços ou organiza uma pequena equipe, em diferentes áreas de atuação.
           </p>
         </div>
 

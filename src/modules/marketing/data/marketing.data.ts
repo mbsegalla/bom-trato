@@ -17,6 +17,10 @@ export const marketingNavigation = [
     href: '/#how-it-works',
   },
   {
+    label: 'Soluções',
+    href: '/solucoes',
+  },
+  {
     label: 'Profissionais',
     href: '/profissionais',
   },
@@ -77,7 +81,19 @@ export const marketingFaqs = [
     category: 'usage',
     question: 'Para quem é o Bom Trato?',
     answer:
-      'Para profissionais e pequenas empresas que prestam serviços e querem organizar clientes, orçamentos, execução e recebimentos em um só lugar.',
+      'Para autônomos, profissionais liberais e pequenas empresas de serviços que precisam organizar clientes, propostas, agenda, atendimentos e recebimentos. As áreas apresentadas no site são exemplos, não requisitos para usar a plataforma.',
+  },
+  {
+    category: 'usage',
+    question: 'Minha profissão não aparece na página de soluções. Posso usar o Bom Trato?',
+    answer:
+      'Sim. Se sua rotina envolve prestar serviços e organizar clientes, agenda, propostas ou recebimentos, você pode experimentar a plataforma e utilizar os recursos que fizerem sentido para o seu negócio.',
+  },
+  {
+    category: 'usage',
+    question: 'O Bom Trato substitui ferramentas especializadas de saúde, esporte ou ensino?',
+    answer:
+      'Não. O Bom Trato oferece gestão administrativa e comercial, não prontuários, prescrições, avaliações clínicas, fichas de treino ou gestão pedagógica. Utilize ferramentas próprias para essas atividades e não registre dados clínicos ou sensíveis na plataforma.',
   },
   {
     category: 'usage',

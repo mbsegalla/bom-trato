@@ -14,7 +14,7 @@ interface ScreenHeaderProps {
 function ScreenHeader({ title, description }: ScreenHeaderProps) {
   return (
     <div>
-      <p className="text-[10px] text-muted-foreground sm:text-xs">Marco Serviços</p>
+      <p className="text-[10px] text-muted-foreground sm:text-xs">Negócio Exemplo</p>
 
       <h3 className="mt-1 font-heading text-base font-semibold tracking-tight sm:text-lg">{title}</h3>
 
@@ -59,7 +59,7 @@ function OverviewScreen() {
             </div>
 
             <div>
-              <p className="text-xs font-medium">Instalação elétrica</p>
+              <p className="text-xs font-medium">Sessão individual</p>
               <p className="mt-1 text-[10px] text-muted-foreground">Cliente Almeida</p>
             </div>
           </div>
@@ -71,7 +71,7 @@ function OverviewScreen() {
             </div>
 
             <div>
-              <p className="text-xs font-medium">Manutenção preventiva</p>
+              <p className="text-xs font-medium">Atendimento mensal</p>
               <p className="mt-1 text-[10px] text-muted-foreground">Comercial Silva</p>
             </div>
           </div>
@@ -185,19 +185,19 @@ function LeadsScreen() {
     {
       name: 'Ana Martins',
       source: 'Vitrine profissional',
-      interest: 'Instalação elétrica',
+      interest: 'Sessão individual',
       status: 'Novo',
     },
     {
       name: 'Paulo Ribeiro',
       source: 'Indicação',
-      interest: 'Manutenção preventiva',
+      interest: 'Atendimento mensal',
       status: 'Em contato',
     },
     {
       name: 'Comercial Horizonte',
       source: 'WhatsApp',
-      interest: 'Revisão elétrica',
+      interest: 'Consultoria inicial',
       status: 'Qualificado',
     },
   ];
@@ -324,18 +324,18 @@ function CustomersScreen() {
 function ServicesScreen() {
   const services = [
     {
-      name: 'Instalação elétrica',
-      description: 'Instalação e adequação de pontos elétricos.',
+      name: 'Sessão individual',
+      description: 'Sessão individual com horário combinado.',
       price: 'R$ 350,00',
     },
     {
-      name: 'Manutenção preventiva',
-      description: 'Revisão preventiva da instalação.',
+      name: 'Atendimento mensal',
+      description: 'Atendimentos periódicos de acompanhamento.',
       price: 'R$ 280,00',
     },
     {
-      name: 'Troca de quadro',
-      description: 'Substituição e organização do quadro elétrico.',
+      name: 'Retorno',
+      description: 'Encontro para retorno e próximos passos.',
       price: 'R$ 780,00',
     },
   ];
@@ -369,21 +369,21 @@ function ServicesScreen() {
 function QuotesScreen() {
   const quotes = [
     {
-      title: 'Instalação elétrica',
+      title: 'Sessão individual',
       customer: 'Maria Almeida',
       status: 'Aprovado',
       value: 'R$ 1.200,00',
       className: 'bg-success-surface text-success',
     },
     {
-      title: 'Manutenção preventiva',
+      title: 'Atendimento mensal',
       customer: 'Comercial Silva',
       status: 'Alteração solicitada',
       value: 'R$ 780,00',
       className: 'bg-warning-surface text-warning',
     },
     {
-      title: 'Troca de quadro',
+      title: 'Retorno',
       customer: 'Carlos Mendes',
       status: 'Enviado',
       value: 'R$ 950,00',
@@ -443,21 +443,21 @@ function QuotesScreen() {
 function WorkOrdersScreen() {
   const orders = [
     {
-      title: 'Instalação elétrica',
+      title: 'Sessão individual',
       customer: 'Maria Almeida',
       responsible: 'Marco',
       status: 'Agendada',
       value: 'R$ 1.200,00',
     },
     {
-      title: 'Manutenção preventiva',
+      title: 'Atendimento mensal',
       customer: 'Comercial Silva',
       responsible: 'Rafael',
       status: 'Em andamento',
       value: 'R$ 780,00',
     },
     {
-      title: 'Troca de quadro',
+      title: 'Retorno',
       customer: 'Carlos Mendes',
       responsible: 'Marco',
       status: 'Concluída',
@@ -513,19 +513,19 @@ function ScheduleScreen() {
   const schedule = [
     {
       time: '09:00',
-      title: 'Instalação elétrica',
+      title: 'Sessão individual',
       customer: 'Maria Almeida',
       responsible: 'Marco',
     },
     {
       time: '11:30',
-      title: 'Revisão elétrica',
+      title: 'Consultoria inicial',
       customer: 'Ana Martins',
       responsible: 'Rafael',
     },
     {
       time: '14:30',
-      title: 'Manutenção preventiva',
+      title: 'Atendimento mensal',
       customer: 'Comercial Silva',
       responsible: 'Marco',
     },
@@ -568,7 +568,7 @@ function ScheduleScreen() {
 function ReceivablesScreen() {
   const receivables = [
     {
-      title: 'Instalação elétrica',
+      title: 'Sessão individual',
       customer: 'Maria Almeida',
       status: 'Em aberto',
       amount: 'R$ 1.200,00',
@@ -576,7 +576,7 @@ function ReceivablesScreen() {
       balance: 'R$ 1.200,00',
     },
     {
-      title: 'Manutenção preventiva',
+      title: 'Atendimento mensal',
       customer: 'Comercial Silva',
       status: 'Parcial',
       amount: 'R$ 780,00',
@@ -584,7 +584,7 @@ function ReceivablesScreen() {
       balance: 'R$ 380,00',
     },
     {
-      title: 'Troca de quadro',
+      title: 'Retorno',
       customer: 'Carlos Mendes',
       status: 'Pago',
       amount: 'R$ 950,00',

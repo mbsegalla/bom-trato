@@ -77,7 +77,7 @@ export function ProductPreview() {
 
           <div className="min-w-0 p-4 sm:p-5">
             <div>
-              <p className="text-xs text-muted-foreground">Oficina Exemplo</p>
+              <p className="text-xs text-muted-foreground">Negócio Exemplo</p>
 
               <h2 className="mt-1 font-heading text-lg font-semibold tracking-tight">Visão geral</h2>
             </div>
@@ -114,7 +114,7 @@ export function ProductPreview() {
                   </div>
 
                   <div className="min-w-0">
-                    <p className="truncate text-xs font-medium">Instalação elétrica</p>
+                    <p className="truncate text-xs font-medium">Sessão individual</p>
                     <p className="mt-1 truncate text-[11px] text-muted-foreground">Cliente Almeida</p>
                   </div>
                 </div>
@@ -126,7 +126,7 @@ export function ProductPreview() {
                   </div>
 
                   <div className="min-w-0">
-                    <p className="truncate text-xs font-medium">Manutenção preventiva</p>
+                    <p className="truncate text-xs font-medium">Atendimento mensal</p>
                     <p className="mt-1 truncate text-[11px] text-muted-foreground">Comercial Silva</p>
                   </div>
                 </div>

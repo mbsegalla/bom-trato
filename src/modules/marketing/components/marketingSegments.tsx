@@ -1,7 +1,7 @@
 import { ArrowRight } from 'lucide-react';
 import Link from 'next/link';
 
-import { marketingSegmentHref, marketingSegments } from '../data/marketingSegments.data';
+import { MarketingCategoryGrid } from './marketingCategoryGrid';
 
 export function MarketingSegments() {
   return (
@@ -13,17 +13,18 @@ export function MarketingSegments() {
       <div className="mx-auto max-w-7xl">
         <div className="flex flex-col gap-4 sm:flex-row sm:items-end sm:justify-between">
           <div className="max-w-2xl">
-            <p className="text-xs font-semibold tracking-widest text-primary uppercase">Para o seu tipo de negócio</p>
+            <p className="text-xs font-semibold tracking-widest text-primary uppercase">Para quem presta serviços</p>
 
             <h2
               id="marketing-segments-title"
               className="mt-3 font-heading text-3xl font-semibold tracking-tight sm:text-4xl"
             >
-              Conheça o Bom Trato na sua rotina.
+              Diferentes profissões. Uma gestão mais simples.
             </h2>
 
             <p className="mt-3 leading-relaxed text-muted-foreground">
-              Veja exemplos de como organizar o trabalho em diferentes áreas de prestação de serviços.
+              De atendimentos individuais a pequenas equipes, o Bom Trato ajuda você a organizar seu negócio. Explore
+              exemplos de áreas que podem aproveitar nossos recursos.
             </p>
           </div>
 
@@ -36,23 +37,14 @@ export function MarketingSegments() {
           </Link>
         </div>
 
-        <div className="mt-6 grid gap-x-8 sm:grid-cols-2">
-          {marketingSegments.map((segment) => (
-            <article key={segment.slug} className="min-w-0 border-t border-border py-5">
-              <h3 className="text-lg font-semibold">
-                <Link
-                  href={marketingSegmentHref(segment.slug)}
-                  className="inline-flex min-h-11 items-center gap-2 rounded-sm hover:text-primary focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring"
-                >
-                  {segment.label}
-                  <ArrowRight aria-hidden="true" className="size-4 shrink-0 text-primary" />
-                </Link>
-              </h3>
-
-              <p className="mt-1 text-sm leading-relaxed text-muted-foreground">{segment.summary}</p>
-            </article>
-          ))}
+        <div className="mt-8">
+          <MarketingCategoryGrid />
         </div>
+
+        <p className="mt-6 text-center text-sm leading-relaxed text-muted-foreground">
+          Sua profissão não está na lista? Esses são exemplos, não requisitos. Escolha os recursos que fazem sentido
+          para seu trabalho.
+        </p>
       </div>
     </section>
   );

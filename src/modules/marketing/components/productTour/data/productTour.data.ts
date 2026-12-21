@@ -7,8 +7,8 @@ import {
   Inbox,
   LayoutDashboard,
   type LucideIcon,
+  Tags,
   Users,
-  Wrench,
 } from 'lucide-react';
 
 export type ProductTourId =
@@ -75,7 +75,7 @@ export const productTourItems: ProductTourItem[] = [
     title: 'Cadastre o que você vende uma vez.',
     description:
       'Reutilize serviços, valores e duração estimada em propostas e atendimentos. Menos retrabalho a cada novo orçamento.',
-    icon: Wrench,
+    icon: Tags,
   },
   {
     id: 'quotes',
