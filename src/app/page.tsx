@@ -21,7 +21,7 @@ import { FeaturedProfessionalsSection } from '@/modules/publicProfiles/component
 const homeTitle = 'Bom Trato | Gestão para prestadores de serviços';
 
 const homeDescription =
-  'Gestão de clientes, orçamentos, ordens de serviço, agenda, recorrência e recebimentos. Experimente o Bom Trato por 14 dias grátis, sem cartão.';
+  'Organize clientes, atendimentos, propostas, agenda e recebimentos. Gestão para autônomos e pequenas empresas de serviços. 14 dias grátis, sem cartão.';
 
 export const metadata: Metadata = {
   title: {
@@ -83,6 +83,8 @@ export default function Home() {
 
         <ProductTour />
 
+        <MarketingSegments />
+
         <MarketingWorkflow />
 
         <MarketingAutomations />
@@ -94,8 +96,6 @@ export default function Home() {
         <Suspense fallback={<PricingSectionSkeleton />}>
           <PublicPricingSection />
         </Suspense>
-
-        <MarketingSegments />
 
         <MarketingTrust />
 

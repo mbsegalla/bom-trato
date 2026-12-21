@@ -26,8 +26,8 @@ export function MarketingHero() {
           </h1>
 
           <p className="mt-6 max-w-lg text-lg leading-relaxed text-muted-foreground">
-            Organize clientes, orçamentos, ordens de serviço, agenda, estoque e recebimentos em um só lugar. Automatize
-            acompanhamentos e tenha clareza sobre cada atendimento.
+            Organize clientes, atendimentos, propostas, agenda e recebimentos em um só lugar. Automatize acompanhamentos
+            e tenha mais clareza sobre sua rotina, seja qual for seu tipo de serviço.
           </p>
 
           <div className="mt-8 flex flex-col gap-3 sm:flex-row sm:flex-wrap">
@@ -54,7 +54,8 @@ export function MarketingHero() {
 
           <div className="mt-7 border-t border-border pt-5">
             <p className="text-sm leading-relaxed text-muted-foreground">
-              Feito para autônomos e pequenas empresas de serviços, no computador ou celular, sem instalação.
+              Feito para autônomos, profissionais liberais e pequenas empresas de serviços. Use no computador ou
+              celular, sem instalação.
             </p>
           </div>
         </div>

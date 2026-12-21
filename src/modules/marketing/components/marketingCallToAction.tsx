@@ -30,7 +30,7 @@ export function MarketingCallToAction() {
             id="marketing-cta-title"
             className="mt-4 font-heading text-3xl leading-tight font-semibold tracking-tight text-balance sm:text-4xl lg:text-5xl"
           >
-            Você cuida do serviço. O Bom Trato cuida do fluxo.
+            Você cuida dos seus clientes. O Bom Trato ajuda na gestão.
           </h2>
 
           <p className="mx-auto mt-5 max-w-xl leading-relaxed text-brand-muted">

@@ -16,7 +16,7 @@ export function MarketingFooter() {
             </Link>
 
             <p className="mt-4 max-w-xs text-sm leading-relaxed text-muted-foreground">
-              Gestão para profissionais autônomos e pequenas empresas prestadoras de serviços.
+              Gestão para autônomos, profissionais liberais e pequenas empresas prestadoras de serviços.
             </p>
           </div>
 
@@ -36,7 +36,7 @@ export function MarketingFooter() {
             </Link>
 
             <Link href="/solucoes" className="text-muted-foreground hover:text-foreground">
-              Soluções por segmento
+              Soluções por área de atuação
             </Link>
 
             <Link href="/profissionais" className="text-muted-foreground hover:text-foreground">

@@ -3,25 +3,25 @@ import { CalendarCheck2, ClipboardCheck, FileCheck2, ReceiptText } from 'lucide-
 const workflow = [
   {
     icon: FileCheck2,
-    title: 'O orçamento continua trabalhando depois de enviado',
+    title: 'Acompanhe suas propostas e orçamentos',
     description:
       'O cliente pode aprovar, recusar ou solicitar uma alteração enquanto o Bom Trato acompanha propostas sem resposta.',
   },
   {
     icon: ClipboardCheck,
-    title: 'A aprovação prepara o trabalho',
+    title: 'Organize os atendimentos e as entregas',
     description:
-      'A ordem de serviço reaproveita cliente, endereço, serviços e condições financeiras sem reconstruir o atendimento.',
+      'Ao criar uma ordem de serviço a partir de uma proposta aprovada, reaproveite cliente, serviços e condições financeiras.',
   },
   {
     icon: CalendarCheck2,
-    title: 'Você organiza e executa o serviço',
+    title: 'Planeje a agenda e realize o trabalho',
     description:
       'Defina responsável e agendamento enquanto lembretes automáticos ajudam o cliente a não esquecer o atendimento.',
   },
   {
     icon: ReceiptText,
-    title: 'O fluxo continua até receber e fidelizar',
+    title: 'Acompanhe os recebimentos e os retornos',
     description:
       'Recebíveis, lembretes de pagamento e pedidos de avaliação mantêm o acompanhamento mesmo depois da execução.',
   },
@@ -38,7 +38,7 @@ export function MarketingWorkflow() {
             <p className="mt-7 text-xs font-semibold tracking-widest text-brand-muted uppercase">Um fluxo conectado</p>
 
             <h2 className="mt-4 font-heading text-3xl leading-tight font-semibold tracking-tight sm:text-4xl">
-              Da proposta ao pagamento, sem perder o contexto.
+              Do primeiro contato ao recebimento, sem perder o contexto.
             </h2>
 
             <p className="mt-5 max-w-md leading-relaxed text-brand-muted">
