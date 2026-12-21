@@ -25,7 +25,6 @@ export function OnboardingContent({ organizationId, subscriptionMode = false }: 
 
   const [state, setState] = useState<OnboardingState | null>(null);
   const [error, setError] = useState<string | null>(null);
-  const [refreshing, setRefreshing] = useState(false);
 
   useEffect(() => {
     let active = true;
@@ -55,29 +54,6 @@ export function OnboardingContent({ organizationId, subscriptionMode = false }: 
       active = false;
     };
   }, [organizationId, router]);
-
-  async function refreshOnboarding(): Promise<void> {
-    if (!state?.organizationId || refreshing) {
-      return;
-    }
-
-    setRefreshing(true);
-    setError(null);
-
-    try {
-      setState(await getOnboarding(state.organizationId));
-    } catch (cause: unknown) {
-      if (cause instanceof SessionError && cause.status === 401) {
-        router.replace('/login');
-
-        return;
-      }
-
-      setError(cause instanceof Error ? cause.message : 'Não foi possível atualizar sua conta.');
-    } finally {
-      setRefreshing(false);
-    }
-  }
 
   if (!state && !error) {
     return <OnboardingContentSkeleton />;
@@ -125,12 +101,7 @@ export function OnboardingContent({ organizationId, subscriptionMode = false }: 
       {showExpiredNotice && state.trial && <TrialExpiredNotice trial={state.trial} />}
 
       <section className="rounded-3xl border border-border bg-card p-6 shadow-sm sm:p-8">
-        <OnboardingStepContent
-          state={state}
-          refreshing={refreshing}
-          onStateChange={setState}
-          onRefresh={() => void refreshOnboarding()}
-        />
+        <OnboardingStepContent state={state} onStateChange={setState} />
       </section>
     </div>
   );

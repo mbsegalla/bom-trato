@@ -80,9 +80,18 @@ test('provisions a free trial, validates the trimmed business name and enters th
   expect(await page.evaluate(() => localStorage.getItem('bom-trato:active-organization'))).toBe(organizationId);
 });
 
-test('keeps the payment-pending screen until an explicit refresh confirms access', async ({ page, api }) => {
+const billingRoute = '/api/organizations/' + organizationId + '/billing';
+const planPriceId = 'bbbbbbbb-bbbb-4bbb-8bbb-bbbbbbbbbbbb';
+
+test('automatically confirms a pending payment without requesting another checkout', async ({ page, api }) => {
   let current = onboarding(organizationId, { step: 'PAYMENT_PENDING', accessSource: 'NONE' });
   await installAuthenticatedApp(page, api, { onboarding: () => current });
+
+  api.respond('POST', billingRoute + '/sync', () => {
+    current = onboarding(organizationId, { step: 'CREATE_BUSINESS', accessSource: 'SUBSCRIPTION' });
+
+    return { status: 204 };
+  });
 
   await page.goto(url);
 
@@ -90,22 +99,77 @@ test('keeps the payment-pending screen until an explicit refresh confirms access
 
   await expect(main.getByRole('heading', { name: 'Confirmando seu pagamento' })).toBeVisible();
   await expect(main.getByText(/Não inicie outro pagamento/)).toBeVisible();
-  await main.getByRole('button', { name: 'Verificar pagamento', exact: true }).click();
-  await expect(main.getByRole('button', { name: 'Verificar pagamento', exact: true })).toBeEnabled();
-  await expect(main.getByRole('heading', { name: 'Confirmando seu pagamento' })).toBeVisible();
-
-  current = onboarding(organizationId, { step: 'CREATE_BUSINESS', accessSource: 'SUBSCRIPTION' });
-  await main.getByRole('button', { name: 'Verificar pagamento', exact: true }).click();
-
-  await expect(main.getByRole('heading', { name: 'Pagamento confirmado' })).toBeVisible();
+  await expect(main.getByRole('heading', { name: 'Pagamento confirmado' })).toBeVisible({ timeout: 12000 });
   await expect(main.getByRole('button', { name: 'Criar meu negócio', exact: true })).toBeEnabled();
-  expect(api.calls.filter((call) => call.path === route).map((call) => call.query.organizationId)).toEqual([
-    organizationId,
-    organizationId,
-    organizationId,
-  ]);
-  expect(api.calls.filter((call) => call.path.includes('/billing/'))).toHaveLength(0);
-  expect(api.calls.filter((call) => call.path === bootstrapRoute || call.path === businessRoute)).toHaveLength(0);
+  expect(api.calls.filter((call) => call.path === billingRoute + '/sync')).toHaveLength(1);
+  expect(api.calls.filter((call) => call.path === billingRoute + '/checkout')).toHaveLength(0);
+  expect(
+    api.calls.filter((call) => call.path === route).every((call) => call.query.organizationId === organizationId),
+  ).toBe(true);
+});
+
+test('recovers a completed subscription from a checkout conflict after an expired trial', async ({ page, api }) => {
+  const now = Date.now();
+  let current = onboarding(organizationId, {
+    step: 'PAYMENT',
+    accessSource: 'NONE',
+    selectedPlanPriceId: planPriceId,
+    trial: {
+      startsAt: new Date(now - 15 * 86400000).toISOString(),
+      expiresAt: new Date(now - 86400000).toISOString(),
+      convertedAt: null,
+      revokedAt: null,
+      remainingDays: 0,
+      active: false,
+    },
+  });
+  await installAuthenticatedApp(page, api, { onboarding: () => current });
+  installDashboard(api, { empty: true });
+
+  api.respond('GET', '/api/plans', () => success([]));
+  api.respond('POST', billingRoute + '/checkout', () => ({
+    status: 409,
+    json: {
+      statusCode: 409,
+      success: false,
+      error: { code: 'SUBSCRIPTION_EXISTS', message: 'Fixture existing subscription' },
+    },
+  }));
+  api.respond('POST', billingRoute + '/sync', () => {
+    current = onboarding(organizationId);
+
+    return { status: 204 };
+  });
+
+  await page.goto(url);
+  await expect(page.getByRole('heading', { name: 'Confirmando seu pagamento' })).toBeVisible();
+  await expect(page).toHaveURL(/\/dashboard$/, { timeout: 12000 });
+  await expect(page.getByRole('main').getByRole('heading', { name: 'Seu dia, mais organizado.' })).toBeVisible();
+
+  expect(api.calls.filter((call) => call.path === billingRoute + '/checkout')).toHaveLength(1);
+  expect(api.calls.filter((call) => call.path === billingRoute + '/sync')).toHaveLength(1);
+  expect(await page.evaluate(() => localStorage.getItem('bom-trato:active-organization'))).toBe(organizationId);
+});
+
+test('checks Stripe after returning to the application without starting another payment', async ({ page, api }) => {
+  let current = onboarding(organizationId, {
+    step: 'PAYMENT',
+    accessSource: 'NONE',
+    selectedPlanPriceId: planPriceId,
+  });
+  await installAuthenticatedApp(page, api, { onboarding: () => current });
+  installDashboard(api, { empty: true });
+  api.respond('POST', billingRoute + '/sync', () => {
+    current = onboarding(organizationId);
+
+    return { status: 204 };
+  });
+
+  await page.goto('/billing/return?organizationId=' + organizationId);
+  await expect(page.getByRole('heading', { name: 'Confirmando seu pagamento' })).toBeVisible();
+  await expect(page).toHaveURL(/\/dashboard$/, { timeout: 12000 });
+  expect(api.calls.filter((call) => call.path === billingRoute + '/checkout')).toHaveLength(0);
+  expect(api.calls.filter((call) => call.path === billingRoute + '/sync')).toHaveLength(1);
 });
 
 test('retains the business form after a failed setup request and allows a controlled retry', async ({ page, api }) => {

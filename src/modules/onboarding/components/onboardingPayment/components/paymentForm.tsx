@@ -4,25 +4,33 @@ import { PaymentElement, useCheckoutElements } from '@stripe/react-stripe-js/che
 import { LoaderCircle, LockKeyhole } from 'lucide-react';
 import Image from 'next/image';
 import type { ComponentProps } from 'react';
-import { useState } from 'react';
+import { useRef, useState } from 'react';
 
 import { Button } from '@/components/ui/button';
 
-export function PaymentForm() {
+interface PaymentFormProps {
+  onConfirmation(): void;
+}
+
+export function PaymentForm({ onConfirmation }: PaymentFormProps) {
   const checkoutResult = useCheckoutElements();
 
+  const submitting = useRef(false);
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [error, setError] = useState<string | null>(null);
 
   const handleSubmit: NonNullable<ComponentProps<'form'>['onSubmit']> = async (event) => {
     event.preventDefault();
 
-    if (checkoutResult.type !== 'success' || isSubmitting) {
+    if (checkoutResult.type !== 'success' || submitting.current) {
       return;
     }
 
+    submitting.current = true;
     setIsSubmitting(true);
     setError(null);
+
+    let confirmationStarted = false;
 
     try {
       const validationResult = await checkoutResult.checkout.validateElements();
@@ -33,18 +41,26 @@ export function PaymentForm() {
         return;
       }
 
+      confirmationStarted = true;
       const result = await checkoutResult.checkout.confirm();
 
       if (result.type === 'error') {
-        console.error('Stripe checkout confirmation error:', result.error);
-
         setError(result.error.message ?? 'Não foi possível confirmar o pagamento.');
-      }
-    } catch (cause: unknown) {
-      console.error('Stripe checkout confirmation failed:', cause);
 
-      setError(cause instanceof Error ? cause.message : 'Não foi possível confirmar o pagamento. Tente novamente.');
+        return;
+      }
+
+      onConfirmation();
+    } catch {
+      if (confirmationStarted) {
+        onConfirmation();
+
+        return;
+      }
+
+      setError('Não foi possível validar os dados do pagamento. Tente novamente.');
     } finally {
+      submitting.current = false;
       setIsSubmitting(false);
     }
   };

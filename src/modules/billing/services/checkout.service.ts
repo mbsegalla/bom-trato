@@ -1,10 +1,57 @@
 import { authenticatedFetch, SessionError } from '@/modules/auth/services/session.service';
+import { billingApiErrorResponseSchema } from '@/modules/settings/schemas/billing.schema';
 
 import { type CheckoutResponse, checkoutResponseSchema } from '../schemas/checkout.schema';
 
 const checkoutFlights = new Map<string, Promise<CheckoutResponse>>();
 
-function getCheckoutErrorMessage(status: number): string {
+export class CheckoutRequestError extends Error {
+  constructor(
+    message: string,
+    readonly status: number,
+    readonly code: string | null,
+  ) {
+    super(message);
+
+    this.name = 'CheckoutRequestError';
+  }
+}
+
+export function requiresCheckoutConfirmation(cause: unknown): boolean {
+  if (!(cause instanceof CheckoutRequestError)) {
+    return false;
+  }
+
+  return (
+    cause.code === 'SUBSCRIPTION_EXISTS' ||
+    cause.code === 'MULTIPLE_SUBSCRIPTIONS' ||
+    cause.code === 'BILLING_RECONCILIATION_REQUIRED' ||
+    (cause.status === 409 && cause.code === null)
+  );
+}
+
+function getCheckoutErrorMessage(status: number, code: string | null): string {
+  switch (code) {
+    case 'CHECKOUT_IN_PROGRESS':
+      return 'Existe um pagamento em andamento para outro plano. Selecione o plano novamente para continuar.';
+
+    case 'CHECKOUT_EXPIRED':
+      return 'A tentativa anterior não pode mais ser iniciada. Aguarde a atualização do pagamento ou escolha outro plano.';
+
+    case 'PLAN_UNAVAILABLE':
+      return 'O plano escolhido não está mais disponível. Escolha outro plano.';
+
+    case 'PRICE_MISMATCH':
+      return 'O preço do plano mudou. Escolha o plano novamente para continuar.';
+
+    case 'SUBSCRIPTION_EXISTS':
+      return 'Encontramos uma assinatura vinculada ao seu negócio. Verifique o pagamento antes de continuar.';
+
+    case 'MULTIPLE_SUBSCRIPTIONS':
+    case 'BILLING_RECONCILIATION_REQUIRED':
+      return 'Precisamos verificar sua assinatura antes de iniciar outro pagamento.';
+  }
+
   switch (status) {
     case 400:
       return 'Os dados do pagamento são inválidos.';
@@ -48,7 +95,11 @@ async function requestCheckout(organizationId: string, planPriceId: string): Pro
   }
 
   if (!response.ok) {
-    throw new Error(getCheckoutErrorMessage(response.status));
+    const payload: unknown = await response.json().catch(() => null);
+    const parsed = billingApiErrorResponseSchema.safeParse(payload);
+    const code = parsed.success ? parsed.data.error.code : null;
+
+    throw new CheckoutRequestError(getCheckoutErrorMessage(response.status, code), response.status, code);
   }
 
   const payload: unknown = await response.json();
